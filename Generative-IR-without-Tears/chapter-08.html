@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>从生成式检索走向推荐 · Generative IR without Tears</title><meta name="description" content="TIGER、内容与行为、序列边界、冷启动和混合检索。"><link rel="icon" href="/images/favicon-32x32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/RL-without-Tears-ZH/vendor/katex/katex.min.css"><script defer src="/RL-without-Tears-ZH/vendor/katex/katex.min.js"></script><script defer src="/RL-without-Tears-ZH/vendor/katex/auto-render.min.js"></script><script defer src="reader.js"></script><script defer src="demos.js"></script></head>
-<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html" aria-current="page">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html" aria-current="page">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 08 / 10</div><h1>从生成式检索走向推荐</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 2026 年 11 月</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#context">8.1 从查询 q 到交互历史 h</a></li><li><a href="#tiger">8.2 TIGER 如何连接两类学习</a></li><li><a href="#sequence">8.3 物品边界与时间边界不能丢</a></li><li><a href="#cold-start">8.4 冷启动是三个不同问题</a></li><li><a href="#objectives">8.5 下一物品准确率不是全部产品目标</a></li></ol></details><p class="lead">生成式推荐与生成式文档检索共享“预测对象标识”的接口，但推荐里的上下文通常是用户历史与场景，监督来自行为记录。形式上换一个条件变量很容易，正确解释数据与目标却需要重新思考。</p>
+<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html" aria-current="page">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html" aria-current="page">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 08 / 10</div><h1>从生成式检索走向推荐</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 更新于 2026 年 12 月 1 日</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#context">8.1 从查询 q 到交互历史 h</a></li><li><a href="#tiger">8.2 TIGER 如何连接两类学习</a></li><li><a href="#exposure">8.3 没有交互，为什么不等于不喜欢</a></li><li><a href="#sequence">8.4 物品边界与时间边界不能丢</a></li><li><a href="#cold-start">8.5 冷启动是三个不同问题</a></li><li><a href="#hybrid-retrieval">8.6 生成和稠密检索如何组成一个混合系统</a></li><li><a href="#objectives">8.7 下一物品准确率不是全部产品目标</a></li></ol></details><p class="lead">生成式推荐与生成式文档检索共享“预测对象标识”的接口，但推荐里的上下文通常是用户历史与场景，监督来自行为记录。形式上换一个条件变量很容易，正确解释数据与目标却需要重新思考。</p>
 <div class="objectives"><strong>本章目标</strong><p>把序列推荐写成条件生成任务，理解语义 ID 如何连接内容与行为，并区分可编码的新物品、可解码的新物品与已学会推荐的新物品。</p></div>
 <h2 id="context">8.1 从查询 q 到交互历史 h</h2>
 <p>用户历史可以写为 \(h=(i_1,\ldots,i_T)\)，也可包括时间、场景和其他已知特征。若每个物品有代码 \(c(i)\)，模型可以读取历史物品代码，再生成下一物品代码：</p>
@@ -8,18 +8,50 @@
 <p>这与第 3 章共享自回归分解，但 h 不是一句明示的信息需求。用户点击过什么，可能同时受可见内容、排序位置、当时目的和偶然性影响。没有点击的物品可能从未被展示。因此，预测下一次已观测交互，与估计用户对所有物品的真实偏好，不是同一个统计问题。</p>
 <p>继续使用技术资料库：某位读者先看了 A0，再看 A1，系统希望推荐下一篇学习材料。这只是解释输入结构的教学场景。不能据此假定所有用户都会沿我们安排的知识顺序阅读，也不能把“未读 B0”直接标成负偏好。</p>
 <div data-demo="recommendation"><div class="demo-fallback"><strong>静态演示</strong><p>截止时刻之前的物品历史 → 保留边界的代码序列 → 预测下一物品代码 → 映射回候选。不能读入未来目标。</p><small>启用 JavaScript 后可播放、暂停与单步操作。</small></div></div>
+<h3 id="recommendation-task">8.1.1 推荐任务怎样从行为日志构造出来</h3>
+<p>先区分三类任务。下一物品预测把历史序列映射到紧接着观察到的物品；候选排序在给定候选中比较偏好；整页或整组推荐需要同时考虑多个物品之间的相互作用。它们都可以用生成模型实现一部分，但目标、输出空间和评价不相同。本章以生成下一物品 ID 的候选检索为主要对象。</p>
+<p>设用户按时间交互了 i₁、i₂、i₃、i₄。可以构造历史 [i₁]→i₂、[i₁,i₂]→i₃、[i₁,i₂,i₃]→i₄。这些样本共享大量前缀，不是四个独立用户；划分数据和估计不确定性时需要尊重这种相关性。若先生成所有前缀再随机拆分，训练集可能包含验证目标之后的历史，破坏时间解释。</p>
+<p>一种清楚的协议是先按时间确定训练窗口和未来评测窗口，再只使用各预测时刻之前可见的信息。另一种是按用户留出最后若干交互，但还需说明物品内容、流行度统计和其他用户日志是否也遵守时间边界。不同协议都可以研究某个问题，关键是不要让它们支持超出设置的结论。</p>
+<h3 id="serialize-history">8.1.2 把历史物品写成模型能读的序列</h3>
+<p>假设物品甲的代码是 (1,2,0)，乙是 (1,4,3)。模型可以读取“甲的三位代码，然后乙的三位代码”，但要让它知道哪三位属于同一个物品、每一位对应哪层码本，以及两个物品的先后顺序。若固定代码长度，边界可由位置推断；若长度可变，则需要分隔符或明确的边界表示。</p>
+<p>同一个数字 1 出现在第一层与第三层，通常指不同码本中的不同向量。使用分层词表可以把身份直接编码为 &lt;L1_1&gt; 与 &lt;L3_1&gt;；共享 token 则需要让位置和上下文承担区分。还可以把时间间隔、动作类型等加入输入，但它们必须是预测时已知的信息。</p>
+<p>历史长度也不是越大越好。很久以前的一次购买可能与当前短期需求无关，重复行为可能主导输入，长序列还增加注意力成本。截断最近 N 个物品是一种可复现选择，但会丢失长期信息；压缩或层级建模改变了输入表示，需要单独评估。生成式输出不会自动解决历史建模问题。</p>
 <h2 id="tiger">8.2 TIGER 如何连接两类学习</h2>
 <p>TIGER 先把物品内容特征表示成离散语义代码，再用序列模型预测下一物品的代码。由此，内容相近的物品可以共享部分输出符号，行为序列则为预测提供任务监督。这个分工把“物品怎样表示”和“用户接下来会选什么”连接起来，却没有令两者成为同一个目标。<a class="cite" href="references.html#tiger">[TIGER]</a></p>
 <p>内容空间中的邻近性可能有助于共享，但不保证替代性、互补性或用户偏好也相同。例如两篇同样讲检索基础的文章在内容上相近，而某个用户接下来需要的是互补的系统实现材料。若编码只保留内容相似性，行为模型仍需要学习这种跨主题转移。</p>
-<h2 id="sequence">8.3 物品边界与时间边界不能丢</h2>
+<h3 id="two-learning-problems">8.2.1 内容代码与行为预测：两个不同的优化问题</h3>
+<p>内容编码阶段希望把物品描述、图像或其他内容特征压缩为离散代码。行为学习阶段希望根据历史预测后续物品。第一阶段看到的是“这个物品是什么”，第二阶段看到的是“在这个上下文中，人接下来做了什么”。TIGER 把内容语义编码与序列生成连接起来，但我们仍应分别评价这两个环节。</p>
+<p>假设两本书内容都讲 Python 入门，它们可能得到相近代码；但刚读完一本入门书的人，接下来更可能需要项目实践，而不是另一本入门书。这意味着内容相似关系、替代关系和互补关系不同。序列模型需要从行为中学到跨代码的转移，不是永远选择与历史最近的内容。</p>
+<p>反过来，两个经常一起购买的物品，可能在文本内容上差异很大。若把它们强行压到同一语义前缀，或许有利于某种协同行为，但可能损害对物品自身属性的区分。内容与行为结合的方式应对应具体目标；不能把“有语义 ID”当作同时解决了全部推荐信号。</p>
+<h2 id="exposure">8.3 没有交互，为什么不等于不喜欢</h2>
+<p>令 E 表示物品被曝光（exposure），Y 表示发生点击。日志中的点击首先要求用户有机会看到它。在一个简化模型中，观察到点击的概率可写成曝光概率与曝光后点击概率的乘积。一个从未被旧系统展示的新物品，即使用户可能喜欢，也很难获得正反馈。</p>
+<div class="equation">\[\Pr(Y=1\mid h,i)=\Pr(E=1\mid h,i)\Pr(Y=1\mid E=1,h,i),\]</div>
+<p>这个式子假定未曝光时不会产生该条点击记录，用来展示日志选择机制，并不完整描述所有用户行为。直接拟合日志会同时接触曝光策略与用户响应。因此，高频物品的生成概率可能反映偏好，也可能反映它获得了更多展示机会。</p>
+<p>若已知合理的曝光倾向 e(h,i)，可以考虑逆倾向加权思想，用 1/e 对观测反馈加权，降低选择偏差的某些影响。但它依赖曝光建模、正支持和相应识别假设；很小的 e 会放大方差，未观测混杂也不会自动消失。这里介绍的是数据问题的来源，不建议把加权公式当作无条件的因果修复。</p>
+<p>在教程的实验范围内，更稳妥的第一步是明确日志产生机制，报告流行度分层，区分随机负例与曝光未点击负例，并避免把离线预测提升直接等同于因果用户收益。如果要做更强结论，需要与该问题匹配的实验设计。推荐日志选择偏差及倾向校正的原始讨论可见 Schnabel 等人的工作。<a class="cite" href="references.html#selection">[Selection bias]</a></p>
+<h2 id="sequence">8.4 物品边界与时间边界不能丢</h2>
 <p>将多个物品代码串起来时，需要明确每个物品的长度、边界与层级 token 的身份。不同层码字下标相同，不代表共享同一语义。实际模型可以通过位置、不同层词表或其他设计区分，具体规则应与代码一致。</p>
 <p>训练样本也需要时间定义。预测时刻 t+1 的行为，输入只能包含当时已经可用的信息；不能把之后更新的内容特征、未来交互或未来流行度悄悄放进条件。随机切分同一用户的事件，很可能回答的是与真实时间预测不同的问题。序列越长，也越不能把“模型读到了很多历史”直接等同于“捕捉到了长期偏好”。</p>
-<h2 id="cold-start">8.4 冷启动是三个不同问题</h2>
+<h2 id="cold-start">8.5 冷启动是三个不同问题</h2>
 <div class="table-scroll"><table><thead><tr><th>问题</th><th>是否有内容特征就能解决</th><th>还需要什么</th></tr></thead><tbody><tr><td>给新物品分配代码</td><td>已有编码器时可能可以</td><td>检查分布、碰撞与码本版本</td></tr><tr><td>让解码器允许输出新代码</td><td>不自动</td><td>更新合法目录及查找映射</td></tr><tr><td>把它推荐给合适用户</td><td>不保证</td><td>有用的共享、概率质量与任务泛化</td></tr></tbody></table></div>
 <p>一个新物品可被编码，不意味着它的代码会在束搜索中存活；被允许生成，也不意味着会获得恰当分数。应把新增对象的可寻址性与新对象上的质量分开评测。LIGER 在受控比较中研究生成式与稠密序列检索的取舍，并探索混合方式；这提醒我们，混合接口也可以是处理质量、成本和冷启动问题的途径。<a class="cite" href="references.html#liger">[LIGER]</a></p>
-<h2 id="objectives">8.5 下一物品准确率不是全部产品目标</h2>
+<h3 id="cold-start-case">8.5.1 逐层排查一个新物品为什么没有被推荐</h3>
+<p>现在加入新物品丙，内容编码器给它代码 (2,1,4)。第一步检查代码是否冲突，原始物品 ID 是否已进入解析表；第二步检查 trie 是否允许这条完整路径；第三步在给定用户历史下直接计算其完整分数；第四步检查各层前缀是否在实际 beam 中存活；最后检查库存、地域或已看过滤是否删除了它。</p>
+<p>如果完整分数已经极低，而路径合法，再加宽 beam 只可能偶尔捞到它，不能证明模型理解了新物品。若完整分数较高但早期前缀被剪去，搜索预算或前缀训练才更直接相关。若地址冲突，继续训练会把两个不同物品压在同一个输出事件里，必须先修表示。</p>
+<p>新用户是另一类冷启动。没有历史时，模型可能依赖场景、用户提供的兴趣或群体统计，语义物品代码本身不会凭空生成用户偏好。新用户与新物品应分别建评测切片，再讨论二者同时发生的情况。</p>
+<h2 id="hybrid-retrieval">8.6 生成和稠密检索如何组成一个混合系统</h2>
+<p>一种教学设计是先生成若干粗前缀，把它们解析为物品桶，再在这些桶内用用户向量与物品向量计算细粒度分数。另一种是生成式与稠密检索并行召回，取并集后统一排序。它们都利用两种访问路径，但第一种受粗路由召回上限限制，第二种需要处理重复和两路候选预算。</p>
+<p>若第一阶段没有选中包含目标物品的桶，桶内向量打分无法恢复它。因此混合系统的质量应分解为桶覆盖、桶内排序和最终过滤；效率要计入生成、向量访问与合并。不能只报告生成部分很快，却忽略桶里扫描了多少对象。</p>
+<p>LIGER 提供生成式与稠密序列检索结合的原始研究入口。这里的两种流程是帮助分析混合接口的教学设计，并非声称都等于 LIGER 的具体实现。读论文时应把实际结构画出来，再判断它解决的是冷启动、搜索预算、表示能力还是其他问题。</p>
+<h2 id="objectives">8.7 下一物品准确率不是全部产品目标</h2>
 <p>一份推荐列表还涉及覆盖、多样性、时效性、重复结果以及可用库存等约束。高概率 ID 可能集中在少数热门前缀，导致用户看到相近对象。把多样性约束加到解码或后处理，会改变最终排序目标；应同时报告原始模型分数和实际输出规则。</p>
 <p>对离线日志上的 Recall 或 NDCG，最稳妥的解释是“在给定日志和划分协议下更容易找回观察到的目标”。除非有额外设计与证据，不能直接跳到用户长期满意度、因果收益或线上点击提升。完整推荐系统往往还包含召回后的排序，候选召回的改进也不自动等于整条服务链的收益。</p>
 <details class="exercise"><summary>新物品被放进 trie 后，在线一次都没出现。是 trie 没更新成功吗？</summary><p>不一定。先直接查询合法路径确认可达，再查看模型对其完整代码与早期前缀的分数；检查束宽、过滤条件和碰撞消歧。即便可达，模型也可能没有给足够概率。不要用一个“冷启动失败”标签替代分层诊断。</p></details>
+<h3 id="slate">8.7.1 从单个高分物品到一份有用列表</h3>
+<p>假设模型前五名都是同一主题的近重复材料。单个目标命中可能不错，但整份列表提供的信息很少。若任务需要覆盖不同兴趣或学习阶段，就要引入列表目标：除了每个物品与用户相关，还要考虑物品之间的冗余和互补。</p>
+<p>一个简单教学评分可写成“各物品相关性之和，减去成对相似度惩罚”。它已经不等于逐个取最高单物品概率，因为一个候选的价值依赖列表中已有谁。使用顺序列表生成、重排或规则约束都可能实现这种偏好，但必须明确它改动了最终目标。</p>
+<div class="equation">\[F(S\mid h)=\sum_{i\in S}s(h,i)-\lambda\sum_{\{i,j\}\subset S}\operatorname{sim}(i,j).\]</div>
+<p>这个形式仅用于解释相关性与冗余的权衡，没有保证适合所有产品。相似度应与实际冗余对应，λ 需要验证；某些任务需要重复或连续学习，同主题也不一定意味着重复价值。不能用一个通用多样性系数代替对用户任务的理解。</p>
+<details class="exercise"><summary>推荐迁移练习：离线下一物品准确率提高，用户却看得更少</summary><p>先确认是否预测了日志中的高频重复目标，而实际服务希望提供新颖内容；检查候选与过滤是否一致、是否使用未来信息，以及优化指标是否代表展示后的用户收益。再做按用户、物品频率和场景的分层分析。离线和线上差异可能来自目标不一致，也可能来自部署或数据问题，不能直接归咎于生成范式。</p></details>
 <p class="bridge">无论检索还是推荐，只有明确了评测集合、指标和更新条件，才能判断系统到底改善了什么。下一章将把学习目标落实到可计算的指标与维护成本。</p>
 <nav class="chapter-nav" aria-label="前后章节"><a href="chapter-07.html"><small>← 上一站</small>把代表性论文放回系统</a><a href="chapter-09.html"><small>下一站 →</small>怎样知道它真的有效</a></nav><footer><a href="/blogs/?category=tutorial">← 返回 Blog 目录</a><p>Qiyao Wang · AI 辅助编写与校核。手工示例与论文结论分别标明；原始工作归各作者所有。本教程借鉴循序渐进、可视化的教学方式，与 RL without Tears 原作者无隶属关系。</p></footer></main></div></body></html>

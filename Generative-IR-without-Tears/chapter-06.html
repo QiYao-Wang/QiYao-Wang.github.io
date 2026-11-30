@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>预测 token，为什么能学到相关性？ · Generative IR without Tears</title><meta name="description" content="梯度、多正例、文档排序与前缀监督，连接训练和搜索。"><link rel="icon" href="/images/favicon-32x32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/RL-without-Tears-ZH/vendor/katex/katex.min.css"><script defer src="/RL-without-Tears-ZH/vendor/katex/katex.min.js"></script><script defer src="/RL-without-Tears-ZH/vendor/katex/auto-render.min.js"></script><script defer src="reader.js"></script><script defer src="demos.js"></script></head>
-<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html" aria-current="page">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html" aria-current="page">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 06 / 10</div><h1>预测 token，为什么能学到相关性？</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 2026 年 11 月</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#gradient">6.1 一个 token 的梯度，怎样影响一组文档</a></li><li><a href="#multi-positive">6.2 多个相关文档时，标签表示了哪一种目标</a></li><li><a href="#ranking">6.3 文档级排序与困难负例</a></li><li><a href="#prefix">6.4 为什么完整 ID 排得对，仍可能搜不到</a></li><li><a href="#query-generation">6.5 合成查询怎样帮助，又会怎样误导</a></li><li><a href="#diagnosis">6.6 用实验区分失败原因</a></li></ol></details><p class="lead">基础交叉熵让模型更容易生成标注的 ID，但检索任务关心的是多个候选之间的排序，而且解码可能在完整 ID 出现前就剪掉一条路径。训练目标因此需要与数据来源、排序关系和前缀搜索共同审视。</p>
+<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html" aria-current="page">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html" aria-current="page">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 06 / 10</div><h1>预测 token，为什么能学到相关性？</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 更新于 2026 年 12 月 1 日</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#gradient">6.1 一个 token 的梯度，怎样影响一组文档</a></li><li><a href="#multi-positive">6.2 多个相关文档时，标签表示了哪一种目标</a></li><li><a href="#ranking">6.3 文档级排序与困难负例</a></li><li><a href="#prefix">6.4 为什么完整 ID 排得对，仍可能搜不到</a></li><li><a href="#query-generation">6.5 合成查询怎样帮助，又会怎样误导</a></li><li><a href="#training-recipe">6.6 把目标放进一条可复现的训练流程</a></li><li><a href="#diagnosis">6.7 用实验区分失败原因</a></li></ol></details><p class="lead">基础交叉熵让模型更容易生成标注的 ID，但检索任务关心的是多个候选之间的排序，而且解码可能在完整 ID 出现前就剪掉一条路径。训练目标因此需要与数据来源、排序关系和前缀搜索共同审视。</p>
 <div class="objectives"><strong>本章目标</strong><p>解释 token 监督与文档排序的联系及缺口，区分内容索引和查询监督，理解前缀训练、负例、蒸馏与合成查询各自在修复什么。</p></div>
 <h2 id="gradient">6.1 一个 token 的梯度，怎样影响一组文档</h2>
 <p>在某个正确前缀下，令 logits 为 \(a_j\)，softmax 概率为 \(p_j\)，正确 token 为 y。交叉熵对 logits 的梯度为：</p>
@@ -8,23 +8,66 @@
 <p>在第一步 A/B/C 概率为 0.60/0.35/0.05、目标 B 时，梯度为 0.60/−0.65/0.05。做梯度下降将提高目标 B 的 logit、降低其他 logits。这并非直接给 B0 这个完整文档加一个固定分数：它首先改变 B 这一共享前缀，进而影响所有 B 后代的路径概率。</p>
 <div data-demo="gradient"><div class="demo-fallback"><strong>静态演示</strong><p>根概率 (0.60,0.35,0.05)，目标 B；logits 梯度为 (0.60,−0.65,0.05)。下降一步会提高 B 分支概率；它同时影响 B0 和 B1。</p><small>启用 JavaScript 后可播放、暂停与单步操作。</small></div></div>
 <p>演示只更新这一组三个 logits，并固定后续条件分布；真实神经网络参数共享会同时影响许多状态。因此它是一个局部梯度解释，不是整个模型训练一步的完整预测。相同前缀如何共享监督、不同文档在哪一步开始竞争，正是编码与学习不可分割的原因。</p>
+<h3 id="cross-entropy-derivation">6.1.1 把梯度从公式推到每一个 logit</h3>
+<p>对一条目标 token y，softmax 的负对数似然可改写成下面两项。第一项只直接提高目标 logit，第二项使所有 logits 通过归一化竞争。对 \(a_k\) 求导时，第一项为 \(-\mathbf1[k=y]\)，第二项恰好等于 \(p_k\)，两项相加就得到梯度。</p>
+<div class="equation">\[\ell=-a_y+\log\sum_j e^{a_j},\qquad \frac{\partial\ell}{\partial a_k}=-\mathbf1[k=y]+\frac{e^{a_k}}{\sum_j e^{a_j}}.\]</div>
+<p>对所有 logits 加同一个常数不会改变 softmax，而这些梯度之和恰好为零：\(\sum_k p_k-1=0\)。这是一个很有用的检查。若手算得到所有梯度都为负，就意味着它们试图同时把每个 token 概率都提高；对于这个归一化单标签目标，这不可能是正确的局部结果。</p>
+<p>在教学例子的根节点上，取初始 logits 为 log(0.60)、log(0.35)、log(0.05)。以步长 0.5 更新，自由 logits 分别减去 0.30、−0.325、0.025，再 softmax，B 的质量上升。这里更新的是三个独立数值；真实模型通过 a=Wh+b 反传，还会更新状态表示与输出参数，影响别的查询和位置。局部方向正确不等于完整网络每一篇文档概率都按直觉变化。</p>
+<h3 id="prefix-supervision">6.1.2 共享前缀怎样汇聚，也怎样冲突</h3>
+<p>假设 A0 与 A1 都有训练样本。无论目标是哪一个，第一步都支持 A，因此第一层收到合并后的监督；第二步才需要区分 0 与 1。对于单个正例 A0，根层梯度会同时改变 A1 的路径前缀概率，但 A 内部的下一步梯度又可能降低 A1 的条件概率。完整文档概率取决于这些变化的乘积，不能只看其中一个位置。</p>
+<p>这种共享能帮助低频文档：即使 A1 的查询少，A0 的监督也可能教模型识别通往 A 组的查询特征。它也可能带来负迁移：若两个文档只是内容向量相近，却需要截然不同的查询路由，共享标签会把不同需求压在一起。语义编码提供的是归纳偏置，而不是无条件的泛化保证。</p>
+<p>还要区分前缀频率与前缀价值。热门文档所在前缀可能获得大量训练样本，因此更容易被早期选择；一个低频但高度相关的文档，可能需要与整组热门对象竞争。数据重采样、损失权重、编码结构和搜索预算都能影响这种现象，但每种改动作用在不同位置。</p>
 <h2 id="multi-positive">6.2 多个相关文档时，标签表示了哪一种目标</h2>
 <p>对同一查询，往往不止一个相关文档。若把每个正例独立作为训练样本，目标会鼓励覆盖这些标注，但它还受采样频率影响。也可以考虑最大化相关集合的总概率。两者并不等价：</p>
 <div class="equation">\[\mathcal L_{\mathrm{avg}}=-\frac1{|P_q|}\sum_{d\in P_q}\log p(c(d)\mid q),\qquad\mathcal L_{\mathrm{set}}=-\log\sum_{d\in P_q}p(c(d)\mid q).\]</div>
 <p>这是用于比较目标含义的教学表达，假定不同正例具有不同完整 ID。前者会惩罚某个正例概率过低；后者在总质量很高时，可能允许质量集中在少数正例上。若希望返回多样的多个结果，单纯提高“至少命中某个正例”的倾向未必足够，还需要匹配实际召回或列表目标。</p>
 <p>例如两个正例的概率为 (0.8,0.1) 与 (0.45,0.45)，集合概率均为 0.9，因此集合损失相同；平均负对数似然分别约 1.263 与 0.799，更偏好均衡覆盖。这个差异来自目标定义，不需要复杂模型才能看见。</p>
+<h3 id="multi-positive-optimum">6.2.1 两个多正例目标的最优偏好为何不同</h3>
+<p>固定相关集合总质量为 S，设其中有 m 个不同 ID。平均 NLL 通过最大化各正例概率的几何平均发挥作用。根据算术平均不小于几何平均，在总和 S 固定时，乘积在各概率均为 S/m 时最大，因此平均 NLL 倾向均衡分配。相反，集合损失 −log S 完全看不到集合内部怎么分配。</p>
+<div class="equation">\[\left(\prod_{d\in P_q}p_d\right)^{1/m}\leq\frac{1}{m}\sum_{d\in P_q}p_d=\frac{S}{m}.\]</div>
+<p>这不是说均衡一定更好。如果用户只需要一篇足够好的答案，优先提高一个强相关对象可能合理；若需要覆盖多个子主题，过度集中则可能不满足任务。多样性还不只是“每个相关 ID 等概率”：两篇近重复文档与两篇互补证据，对用户价值可能完全不同。训练目标需要与最终列表要求相匹配。</p>
+<p>样本频率会改变平均目标的隐含权重。若 A0 出现九次、B0 一次，简单逐样本 NLL 更偏向 9:1 的拟合，而不是每篇正例均等。按查询归一、按文档去重或调整采样都会改变优化问题。对比论文时，应先确认一个 query 的多标签如何展开，不能仅凭损失写法相同就认定训练一致。</p>
 <h2 id="ranking">6.3 文档级排序与困难负例</h2>
 <p>以完整序列 log 概率作为分数，可以写一个教学性的成对排序目标：</p>
 <div class="equation">\[\mathcal L_{\mathrm{pair}}=\log\left(1+\exp\left(s(q,d^-)-s(q,d^+)\right)\right).\]</div>
 <p>它明确要求正例相对负例更高。这里不是说该公式就是某篇具体工作的全部损失，而是展示如何从“生成正确 token”切换到“区分候选文档”。负例难度、假负例和标签不完整都仍然存在；生成式输出接口并不会使相关性监督问题消失。</p>
 <p>蒸馏则可以让教师排序器为文档对或候选列表提供更细分数。但学生继承的是教师在特定候选集和任务上的判断，不是无偏的“真相关性”。如果教师候选本来遗漏某类文档，学生可能也缺少该类训练信号。</p>
+<h3 id="pairwise-gradient">6.3.1 排序损失到底改变哪一对关系</h3>
+<p>令 \(\Delta=s(q,d^+)-s(q,d^-)\)，成对损失为 \(\log(1+\exp(-\Delta))\)。对正例分数求导为 \(-\sigma(-\Delta)\)，对负例为 \(\sigma(-\Delta)\)，其中 σ 是 sigmoid。当正例已远高于负例，梯度较小；当它们顺序相反，修正更强。这让“相对次序”成为直接监督对象。</p>
+<p>取 Δ=0，损失 ln2≈0.6931，两个分数受到大小相等、方向相反的 0.5 梯度。取 Δ=2，损失约 0.1269，梯度幅值约 0.1192。若 Δ=−2，损失约 2.1269，梯度幅值约 0.8808。这个单调关系解释了困难负例为什么通常提供更强辨别信号，也解释了错误负例为什么可能造成更大伤害。</p>
+<p>把完整 ID log 概率放入 s，并不会让排序损失与 NLL 完全等价。成对目标关注分差，对共同平移不敏感；生成模型的序列概率还受到所有 token 归一化和共享参数约束。实际可把多个目标加权，但权重不仅影响数值尺度，也决定哪些错误优先被修复。</p>
+<h3 id="distillation-detail">6.3.2 蒸馏把什么信息交给学生</h3>
+<p>设教师在候选集合 C 上给出分数 \(r_d\)，以温度 T 归一为分布 \(\tau_d\)。学生也在同一候选集合上把完整文档分数归一为 \(\pi_d\)，然后最小化 KL(τ∥π)。这种列表蒸馏不仅区分一个正例和一个负例，还能表达候选之间的相对偏好。</p>
+<div class="equation">\[\tau_d=\frac{e^{r_d/T}}{\sum_{v\in C}e^{r_v/T}},\quad \pi_d=\frac{e^{s_d/T}}{\sum_{v\in C}e^{s_v/T}},\quad \mathcal L_{\mathrm{KD}}=\sum_{d\in C}\tau_d\log\frac{\tau_d}{\pi_d}.\]</div>
+<p>这里的 π 是候选集内重新归一化的文档分布，不是模型 token softmax 直接给出的完整语料分布。T 越高，分布通常越平缓，尾部候选相对差异更容易进入监督；但温度、候选采样和损失缩放需要一起考虑。不能单凭“教师更大”就假定其排序在目标域可靠。</p>
+<p>若 C 根本不包含真正相关的长尾文档，教师对 C 的排序再准确，也不会直接教学生找到那个缺失对象。可以通过多路召回、标注正例注入和迭代候选扩充改善覆盖，但这时必须防止把测试标签带进训练。蒸馏信号的有效性依赖候选与证据范围。</p>
 <h2 id="prefix">6.4 为什么完整 ID 排得对，仍可能搜不到</h2>
 <p>第 5 章中 B0 完整概率最高，却可能在第一步被贪心丢掉。于是训练只关心完整序列的最终排序，未必充分照顾有限束宽下的前缀存活。前缀级目标或分阶段优化，可以尝试让有价值的分支更早显露。RIPOR 将前缀排序与相关性驱动的 ID 构建作为设计重点。<a class="cite" href="references.html#ripor">[RIPOR]</a></p>
 <p>这里有一个重要边界：精确归一化的前缀概率本来就是后代概率之和，不能要求任何树都自动让“最优叶子的祖先”在所有深度排名第一。增加额外训练偏好是在改变有限预算下的学习与搜索权衡，不是证明链式分解原来有错。应测量最终排名、前缀存活率和解码成本，而不是只看训练损失。</p>
+<h3 id="prefix-objective-detail">6.4.1 从最终文档目标回到中间路径</h3>
+<p>假设希望有限束宽下保住某个目标文档，可以在不同深度比较其正前缀与竞争前缀。一种教学形式是在每层 t 定义前缀分数 \(s_t\)，用 \(u_t^+\)、\(u_t^-\) 表示正、负前缀，加入加权成对损失：</p><div class="equation">\[\mathcal L_{\mathrm{prefix}}=\sum_t\lambda_t\log\left(1+\exp\left(s_t(u_t^-)-s_t(u_t^+)\right)\right).\]</div><p>它直接鼓励正前缀早些显露，但前提是负前缀确实不包含该查询的其他正例。</p>
+<p>如果同一查询既需要 A0 又需要 B0，把 A 一律作为 B 的负前缀就会冲突。若某个负前缀下也有相关文档，应采用集合或多正例处理，或明确训练只针对某一目标的分配机制。把文档级标签提升到前缀级时，需要重新定义正负集合，不能简单截断字符串就结束。</p>
+<p>还要检查前缀目标对最终排序的影响。过度提高一个正前缀可能连带提高其无关兄弟文档；分数质量与可搜索性之间需要平衡。最有解释力的实验同时报告精确文档排序、有限 beam 质量和逐层存活，而不是只观察前缀损失下降。</p>
 <h2 id="query-generation">6.5 合成查询怎样帮助，又会怎样误导</h2>
 <p>文档多而真实查询少时，可以为文档生成伪查询，形成 query→ID 训练对。它让模型见到多种问法，但生成器可能过度使用文档原句、漏掉隐含需求，或把不该关联的问题配给文档。NCI 将查询生成与语义标识、特定解码器及一致性训练结合起来，不能把其完整效果归因于其中一个组件。<a class="cite" href="references.html#nci">[NCI]</a></p>
 <p>数据划分要先于结果解释。测试查询的措辞、相关标签或后验点击不能被拿去生成训练样本。使用评测语料的文档内容来建索引可能符合某些 transductive 检索设置，但必须与完全新文档泛化区分；“训练没见测试 query”不等于“训练没见测试 document”。</p>
-<h2 id="diagnosis">6.6 用实验区分失败原因</h2>
+<h3 id="sampling-objective">6.5.1 采样策略也是优化目标的一部分</h3>
+<p>设训练中实际观察的 query–document 分布为 μ(q,d)，经验 NLL 近似最小化 E_μ[−log p(c(d)|q)]。即便损失公式不变，按文档均匀采样、按日志事件采样和按查询均匀采样，也会给不同对象不同权重。因此“使用相同 NLL”不等于“解决相同学习问题”。</p>
+<p>若一个查询有十个标注正例，另一个只有一个，把所有正例对摊平以后，第一个查询可能获得十倍权重。按查询先平均再采样则使两个查询更接近同权。哪一种合理取决于目标分布；为了纠正这种差异而加权时，也需要检查权重方差和稀有样本噪声。</p>
+<p>困难负例挖掘同样改变训练分布。用当前模型找到高分错误对象，可以让监督集中于尚未解决的竞争；但模型更新后，旧负例可能变容易，或者挖掘器持续忽略另一类错误。负例刷新频率、候选来源和假负例处理应作为训练配置的一部分记录。</p>
+<h3 id="loss-ranking-mismatch">6.5.2 为什么 token 准确率高，完整检索仍然可能差</h3>
+<p>若一个 ID 长度为四，而前三位几乎固定，模型只要学会前三位，就能取得很高 token 准确率；真正区分文档的最后一位仍可能很差。平均位置损失也可能被容易位置主导。因此要按位置观察，并计算完整 ID 和最终文档级指标。</p>
+<p>另一个问题来自长度与样本权重。如果对全部 token 直接平均，较长 ID 对总目标的贡献可能更大；若先按序列平均再按样本平均，权重又不同。对于变长文本名称，这个区别可能显著。应明确 loss reduction，而不只列出一个求和符号。</p>
+<p>排序指标本身往往只看相对次序和前 K。正例概率从 0.1 提高到 0.2，但某个负例从 0.11 提高到 0.21，正例损失变好而首位仍失败；在共享模型中，这种变化可以来自其他样本的联合更新。改善局部监督是学习信号，任务效果仍需要查询级验证。</p>
+<h3 id="model-selection">6.5.3 把验证集用于选择，把测试集用于回答问题</h3>
+<p>编码层数、损失权重、负例数量和束宽都可以调节，但每次根据测试结果选择配置，都会让最终报告间接适应测试集。把它们在验证集上确定，再对冻结配置运行测试，更有利于回答“未见数据上能否有效”。若测试之后修改方案，应明确后续结果属于新的选择过程。</p>
+<p>评价时还需要固定训练预算的含义。相同步数不等于相同 token 数，相同样本数不等于相同计算，相同时间又可能依赖实现优化。没有一种预算能覆盖所有公平性问题；应选择与研究主张对应的主要约束，并补充其他成本。这样，所谓“更有效的训练目标”才不会只是更多数据或更多算力的别名。</p>
+<h2 id="training-recipe">6.6 把目标放进一条可复现的训练流程</h2>
+<p>第一阶段固定语料快照与地址版本，建立 query–document 对和必要的 doc–ID 样本，先检查 tokenizer 与标签对齐。第二阶段训练一个基础似然模型，分别记录查询任务和索引任务指标。第三阶段在固定验证集上比较搜索预算，判断主要瓶颈是否真在前缀剪枝。只有定位到瓶颈后，再考虑排序、蒸馏或前缀目标。</p>
+<p>如果一次性加入语义编码、合成查询、教师分数和新解码器，即便指标提升，也难以解释哪个组件有效。更可靠的做法是先建立可运行基线，再按机制逐项消融，并记录重新训练所需预算。改变编码通常需要重新训练；只改变固定分数上的搜索策略则可以复用模型。两种实验成本和问题不同。</p>
+<p>训练日志也应对应任务。整体 token 准确率可能被容易的固定尾码或高频前缀主导；完整 ID 准确率仍不等于多文档排序质量。最好同时观察位置损失、ID 完整命中、精确排序、有限 beam 检索，以及新文档、长尾和查询来源分层。指标多不是目的，能够解释失败发生在哪里才是。</p>
+<details class="exercise"><summary>一个消融中，加入合成查询后提升了 3 个点，可以得出什么结论？</summary><p>只能首先说明，在报告的训练预算、生成器、过滤与评价协议下，这个改动后的系统更好。若训练步数、数据总量或采样比例也变化，就不能把收益全部归给问法多样性。可以补一个相同步数、相同样本量的重复数据对照，再比较真实查询分层，区分更多优化与更有用监督。</p></details>
+<h2 id="diagnosis">6.7 用实验区分失败原因</h2>
 <div class="table-scroll"><table><thead><tr><th>观察</th><th>可能解释</th><th>有区分力的检查</th></tr></thead><tbody><tr><td>文档自我索引好，查询检索差</td><td>会记地址，未学会查询匹配</td><td>分开测 doc→ID 和 query→ID</td></tr><tr><td>精确排序好，窄束解码差</td><td>前缀剪枝损失</td><td>固定模型扫描束宽、记录存活率</td></tr><tr><td>合成查询上好，真实查询差</td><td>表达分布偏移</td><td>按来源分层，人工检查伪查询</td></tr><tr><td>换码后变差</td><td>表示或训练难度变化</td><td>记录碰撞、前缀分布及重新训练预算</td></tr></tbody></table></div>
 <details class="exercise"><summary>“没有显式文档负例，所以生成检索不需要辨别负例”有什么问题？</summary><p>训练仍在 token 分布中做竞争，也可能通过额外排序或蒸馏信号区分文档。没有单独采样的文档负例，并不意味着没有竞争，更不意味着模型已经学会所有容易混淆文档的差别。应说明具体目标的比较集合与粒度。</p></details>
 <p class="bridge">现在已经有了表示、目标和搜索三张相互连接的地图。下一章把代表性论文放回这些位置，避免把研究路线记成一串缩写。</p>

@@ -1,28 +1,76 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>把一篇文档写成一串 token · Generative IR without Tears</title><meta name="description" content="完整复算文档概率，理解 teacher forcing 与参数化索引。"><link rel="icon" href="/images/favicon-32x32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/RL-without-Tears-ZH/vendor/katex/katex.min.css"><script defer src="/RL-without-Tears-ZH/vendor/katex/katex.min.js"></script><script defer src="/RL-without-Tears-ZH/vendor/katex/auto-render.min.js"></script><script defer src="reader.js"></script><script defer src="demos.js"></script></head>
-<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html" aria-current="page">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html" aria-current="page">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 03 / 10</div><h1>把一篇文档写成一串 token</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 2026 年 11 月</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#factorization">3.1 为每篇文档定义可生成的地址</a></li><li><a href="#example">3.2 六篇文档上的一次完整计算</a></li><li><a href="#training">3.3 训练时到底在预测什么</a></li><li><a href="#indexing">3.4 文档到 ID 与查询到 ID 不相同</a></li><li><a href="#storage">3.5 “模型是索引”不意味着系统没有索引结构</a></li></ol></details><p class="lead">从“文档 B0 得多少分”换成“先生成 B，再生成 0 的概率是多少”，看起来只是表达变化，却重新安排了参数共享、训练信号和搜索路径。</p>
+<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html" aria-current="page">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html" aria-current="page">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 03 / 10</div><h1>把一篇文档写成一串 token</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 更新于 2026 年 12 月 1 日</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#factorization">3.1 为每篇文档定义可生成的地址</a></li><li><a href="#output-head">3.2 从一个隐藏向量到地址 token</a></li><li><a href="#example">3.3 六篇文档上的一次完整计算</a></li><li><a href="#training">3.4 训练时到底在预测什么</a></li><li><a href="#variable-length">3.5 长度、结束符与“短 ID 占便宜”</a></li><li><a href="#indexing">3.6 文档到 ID 与查询到 ID 不相同</a></li><li><a href="#storage">3.7 “模型是索引”不意味着系统没有索引结构</a></li><li><a href="#likelihood-versus-relevance">3.8 似然提高以后，究竟能推出什么</a></li></ol></details><p class="lead">从“文档 B0 得多少分”换成“先生成 B，再生成 0 的概率是多少”，看起来只是表达变化，却重新安排了参数共享、训练信号和搜索路径。</p>
 <div class="objectives"><strong>本章目标</strong><p>从条件概率分解推导文档序列分数，复算一次 teacher forcing 损失，并解释生成标识之后为什么仍然需要目录和正文存储。</p></div>
 <h2 id="factorization">3.1 为每篇文档定义可生成的地址</h2>
 <p>令标识映射 \(c(d)=(z_1,\ldots,z_L)\)。先假设它对当前语料一一对应，长度固定，且序列最后的结束符在教学例子中概率为 1。实际变长编码要显式处理 EOS；碰撞和多标识问题留到下一章。</p>
 <div class="equation">\[p_\theta(c(d)\mid q)=\prod_{t=1}^{L}p_\theta(z_t\mid q,z_1,\ldots,z_{t-1}),\qquad s_\theta(q,d)=\sum_{t=1}^{L}\log p_\theta(z_t\mid q,z_1,\ldots,z_{t-1}).\]</div>
 <p>概率乘积来自链式法则，不要求各位置独立。相反，后一个码字依赖之前生成的码字。对正概率取对数保持排序，并把乘法转为加法，便于积累长序列分数。零概率对应负无穷分数，需要在程序中明确处理。</p>
 <p>语言模型还可能对不合法字符串分配概率。此时 \(p(c(d)\mid q)\) 是该合法字符串的概率，但所有合法文档分数的和未必等于 1。若需要一个在文档集合上归一化的分布，应另写分母；只为排序时可以比较这些未重新归一化的序列分数。合法性约束与重新归一化的区别会在解码章详细展开。</p>
-<h2 id="example">3.2 六篇文档上的一次完整计算</h2>
+<h3 id="chain-derivation">3.1.1 为什么序列概率可以成为文档分数</h3>
+<p>先把随机对象说清楚。模型输出一条 token 序列 Z；当标识映射 c 在当前文档集合上一一对应时，事件“输出文档 d”可以通过事件“Z=c(d)”表示。因此，链式分解本来针对字符串分布，但通过确定的地址映射，可以诱导文档上的评分。映射不是附带装饰，而是这一步成立的桥梁。</p>
+<p>对于两个 token，条件概率定义给出 p(z₁,z₂|q)=p(z₁|q)p(z₂|q,z₁)。对三位序列再次分解最后一项，得到 p(z₁|q)p(z₂|q,z₁)p(z₃|q,z₁,z₂)。依次展开即可得到本章总公式。这里每个条件都包含 q；没有假设文档代码各位置独立，也没有假设它们像自然语言词语一样具有词义。</p>
+<p>若同一文档允许多条互不相同的标识序列，文档概率需要对这些互斥序列事件求和：</p>
+<div class="equation">\[p(d\mid q)=\sum_{z\in\mathcal Z(d)}p(z\mid q).\]</div>
+<p>该式要求每条序列能无歧义地分配给文档，且“生成 d”被定义为生成其中任一序列。若一个子串同时指向多篇文档，就不能直接把这个概率完整地算给每篇文档并称为归一化分布；此时更合理的是明确它只是检索证据或分数，并定义聚合规则。这个边界会在 SEAL 路线中重新出现。</p>
+<h3 id="tree-classification">3.1.2 生成式 ID 与多分类是什么关系</h3>
+<p>在固定有限语料、一文档一标识、所有生成路径都合法且完整结束的理想条件下，生成器确实定义了文档集合上的一个分类分布。区别不在于“分类有概率而生成没有”，而在于概率通过什么结构参数化、如何共享监督，以及怎样高效找到高分对象。</p>
+<p>更具体地说，假设我们已经有任意目标叶子分布 P(d)，可以为每个前缀 u 定义其后代总质量 M(u)=Σ_{d:c(d) 以 u 开头}P(d)。对质量非零的前缀，把下一 token 的条件概率定义为 M(uz)/M(u)。沿完整路径相乘时，中间项全部约掉：</p>
+<div class="equation">\[\prod_{t=1}^{L}\frac{M(z_{1:t})}{M(z_{1:t-1})}=\frac{M(c(d))}{M(\varnothing)}=P(d).\]</div>
+<p>其中根质量 M(∅)=1，唯一叶子质量就是该文档概率。零质量分支不会被到达，其内部条件可以任意补全为合法分布。这说明理想树分解并不天然禁止表达某种叶子分布；实际差异来自有限模型能力、训练数据、编码结构和近似搜索。</p>
+<p>但表达能力相同不意味着学习难度相同。原子分类器直接区分 N 个对象，层次生成器先学组，再在组内细分。若组的边界与查询容易判断的因素一致，共享可能有帮助；若边界把同类需求打散，早期分类可能很困难。这个推导让我们不必把“生成”神秘化，也能准确理解其结构优势需要什么条件。</p>
+<h2 id="output-head">3.2 从一个隐藏向量到地址 token</h2>
+<p>假设查询已被编码，解码器在第 t 步结合查询表示和已生成前缀，输出隐藏状态 \(h_t\)。若输出词表有 V 个符号，可用矩阵 W 和偏置 b 得到 logits \(a_t=Wh_t+b\)，再用 softmax 转为下一 token 分布。W 的每一行对应一个输出符号，模型学习的是“什么状态下应该选择这个符号”。</p>
+<div class="equation">\[p(z_t=j\mid q,z_{&lt;t})=\frac{\exp(\mathbf w_j^\top\mathbf h_t+b_j)}{\sum_{v=1}^{V}\exp(\mathbf w_v^\top\mathbf h_t+b_v)}.\]</div>
+<p>若每篇文档是一个原子符号，V 会随文档数增加。若文档被表示为较短代码，多个文档可以复用符号。但词表变小不意味着全部计算免费：模型需要多步解码，隐藏状态还必须学会区分符号在不同前缀下的含义。输出层大小与解码深度之间存在取舍，不能只比较其中一项。</p>
+<p>编码器—解码器模型和纯解码器模型都能实现这类条件分布。前者通常将查询编码为供解码器访问的表示；后者可以把查询、分隔符与目标代码串到同一序列中。它们共享概率分解，却在注意力结构、缓存和训练掩码上不同。选哪一种是实现选择，不是生成式检索定义的一部分。</p>
+<h3 id="tokenization">3.2.1 地址字符串不是模型实际看见的 token 序列</h3>
+<p>屏幕上写着“274”，实际 tokenizer 可能把它切为一个 token、两个子词，或三个数字。如果教学设计假定每位数字对应一层搜索，实际却使用自然语言 tokenizer，那么模型步数、前缀树和合法路径都会与设想不同。必须把 tokenizer 的输出序列作为真实地址，而不只是检查可读字符串。</p>
+<p>一种做法是显式引入层级码 token，例如第一层的 &lt;c1_17&gt; 与第二层的 &lt;c2_17&gt; 使用不同符号；另一种做法是共享数字 token，由前缀或位置区分含义。前者让层的身份进入符号本身，后者节省符号但增加上下文依赖。两者都可以合理，但不能在码本映射中混用。</p>
+<p>还要检查特殊符号：开始符、结束符、填充符与查询/目标分隔符是否会与普通代码冲突？模型是否可以提前输出 EOS？右侧填充是否进入损失？这些看起来像格式问题，却会改变条件分布和有效监督。可读 ID 一样，tokenization 不同，也可能对应完全不同的学习任务。</p>
+<h2 id="example">3.3 六篇文档上的一次完整计算</h2>
 <p>对于教学查询，设第一步模型给 A、B、C 的概率为 0.60、0.35、0.05；在 A 后给 0、1 各 0.5；在 B 后给 0、1 为 0.95、0.05；在 C 后为 0.4、0.6。所有这些概率是为了展示机制而设定，不是训练模型实测。</p>
 <div class="table-scroll"><table><thead><tr><th>标识</th><th>第一步</th><th>第二步</th><th>联合概率</th></tr></thead><tbody><tr><td>A0</td><td>0.60</td><td>0.50</td><td>0.3000</td></tr><tr><td>A1</td><td>0.60</td><td>0.50</td><td>0.3000</td></tr><tr><td>B0</td><td>0.35</td><td>0.95</td><td>0.3325</td></tr><tr><td>B1</td><td>0.35</td><td>0.05</td><td>0.0175</td></tr><tr><td>C0</td><td>0.05</td><td>0.40</td><td>0.0200</td></tr><tr><td>C1</td><td>0.05</td><td>0.60</td><td>0.0300</td></tr></tbody></table></div>
 <p>B0 的概率最大，但 B 不是第一步概率最大的前缀。这里已经出现后文搜索算法必须处理的问题：某个前缀的概率是整组后续路径的总质量，最大的一组不一定包含最大的单个叶子。把第一步的局部选择当成完整文档选择，可能会错过 B0。</p>
-<h2 id="training">3.3 训练时到底在预测什么</h2>
+<h2 id="training">3.4 训练时到底在预测什么</h2>
 <p>对查询与相关文档对 \((q,d^+)\)，基础目标是最大化目标 ID 的似然：</p>
 <div class="equation">\[\mathcal L_{\mathrm{NLL}}(q,d^+)=-\sum_{t=1}^{L}\log p_\theta(z_t^+\mid q,z_1^+,\ldots,z_{t-1}^+).\]</div>
 <p>Teacher forcing 指训练第 t 个位置时提供正确前缀，而不是先让模型自由生成前 t−1 个位置。如果正例是 B0，上例损失为 \(-\log0.35-\log0.95\approx1.1011\)。两个位置都接受监督：第一步学会把查询送向 B，第二步学会在 B 内选择 0。这里用自然对数，损失单位为 nat。</p>
 <div data-demo="teacher"><div class="demo-fallback"><strong>静态演示</strong><p>目标 B0：先预测 B，概率 0.35；给定正确 B 后预测 0，概率 0.95。损失 −ln(0.35) − ln(0.95) = 1.101115。</p><small>启用 JavaScript 后可播放、暂停与单步操作。</small></div></div>
 <p>动画中，训练的第二步使用 B，即使第一步模型当前最想选 A。这使每个位置获得可控监督，但推断时模型可能真的走到 A；后续分布就变成另一个条件分布。所谓训练与推断的前缀差异，应落实到“此刻条件里是什么”，而不是只记住 exposure bias 这个术语。</p>
-<h2 id="indexing">3.4 文档到 ID 与查询到 ID 不相同</h2>
+<h3 id="training-batch">3.4.1 把 teacher forcing 展开成一个训练样本</h3>
+<p>对目标 B0，概念上的解码输入是 [BOS, B]，标签是 [B, 0]；训练第一个位置预测 B，第二个位置在看见 B 后预测 0。如果显式学习结束符，则输入变为 [BOS,B,0]，标签为 [B,0,EOS]。输入与标签错开一个位置，因果掩码阻止当前位置看见自己的目标及未来代码。</p>
+<div class="table-scroll"><table><thead><tr><th>位置</th><th>当前可见目标前缀</th><th>要预测的标签</th><th>本例概率</th></tr></thead><tbody><tr><td>1</td><td>空前缀</td><td>B</td><td>0.35</td></tr><tr><td>2</td><td>B</td><td>0</td><td>0.95</td></tr><tr><td>3（若显式结束）</td><td>B0</td><td>EOS</td><td>教学例子设为 1</td></tr></tbody></table></div>
+<p>虽然推理必须等第一个预测产生后才能继续，teacher forcing 的正确前缀在训练数据里已经全部已知。因此，在带因果掩码的实现中，多位置损失可通过一次前向并行计算。这并不违反自回归分解：并行的是计算，条件依赖仍由注意力掩码和输入移位限定。</p>
+<p>在纯解码器模型中，若只想学习 query→ID，可把查询部分的标签屏蔽，只在目标代码及需要的 EOS 上计算损失；如果同时训练查询文本建模，那是另一项额外目标。两个设置不能仅凭“都用了交叉熵”视为一致。更长查询还会改变有效 batch、注意力成本与显存占用，需要独立记录。</p>
+<pre><code>query_tokens = tokenize(query)
+id_tokens = encode_id(document_id)
+input = query_tokens + [SEP] + [BOS] + id_tokens[:-1]
+labels = [IGNORE] * (len(query_tokens) + 1) + id_tokens
+# 实际张量移位与 BOS 约定由模型接口决定；先检查一条样本的对齐。</code></pre>
+<p>这段伪代码用于展示掩码与标签对齐，不是任意框架都能直接复制的训练调用。某些语言模型接口内部再次做 shift；若外部与内部同时移位，就会让监督错位。最可靠的检查是打印一条去掉 padding 的输入和每个位置的目标，确认它与上表相同。</p>
+<h2 id="variable-length">3.5 长度、结束符与“短 ID 占便宜”</h2>
+<p>一条完整字符串必须包括其终止事件。假设某前缀 A 既可以结束为一个文档，也可以继续生成 A0，那么 p(A,EOS|q) 与 p(A,0,EOS|q) 是不同事件。仅用 p(A|q) 作为短文档概率，会把它的所有续接也算进去，造成重复计数。前缀树中的终止标志与可续接子节点必须能够共存。</p>
+<p>较长路径乘上更多不大于 1 的条件概率，这使原始序列概率对长度敏感，但不能据此断言所有长文档都得低分。这里讨论的是 ID 长度，不是正文长度，而且不同路径的每一步概率不同。真正需要问的是：这个概率尺度是否符合我们希望比较的文档相关性？</p>
+<p>长度归一化常用平均 log 概率等形式调整分数，但它改变了目标。例如短 ID 的 log 分数为 −1.2、长度 1；长 ID 的 log 分数为 −1.6、长度 2。按原始概率，短 ID 在前；按平均 log 分数，长 ID 的 −0.8 高于 −1.2。哪一种更好要靠验证集，而不能同时声称“只做了无影响的归一化”和“保持原文档概率排序”。</p>
+<h2 id="indexing">3.6 文档到 ID 与查询到 ID 不相同</h2>
 <p>给模型看完整文档，让它输出自身 ID，可以建立内容与地址的联系；给模型看用户查询，让它输出相关文档 ID，则要求跨越用户表达与文档内容之间的差距。前者学得好，不自动意味着后者也好。DSI 将这种参数化索引作为核心问题，研究了文档表示、ID 表示和训练方式。<a class="cite" href="references.html#dsi">[DSI]</a></p>
 <p>为说明两项信号如何并存，可以写一个教学组合目标 \(\mathcal L=\lambda\mathcal L_{\mathrm{doc\to ID}}+\mathcal L_{\mathrm{query\to ID}}\)。这不是对所有实现的固定配方；权重、采样混合与训练阶段会影响结果。它的价值是让我们看到，记住地址和理解查询是两个需要协调的能力。</p>
-<h2 id="storage">3.5 “模型是索引”不意味着系统没有索引结构</h2>
+<h2 id="storage">3.7 “模型是索引”不意味着系统没有索引结构</h2>
 <p>模型参数可以承担原来由显式匹配结构承担的一部分记忆与关联，但服务系统仍可能需要合法 ID 的前缀树、ID 到对象的映射、正文存储、过滤和候选聚合。某些生成式方法还明确依赖外部文本索引。应逐项描述保留了哪些结构，而不是把“无索引”作为整个范式的定义。</p>
 <p>相比 N 个独立原子标签，组合标识让不同文档共享若干输出 token。这会改变统计共享方式，却不保证每种编码都更易学。随机把相近文档分散到不同前缀，与把它们组织到相似路径，会给同一个模型完全不同的学习任务。</p>
 <details class="exercise"><summary>若 B0 和 B1 被错误地分配了同一个完整 ID，增加模型容量能解决吗？</summary><p>无法仅靠这个输出接口区分它们。无论概率多准确，同一字符串仍映射到两个对象。需要改变编码、加消歧信息，或把该 ID 定义为候选桶并增加桶内选择。表示问题不能只靠更强优化弥补。</p></details>
+<h3 id="query-specific">3.7.1 为什么同一棵目录树可以服务不同查询</h3>
+<p>地址树描述对象之间共享哪些输出前缀，它本身通常不随查询重建；条件概率却依赖查询。对于“怎样加速向量查询”，我们手工设置 B0 最高。若改成“为什么贪心解码会失败”，同一目录可以使用根概率 A=0.85、B=0.10、C=0.05，A 下的 0、1 概率为 0.20、0.80，于是 A1 的联合概率为 0.68。</p>
+<p>两个查询使用相同的 A1 地址，但到达它的概率不同。模型必须学会让查询信息影响每一步决策，而不只是背出文档整体的流行度。检查不同查询是否产生几乎相同排序，是发现模型坍缩到热门输出的一种直观诊断，但还要结合任务本来是否具有共同需求。</p>
+<p>如果所有训练查询的标签都集中在一个前缀，模型可能学到很强的前缀先验，却缺少其他分支的充分监督。后续加入新任务时，仅仅让 trie 保留其他分支不能恢复缺失的查询关联。目录提供可选择范围，数据与模型决定如何选择。</p>
+<h3 id="full-score-calibration">3.7.2 为什么“概率是 0.9”还不等于九成正确</h3>
+<p>设一个模型对每条查询都给首选 ID 约 0.9 的概率，但其中只有六成首选结果被标注为满足需求。它的生成概率并没有自动校准为该相关事件的正确率。训练分布、标签采样、合法集合外的质量，以及相关性的多标签定义都会影响两者关系。</p>
+<p>如果要使用概率阈值决定“是否有结果”，应在明确的事件和数据分布上做校准（calibration）评价。例如固定“首选结果是否达到相关等级 2”这一二元事件，再观察置信区间中真实成功频率。仅对 logits 除以温度会改变分布的锐度，但它不会修复错误的地址、遗漏的候选或定义不清的相关性标签。</p>
+<p>特别是语料大小变化后，同样的概率阈值未必保持含义。更多竞争对象、不同的合法质量和模型更新都会改变概率分配。把生成概率用于排序通常比把它直接解释为可靠业务置信度更容易；后一种用途需要额外证据。</p>
+<h2 id="likelihood-versus-relevance">3.8 似然提高以后，究竟能推出什么</h2>
+<p>监督训练使模型更容易输出训练标签，这提供了学习相关性的路径，但标签采样频率、查询分布和候选定义共同决定其含义。假设两个相关文档都可回答查询，但 A0 在日志中出现九次、B0 出现一次。若直接按频率训练，最优拟合会倾向 A0；这可能反映真实偏好，也可能只是曝光或采样偏差。</p>
+<p>因此，p(c(d)|q) 首先是模型对输出标识的条件概率，不应未经校准就宣称为“文档真正相关的概率”。它可以作为有用排序分数，但相关性还可能是多标签、分级或具有多样性要求的对象。第六章将从这个区别出发，讨论多正例、排序目标和前缀信号，而不是把 NLL 当作最终目标的全部答案。</p>
+<details class="exercise"><summary>若训练损失下降，精确文档排序不变，发生了什么？</summary><p>可能只是已有顺序的概率间隔变大，或改进集中在与评测无关的样本；也可能损失下降来自较容易的索引样本，而查询监督没有改善。先分开统计数据来源和 token 位置，再测完整序列分数、查询级排序及搜索结果。损失数值和排序不是一一对应关系。</p></details>
 <p class="bridge">因此，下一章讨论的不是给文档贴漂亮标签，而是设计模型可以学习、解码可以搜索、系统可以维护的地址空间。</p>
 <nav class="chapter-nav" aria-label="前后章节"><a href="chapter-02.html"><small>← 上一站</small>先理解一个强检索基线</a><a href="chapter-04.html"><small>下一站 →</small>怎样设计一个好地址</a></nav><footer><a href="/blogs/?category=tutorial">← 返回 Blog 目录</a><p>Qiyao Wang · AI 辅助编写与校核。手工示例与论文结论分别标明；原始工作归各作者所有。本教程借鉴循序渐进、可视化的教学方式，与 RL without Tears 原作者无隶属关系。</p></footer></main></div></body></html>

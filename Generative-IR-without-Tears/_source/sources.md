@@ -19,3 +19,12 @@ Prepared 2026-11-30. Original Chinese exposition, not a translation or official 
 Toy documents, all probabilities, scalar quantization codebooks, gradient example and metric examples are independently constructed. They illustrate mechanisms, not empirical effectiveness. Quantization does not simulate learned codebooks. Beam example has fixed depth 2 and deterministic lexical ties. Deleted IDs retain original scores without local renormalization. Python and JS use the same values. The Python example does not train a neural network or infer query semantics.
 
 Review corrections: verified LIGER first author Yang (not Zhao); explicitly separate single-query RR from MRR; show original vs locally renormalized constrained scores; distinguish cold-start addressability, reachability and ranking quality; preserve no-JS static explanations. Browser and numerical validation records are maintained with the delivery report.
+
+## 2026-12-01 depth revision
+
+- HNSW (arXiv:1603.09320v4): primary abstract, hierarchical graph structure; no unconditional complexity claim.
+- VQ-VAE (arXiv:1711.00937v2), §3 / Eq.3: inspected straight-through, codebook and commitment gradient roles; chapter gives a pedagogical squared-error expression, not a complete TIGER reproduction.
+- Apache Lucene BM25Similarity 9.12.3: checked positive IDF convention; independent term-frequency and length examples.
+- Schnabel et al., ICML 2016, official PMLR paper page: recommendation selection bias and propensity approach; text explicitly states identification/support/variance limits.
+- New original examples: vector distance reversal; independent 2D residual example; greedy quantization counterexample; 3-depth beam nonmonotonicity; logit finite differences; multiple evaluation rankings. Verified using `examples/mechanism_lab.py`.
+- Correctness reviews: distinguish logit-gradient update from full neural-parameter update; preserve EOS semantics for variable-length IDs; distinguish full-sequence conditioning from local masks; differentiate mathematical score optimality from relevance.
