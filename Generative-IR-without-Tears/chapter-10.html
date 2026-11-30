@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>亲手运行，然后提出研究问题 · Generative IR without Tears</title><meta name="description" content="用纯 Python 验证机制，设计消融，再走向真实模型实验。"><link rel="icon" href="/images/favicon-32x32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/RL-without-Tears-ZH/vendor/katex/katex.min.css"><script defer src="/RL-without-Tears-ZH/vendor/katex/katex.min.js"></script><script defer src="/RL-without-Tears-ZH/vendor/katex/auto-render.min.js"></script><script defer src="reader.js"></script><script defer src="demos.js"></script></head>
+<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html" aria-current="page">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html" aria-current="page">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 10 / 10</div><h1>亲手运行，然后提出研究问题</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 2026 年 11 月</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#run">10.1 下载并运行</a></li><li><a href="#expected">10.2 先预测，再看输出</a></li><li><a href="#ablation">10.3 从玩具问题走向实验设计</a></li><li><a href="#real-training">10.4 真正训练一个模型，还缺哪些步骤</a></li><li><a href="#research">10.5 从体系里长出的研究问题</a></li></ol></details><p class="lead">跑通一个小而透明的实验，有助于把“模型、编码、搜索、评价”的边界真正拆开。本章提供不依赖机器学习框架的 Python 实验，并给出向真实模型实验扩展的路线。</p>
+<div class="objectives"><strong>本章目标</strong><p>运行精确枚举与束搜索，复算核心数值，更新合法目录，并据此提出能区分研究假设的实验。</p></div>
+<h2 id="run">10.1 下载并运行</h2>
+<p>下载 <a href="examples/toy_retrieval.py" download>toy_retrieval.py</a>，用 Python 3 运行：</p>
+<pre><code>python3 toy_retrieval.py
+python3 toy_retrieval.py --beam 1
+python3 toy_retrieval.py --beam 2
+python3 toy_retrieval.py --beam 3 --remove B0</code></pre>
+<p>脚本使用与正文相同的六个 ID 和预设条件概率。它实现合法路径查询、固定长度束搜索、完整枚举、指标计算和量化示例。它不是一个经过训练的 Transformer，不读取真实查询语义，也不是对任何论文成绩的复现。</p>
+<h2 id="expected">10.2 先预测，再看输出</h2>
+<p>默认条件下，精确枚举得到 B0=0.3325，A0=A1=0.3000。束宽 1 只保留 A，得到 A0；束宽 2 保住 B，找到 B0。平分时按字符串排序，因而 A0 在 A1 前。这个确定性规则只用于复现实验，不携带任何相关性含义。</p>
+<p>删除 B0 后，脚本保留剩余合法路径的原始概率，不进行局部重新归一化。B1 的分数仍是 0.0175；A0 或 A1 成为当前最高分对象。剩余合法概率质量为 0.6675，这正是“合法集合变了，但原模型分布没重训”的可见结果。</p>
+<pre><code>exact: B0 0.3325, A0 0.3000, A1 0.3000, ...
+beam=1: A0 0.3000
+beam=2: B0 0.3325, A0 0.3000
+NLL(B0): 1.101115
+RQ(2.7): code=(1, 2), reconstruction=2.5</code></pre>
+<h2 id="ablation">10.3 从玩具问题走向实验设计</h2>
+<div class="table-scroll"><table><thead><tr><th>改变什么</th><th>固定什么</th><th>观察什么</th></tr></thead><tbody><tr><td>束宽</td><td>模型、ID 与完整分数定义</td><td>精确前 K 的覆盖、延迟与前缀存活</td></tr><tr><td>ID 分配</td><td>数据与约定训练预算</td><td>碰撞、学习曲线、完整排序和搜索损失</td></tr><tr><td>训练目标</td><td>编码与解码配置</td><td>相关性排序、前缀质量与概率校准</td></tr><tr><td>语料更新</td><td>旧查询集与质量基线</td><td>新对象质量、旧对象遗忘、更新成本</td></tr><tr><td>内容／行为特征</td><td>时间划分与候选协议</td><td>推荐长尾、新物品、用户分层表现</td></tr></tbody></table></div>
+<p>“固定模型再随机打乱 ID”通常不是合理的编码消融：模型的输出含义被破坏了。应在同等条件下重新训练，再比较结构带来的差异。反之，若只想检查搜索算法，就不必重新训练；先在固定完整序列分数上比较搜索结果，能隔离另一种问题。</p>
+<h2 id="real-training">10.4 真正训练一个模型，还缺哪些步骤</h2>
+<p>第一，准备有明确划分的语料和 query–document 标注，建立稳定的原始对象 ID。第二，选择编码方式与 tokenizer，验证唯一性、长度、码本版本和 EOS 规则。第三，构造 teacher-forcing 数据，确保损失只作用于所需输出位置，记录内容索引与查询监督的混合方式。第四，训练后同时做目标 ID 的完整打分和受约束解码。第五，在相同候选集合和预算下与 BM25、适当的双塔基线比较。</p>
+<p>若使用语义量化，需要另记录特征编码器、码本学习数据与碰撞处理；若使用合成查询，需要记录生成器及过滤方法；若使用重排，需要报告检索阶段和整条链的指标。这些配置是研究结论的一部分，不是可以省略的实现脚注。</p>
+<p>在资源有限时，可先选固定小语料验证管线，再扩大规模。小语料结果能帮助发现实现错误，但不能自动说明大规模下的容量、吞吐与泛化。不要让“能跑”替代“已比较并解释”。</p>
+<h2 id="research">10.5 从体系里长出的研究问题</h2>
+<p><strong>内容相似性与查询相关性不一致时，编码怎样改变？</strong>可以比较内容驱动与相关性驱动表示，同时报告重建误差、前缀分布和检索质量。若只看最终平均指标，难以知道改进来自表示还是更容易搜索。</p>
+<p><strong>有限束宽下，最有价值的训练信号是什么？</strong>先测错误集中在哪一深度，再选择前缀监督或其他搜索对齐方式。需要检查更强前缀偏好是否损害完整文档的区分与多结果覆盖。</p>
+<p><strong>动态语料中，哪些对象需要立即学习，哪些可以通过混合召回补足？</strong>设计按时间加入新文档的实验，报告新旧查询分层和更新成本，而非仅给最终静态集合一个分数。</p>
+<p><strong>推荐中，语义共享是否真的帮助了目标用户？</strong>把新物品、低频物品与普通物品分开，检查内容和行为信息的贡献。离线日志只能支持对应协议内的结论；更强的用户收益主张需要相应验证。</p>
+<p>这些是从表示、学习、搜索、维护之间的关系推导出的研究问题，不是宣称它们尚无人研究。阅读相关新工作时，应沿这张地图寻找已有证据，缩小真正未解决的部分。</p>
+<details class="exercise"><summary>最终任务：检索质量下降时，怎样决定先改模型还是先改搜索？</summary><p>先确认目录和标注有效，再在可枚举子集上计算完整 ID 分数。如果精确排序已经差，检查表示、监督和分布变化；如果精确排序好而受限搜索差，检查前缀、束宽、约束与完成规则；若离线好线上差，再查更新时延、过滤、负载和输入分布。每一步都提出可观察差异，而不是直接增加参数量。</p></details>
+<p class="bridge">你现在可以用四个问题阅读新方案：它如何表示对象、如何学习相关性、如何找到结果、如何证明在目标条件下有效。术语表与公式速查提供返回正文的入口，参考文献页保留各条路线的原始来源。</p>
+<nav class="chapter-nav" aria-label="前后章节"><a href="chapter-09.html"><small>← 上一站</small>怎样知道它真的有效</a><a href="references.html"><small>下一站 →</small>参考文献与延伸阅读</a></nav><footer><a href="/blogs/?category=tutorial">← 返回 Blog 目录</a><p>Qiyao Wang · AI 辅助编写与校核。手工示例与论文结论分别标明；原始工作归各作者所有。本教程借鉴循序渐进、可视化的教学方式，与 RL without Tears 原作者无隶属关系。</p></footer></main></div></body></html>

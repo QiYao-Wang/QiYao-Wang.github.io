@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>在合法路径中寻找高分结果 · Generative IR without Tears</title><meta name="description" content="前缀树、束搜索、剪枝反例，以及容易忽视的归一化约定。"><link rel="icon" href="/images/favicon-32x32.png"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/RL-without-Tears-ZH/vendor/katex/katex.min.css"><script defer src="/RL-without-Tears-ZH/vendor/katex/katex.min.js"></script><script defer src="/RL-without-Tears-ZH/vendor/katex/auto-render.min.js"></script><script defer src="reader.js"></script><script defer src="demos.js"></script></head>
+<body><a class="skip" href="#main">跳到正文</a><header class="site-head"><a class="brand" href="index.html">Generative IR <span>without Tears</span></a><nav aria-label="快捷导航"><a href="references.html">参考文献</a><a href="/blogs/?category=tutorial">← Blog 目录</a></nav></header><div class="layout"><aside class="sidebar" aria-label="课程目录"><p class="label">生成式信息检索 · 中文教程</p><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html" aria-current="page">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav><hr><a href="examples/toy_retrieval.py" download>↓ 下载 Python 实验</a></aside><main id="main"><details class="mobile-menu"><summary>课程目录 · 十章与配套资料</summary><nav><a href="index.html">课程首页</a><a href="chapter-01.html">01　检索，为什么可以变成生成？</a><a href="chapter-02.html">02　先理解一个强检索基线</a><a href="chapter-03.html">03　把一篇文档写成一串 token</a><a href="chapter-04.html">04　怎样设计一个好地址</a><a href="chapter-05.html" aria-current="page">05　在合法路径中寻找高分结果</a><a href="chapter-06.html">06　预测 token，为什么能学到相关性？</a><a href="chapter-07.html">07　把代表性论文放回系统</a><a href="chapter-08.html">08　从生成式检索走向推荐</a><a href="chapter-09.html">09　怎样知道它真的有效</a><a href="chapter-10.html">10　亲手运行，然后提出研究问题</a><a href="glossary.html">术语与概念关系</a><a href="cheatsheet.html">公式与诊断速查</a><a href="references.html">参考文献</a></nav></details><div class="eyebrow">Chapter 05 / 10</div><h1>在合法路径中寻找高分结果</h1><p class="meta">Generative Information Retrieval · 原创中文讲义 · 2026 年 11 月</p><details class="toc"><summary>本页目录</summary><ol><li><a href="#trie">5.1 前缀树把合法候选变成可执行约束</a></li><li><a href="#greedy">5.2 为什么贪心会丢掉最终最佳结果</a></li><li><a href="#beam-algorithm">5.3 束搜索究竟近似了什么</a></li><li><a href="#mask">5.4 一个容易忽略的细节：先算概率还是先掩码</a></li><li><a href="#cost">5.5 解码为什么可能成为瓶颈</a></li></ol></details><p class="lead">生成一个看起来合理的字符串很容易，返回一个真实存在且排在前面的文档更难。约束解码负责合法性，搜索算法负责在预算内发现高分路径；这两个职责不能混淆。</p>
+<div class="objectives"><strong>本章目标</strong><p>在前缀树上手动执行贪心与束搜索，区分合法性和相关性，并理解掩码前后是否重新归一化会改变什么。</p></div>
+<h2 id="trie">5.1 前缀树把合法候选变成可执行约束</h2>
+<p>把每个合法 ID 的 token 序列插入前缀树（trie）。根节点允许 A、B、C；走到 B 后，只允许能构成现有对象的后续 token。解码器在当前前缀查树，就知道哪些扩展有至少一个合法后代。GENRE 使用受实体名称集合约束的生成，是这一思路的代表性原始工作。<a class="cite" href="references.html#genre">[GENRE]</a></p>
+<p>前缀树阻止走进目录里不存在的路径，却不知道哪个合法文档真正相关。若模型给无关但合法的 C1 高分，树不会替代相关性模型纠正它。合法率、模型排序质量和搜索召回，应分开测量。</p>
+<h2 id="greedy">5.2 为什么贪心会丢掉最终最佳结果</h2>
+<p>回到第 3 章：根节点 A 的概率 0.60 大于 B 的 0.35。贪心选择 A，下一步 A0 和 A1 都为 0.5，于是得到概率 0.30 的结果。但 B0 的概率为 \(0.35\times0.95=0.3325\)，实际上更高。A 的优势来自两篇文档分到的总质量，并不保证它的某一篇超过 B0。</p>
+<div data-demo="beam"><div class="demo-fallback"><strong>静态演示</strong><p>束宽 1：先保留 A，再得到 A0 (0.30)。束宽 2：先保留 A、B，再得到 B0 (0.3325)、A0 (0.30)。</p><small>启用 JavaScript 后可播放、暂停与单步操作。</small></div></div>
+<p>将束宽从 1 改为 2，可以保留 A、B 两个前缀；扩展后 B0 得以进入比较并排到第一。束宽 3 还会保留 C，但本例的最高分结果不再改变。这是人为构造的精确反例，不是关于真实任务最优束宽的建议。</p>
+<h2 id="beam-algorithm">5.3 束搜索究竟近似了什么</h2>
+<p>束搜索（beam search）在每个深度保留 B 条当前分数最高的前缀。每次枚举这些前缀的合法下一 token，累积 log 概率，再剪到 B 条。它近似搜索序列高分解，不是从分布里随机采样，也不是严格求解一般情况下的全局 top-K。</p>
+<pre><code>beam = [(empty_prefix, 0.0)]
+for step in range(max_length):
+    candidates = []
+    for prefix, score in beam:
+        for token in trie.allowed(prefix):
+            candidates.append((prefix + token,
+                score + log_prob(token | query, prefix)))
+    beam = top_B(candidates)
+return completed_valid_ids(beam)</code></pre>
+<p>这里是固定长度且所有路径同步结束的简化伪代码。变长 ID 需要单独维护完成候选，处理 EOS、最大长度和未完成序列；如果还使用长度惩罚，优化的就不再是原始序列 log 概率。不要用“束宽等于返回结果数”概括所有实现：内部搜索预算与最后去重、过滤后的 K 可能不同。</p>
+<p>更宽的束通常能探索更多前缀，但代价也更高；最终任务相关性未必随之单调提高。模型若学错，大搜索预算可能更可靠地找到模型偏爱的无关结果。复杂束搜索在不同宽度下保留路径也未必简单嵌套，因此不应从本例推出所有模型都具有单调收益。</p>
+<h2 id="mask">5.4 一个容易忽略的细节：先算概率还是先掩码</h2>
+<p>有两种操作经常都被称作“约束解码”。一种在全词表 softmax 后，将非法扩展设为负无穷，合法扩展仍使用原模型 log 概率；另一种先把非法 logits 屏蔽，再对合法 token 做 softmax。第二种对每个前缀做局部重新归一化：</p>
+<div class="equation">\[\tilde p(z\mid q,u)=\frac{p(z\mid q,u)\,\mathbf1[z\in A(u)]}{\sum_{v\in A(u)}p(v\mid q,u)}.\]</div>
+<p>这两种方式在同一个前缀内保持合法 token 的相对顺序，但跨前缀的路径分数可能改变，因为分母随前缀而变。假设到达 A 与 B 的前缀概率都是 0.5，A 后唯一合法续接原概率为 0.1，B 后唯一合法续接为 0.9。保留原概率时两条合法路径分数为 0.05、0.45；局部归一化后，两条都变成 0.5。</p>
+<p>所以“只屏蔽非法输出，不会影响合法文档排序”并非总成立。也不要把逐步局部归一化等同于把完整序列分布条件化到“最终合法”这一事件：完整序列条件化需要考虑未来合法完成的概率质量。本教程的六叶树只含合法 token，因而没有这个差异；真实实现必须记录计算约定。</p>
+<h2 id="cost">5.5 解码为什么可能成为瓶颈</h2>
+<p>仅计候选扩展，L 步、束宽 B、每节点最多 V 个候选，朴素工作量可粗略写为 \(O(LBV)\)。这不是完整模型推理成本：编码查询、Transformer 前向、KV cache、全词表 logits、约束查询、候选排序和内存搬运都要另外算。使用 trie 缩小合法集合，也不保证底层模型没有计算全词表输出层。</p>
+<details class="exercise"><summary>若一个文档模型分数高，但从未进入最终结果，怎么区分模型问题与搜索问题？</summary><p>在可枚举的小语料上，先对全部合法 ID 计算完整分数，得到精确排序，再与束搜索结果比较。若精确排序中它已很低，问题主要不在搜索；若精确排序很高而近似搜索漏掉，检查前缀剪枝、EOS、长度惩罚、掩码约定和去重。这个诊断只能在固定分数定义下成立。</p></details>
+<p class="bridge">搜索只能忠实或近似地执行某个评分规则。下一章追问更上游的问题：为什么训练得到的序列分数，应该对应文档相关性？</p>
+<nav class="chapter-nav" aria-label="前后章节"><a href="chapter-04.html"><small>← 上一站</small>怎样设计一个好地址</a><a href="chapter-06.html"><small>下一站 →</small>预测 token，为什么能学到相关性？</a></nav><footer><a href="/blogs/?category=tutorial">← 返回 Blog 目录</a><p>Qiyao Wang · AI 辅助编写与校核。手工示例与论文结论分别标明；原始工作归各作者所有。本教程借鉴循序渐进、可视化的教学方式，与 RL without Tears 原作者无隶属关系。</p></footer></main></div></body></html>
