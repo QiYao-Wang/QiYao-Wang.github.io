@@ -745,7 +745,7 @@ Journal Reviewer: Expert Systems.
   - Haoran Hu (胡浩然), 攻读硕士研究生；去向：中国科学技术大学
 
 # 💻 Internships
-- ***2026.06 - now***: Ubiquant, iQuest, Beijing
+- ***2026.06 - 2026.12***: Ubiquant, iQuest, Beijing
 - ***2025.10 - 2026.03***: Tongyi Lab, Alibaba, Beijing
 - ***2022.12 - 2025.09***: DUTIR, Dalian
 
