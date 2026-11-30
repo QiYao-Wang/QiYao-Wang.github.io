@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公式速查 · RL without Tears 中文版</title><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <span>中文版</span></a><nav class="topnav"><a href="reader.html">中文阅读</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">中英术语</a><a href="/blogs/?category=tutorial">返回学习教程</a></nav></header><main class="layout"><aside class="sidebar"><nav><a href="reader.html#introduction">1. 为什么大语言模型需要强化学习？</a><a href="reader.html#preliminaries">2. 从 token 生成到序贯决策</a><a href="reader.html#rl-training">3. 一步步搭起 PPO 式 RLHF</a><a href="reader.html#improved-rl">4. 改进奖励、优势和训练效率</a><a href="reader.html#reasoning">5. 面向推理的 RL：找到答案，还是学会找到答案？</a><a href="reader.html#agents">6. Agentic RL：从生成回答到改变环境</a><a href="reader.html#multimodal">7. 多模态 RL：反馈接口相似，动作空间不同</a><a href="reader.html#conclusion">8. 未来方向与学习检查</a><a href="reader.html#appendix">附录：怎样使用原项目的数据与系统清单</a><a href="reader.html#references">来源与中文版说明</a></nav></aside><article class="content reader-content"><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><h1>公式速查与适用条件</h1><p>以下公式与中文阅读页一致。先辨认采样分布、优化方向与停止梯度的位置，再比较不同算法。</p><h3>2.1 大模型的概率视角</h3><p><span class="math display">\[\pi_\theta(y\mid
+x)=\prod_{t=1}^{T}\pi_\theta(y_t\mid x,y_{&lt;t}),\qquad
+\log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta(y_t\mid
+x,y_{&lt;t}).\]</span></p><p>这不是单纯的语言建模背景：它说明，提高一整条回答的概率，可以分解成对其中每一步
+token 概率的调整。后面的策略梯度正依赖这一点。</p>
+<h3>2.1 大模型的概率视角</h3><p><span class="math display">\[\mathcal
+L_{\mathrm{SFT}}(\theta)=-\mathbb E_{(x,y)\sim\mathcal
+D}\sum_t\log\pi_\theta(y_t\mid x,y_{&lt;t}).\]</span></p><p>提示 token 通常作为条件，损失主要计算在目标回答部分。SFT 模型常作为
+RL
+的起点：它已经知道怎样遵循指令，后续反馈再帮助它区分多个形式上合理的回答。</p>
+<h3>2.2 RL 的对象如何对应 LLM？</h3><p><span class="math display">\[G_t=\sum_{k=t}^{T}\gamma^{k-t}r_k,\qquad
+J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[G_1].\]</span></p><p><span class="math inline">\(\gamma\)</span>
+是折扣因子。有限长度回答常取 <span
+class="math inline">\(\gamma=1\)</span>；若只在回答结束时给分，前面各步的未来回报都含有这份终局评分。</p>
+<h3>2.2 RL 的对象如何对应 LLM？</h3><p><span
+class="math display">\[A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s).\]</span></p><p>优势表达“这个选择比当前状态下通常的选择好多少”。它是相对比较，不是绝对质量评分。</p>
+<h3>3.1 奖励不可微，怎样训练策略？</h3><p><span class="math display">\[\begin{aligned}
+\nabla_\theta J(\theta)
+&amp;=\sum_y R(x,y)\nabla_\theta\pi_\theta(y\mid x)\\
+&amp;=\mathbb
+E_{y\sim\pi_\theta}\left[R(x,y)\nabla_\theta\log\pi_\theta(y\mid
+x)\right].
+\end{aligned}\]</span></p><p>对若干条采样回答求平均，就得到 REINFORCE
+类型的估计器。高奖励回答推动对应 token
+更常出现，低奖励回答的相对权重较小。若奖励包含依赖当前参数的 KL
+项，其梯度处理需要与目标一致，不能机械套用“奖励恒定”的推导。</p>
+<h3>3.2 序列奖励怎样传到 token？</h3><p><span class="math display">\[\nabla_\theta J=\mathbb
+E\left[R(x,y)\sum_t\nabla_\theta\log\pi_\theta(y_t\mid
+x,y_{&lt;t})\right].\]</span></p><p>在一般序贯任务中，可以用从当前动作起的未来回报 <span
+class="math inline">\(G_t\)</span>，避免把动作发生前已经获得的奖励也算作该动作的贡献。这利用了因果顺序，但不意味着已经定位了推理错误：一条失败回答可能只在早期某一步出错，给所有
+token 同一个负面信号仍很粗糙。长程推理和 Agent
+任务会进一步放大信用分配问题。</p>
+<h3>3.3 基线、价值模型与优势</h3><p><span class="math display">\[\mathbb E_{a\sim\pi_\theta(\cdot\mid
+s)}\left[b(s)\nabla_\theta\log\pi_\theta(a\mid s)\right]
+=b(s)\nabla_\theta\sum_a\pi_\theta(a\mid s)=0.\]</span></p><p>训练中常用价值模型估计 <span
+class="math inline">\(V(s_t)\)</span>，构造 <span
+class="math inline">\(\widehat
+A_t=G_t-V(s_t)\)</span>。把优势作为策略更新权重时通常停止其梯度；价值模型通过自己的回归损失更新。基线的意义是让模型学习“比预期更好”的动作，合适的基线可以降低方差，但任意一个估计器并不保证一定降方差。</p>
+<h3>3.4 旧数据与重要性采样</h3><p><span class="math display">\[\rho_t(\theta)=\frac{\pi_\theta(a_t\mid
+s_t)}{\pi_{\mathrm{old}}(a_t\mid s_t)}.\]</span></p><p>比值大于
+1，表示当前策略比采样策略更偏好这个动作。严格的序列分布变换涉及整条轨迹的概率比及支持集条件；PPO
+使用的是旧策略状态上的局部 surrogate objective（替代目标），不能把一个
+token 的比值当作已经精确校正所有历史状态分布。</p>
+<h3>3.5 PPO：限制更新的激励，而不是硬锁住参数</h3><p><span class="math display">\[L_{\mathrm{clip}}(\theta)=\mathbb
+E_t\left[\min\left(\rho_t\widehat
+A_t,\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\widehat
+A_t\right)\right].\]</span></p><p>这里最大化 <span
+class="math inline">\(L_{\mathrm{clip}}\)</span>；写成训练损失时取负号。正优势动作的概率提高到上边界以后，该样本不再因为继续提高比值而获得更多收益；负优势动作的概率降低到下边界以后，也不再奖励进一步降低。剪裁作用在目标上，并非把参数或最终概率比强制投影回区间，其他样本的更新仍可能使它越界。</p>
+<h3>3.5 PPO：限制更新的激励，而不是硬锁住参数</h3><p><span class="math display">\[J_{\mathrm{reg}}=\mathbb
+E_{y\sim\pi_\theta}[R(x,y)]-\beta
+D_{\mathrm{KL}}\bigl(\pi_\theta(\cdot\mid
+x)\Vert\pi_{\mathrm{ref}}(\cdot\mid x)\bigr).\]</span></p><p>剪裁主要面向一次更新相对采样策略的变化；KL
+正则主要面向参考策略的长期偏移，两者不应混为一谈。一个采样 token
+的对数比 <span
+class="math inline">\(\log\pi_\theta-\log\pi_{\mathrm{ref}}\)</span>
+可以为负；在正确采样分布下取期望才对应非负的 KL，不能要求每个样本的“KL
+估计”都非负。</p>
+<h3>3.6 奖励模型怎样从偏好中学习？</h3><p><span class="math display">\[P(y_w\succ y_l\mid
+x)=\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)),\qquad
+\mathcal L_{\mathrm{RM}}=-\mathbb
+E\log\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)).\]</span></p><p><span class="math inline">\(\sigma\)</span> 为
+sigmoid。训练鼓励优选回答分数更高，但该目标主要识别相对分数，不自动赋予绝对分值统一语义。训练好的
+RM
+能给大量新回答评分，因而把昂贵的人类标注扩展成可反复调用的反馈服务。</p>
+<h3>4.1 更好的奖励并不只是更大的 RM</h3><p><span
+class="math display">\[r&#39;_t=r_t+\gamma\Phi(s_{t+1})-\Phi(s_t).\]</span></p><p>中文版采用状态势函数的标准记号。在满足终止与边界条件时，新增项沿轨迹相消，可保留原问题的策略排序；任意加入“格式好”“步骤长”等分数却没有这样的保证。中间奖励可能帮助学习，也可能诱导模型优化替代目标。</p>
+<h3>4.2 从 Monte Carlo、TD 到 GAE</h3><p><span class="math display">\[\delta_t=r_t+\gamma
+V(s_{t+1})-V(s_t).\]</span></p><p>这样不必完全依赖遥远的终局观测，却会受到价值估计误差影响。广义优势估计（Generalized
+Advantage Estimation，GAE）把多个时间尺度的 TD 残差混合：</p>
+<h3>4.2 从 Monte Carlo、TD 到 GAE</h3><p><span class="math display">\[\widehat
+A_t^{\mathrm{GAE}}=\sum_{l=0}^{T-t}(\gamma\lambda)^l\delta_{t+l}
+=\delta_t+\gamma\lambda\widehat A_{t+1}^{\mathrm{GAE}}.\]</span></p><p>较小 <span class="math inline">\(\lambda\)</span>
+更依赖短期自举，较大 <span class="math inline">\(\lambda\)</span>
+更接近完整回报。终止状态通常设置零价值；长度截断是否应当自举，要根据任务语义处理，不能把所有截断都当成自然结束。</p>
+<h3>4.3 GRPO：让同题回答互相比较</h3><p><span class="math display">\[\bar R=\frac1G\sum_iR_i,\qquad
+\widehat A_i=\frac{R_i-\bar
+R}{\operatorname{std}(R_1,\ldots,R_G)+\varepsilon}.\]</span></p><p>再把这份相对优势用于回答中各生成 token 的 PPO
+式剪裁更新，并按具体实现加入正则和归一化。这里 <span
+class="math inline">\(\varepsilon\)</span> 是数值稳定项，与 PPO
+剪裁范围的 <span class="math inline">\(\epsilon\)</span> 含义不同。</p>
+<h3>4.5 DPO：直接从偏好优化策略</h3><p><span class="math display">\[\mathcal L_{\mathrm{DPO}}=-\mathbb
+E\log\sigma\left[\beta\left(
+\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-
+\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid
+x)}\right)\right].\]</span></p><p>目标要求优选回答相对参考模型的提升，大于较差回答相对参考模型的提升。不是只提高
+winner 概率，也不是把 RM 的评分直接作为标签。DPO
+的实现接近监督学习，工程链路较短，但静态偏好数据的覆盖仍是限制；当任务需要在新状态下不断探索，在线
+RL 的优势不会因为公式变简洁而消失。</p>
+<h3>7.2 扩散模型与流匹配</h3><p><span class="math display">\[p_\theta(x_{0:T}\mid
+c)=p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}\mid x_t,c).\]</span></p><p>把模型当作策略以后，参考约束、采样复用和组相对奖励等问题再次出现。奖励可能衡量文本一致性、美感或偏好，但高美感评分不保证遵守所有指令，生成模型也可能利用评分器的视觉漏洞。</p>
+<h3>7.2 扩散模型与流匹配</h3><p><span class="math display">\[p_\theta(a_t\mid s_t)=\mathcal
+N\bigl(a_t;\mu_\theta(x_t,t,c),\sigma_t^2I\bigr).\]</span></p><p>这里均值与速度场相关，噪声尺度控制随机性。对同一条件产生多条生成轨迹，以最终样本奖励形成组内优势。保持边际分布的随机转换有特定推导条件，不是任意向
+ODE 加噪声都等价；具体公式应对照原文与对应方法。</p><footer><hr><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><p><a href="https://github.com/NiuTrans/RL-without-Tears">原项目与作者信息</a> · <a href="TRANSLATION.md">译本说明</a></p></footer></article></main></body></html>

@@ -49,6 +49,7 @@ layout: compress
             <nav class="blog-category-nav" aria-label="内容分类">
               <button class="blog-category-button" type="button" data-category="original" aria-pressed="true">原创文章 <span class="blog-category-count"></span></button>
               <button class="blog-category-button" type="button" data-category="learning" aria-pressed="false">学习笔记 <span class="blog-category-count"></span></button>
+              <button class="blog-category-button" type="button" data-category="tutorial" aria-pressed="false">学习教程 <span class="blog-category-count"></span></button>
             </nav>
 
             <!-- Search Bar -->
@@ -85,6 +86,19 @@ layout: compress
                     </div>
                   </a>
                   <div class="blog-entry-editions"><a href="/blogs/2026/Original/Large-Models-and-IP/">阅读全文</a><a href="https://lab.wangqiyao.me/large-models-and-ip.html">Lab · English ↗</a></div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="blog-year-section blog-tutorial-section">
+              <h2 class="blog-year-title" id="tutorial-2026">2026 <span class="year-count"></span></h2>
+              <ul class="blog-list" data-year="2026">
+                <li class="blog-entry" data-kind="tutorial">
+                  <a class="blog-entry-link" href="/RL-without-Tears-ZH/">
+                    <div class="blog-entry-title">RL without Tears：大模型时代的强化学习入门（中文版）</div>
+                    <p class="blog-entry-description">八章中文选译与重述，从策略梯度、PPO、GRPO、DPO 到推理、Agent 与多模态；附公式速查、中英术语和英文原文。</p>
+                    <div class="blog-entry-meta"><span class="blog-entry-date">2026年11月30日</span><span class="blog-entry-lang">Chinese</span><div class="blog-tags"><span class="blog-tag">#RL</span></div></div>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -727,7 +741,7 @@ layout: compress
         const topicFilters = document.querySelectorAll('.blog-topic-filter');
         const categoryButtons = document.querySelectorAll('.blog-category-button');
         const requestedCategory = new URL(window.location.href).searchParams.get('category');
-        let activeCategory = requestedCategory === 'learning' ? 'learning' : 'original';
+        let activeCategory = ['original', 'learning', 'tutorial'].includes(requestedCategory) ? requestedCategory : 'original';
         const entryCategory = entry => entry.dataset.kind || 'learning';
         categoryButtons.forEach(button => {
           button.querySelector('.blog-category-count').textContent = Array.from(blogEntries).filter(entry => entryCategory(entry) === button.dataset.category).length;
@@ -787,7 +801,7 @@ layout: compress
           }
           categoryButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.category === activeCategory)));
           const categoryEntries = Array.from(blogEntries).filter(entry => entryCategory(entry) === activeCategory);
-          totalBlogsElement.textContent = `${activeCategory === 'original' ? '原创文章' : '学习笔记'} · ${categoryEntries.length} 篇`;
+          totalBlogsElement.textContent = `${({original: '原创文章', learning: '学习笔记', tutorial: '学习教程'})[activeCategory]} · ${categoryEntries.length} 篇`;
           topicFilters.forEach(button => {
             const count = categoryEntries.filter(entry => Array.from(entry.querySelectorAll('.blog-tag')).some(tag => tag.textContent.trim() === button.dataset.topic)).length;
             button.querySelector('.blog-topic-count').textContent = count;
