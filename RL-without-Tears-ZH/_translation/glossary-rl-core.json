@@ -1,0 +1,277 @@
+[
+  {
+    "id": "glossary:rl-core:000",
+    "tag": "h2",
+    "text": "RL Core"
+  },
+  {
+    "id": "glossary:rl-core:001",
+    "tag": "span",
+    "text": "π(a | s)"
+  },
+  {
+    "id": "glossary:rl-core:002",
+    "tag": "span",
+    "text": "a"
+  },
+  {
+    "id": "glossary:rl-core:003",
+    "tag": "span",
+    "text": "s"
+  },
+  {
+    "id": "glossary:rl-core:004",
+    "tag": "span",
+    "text": "τ = (s0, a0, r1, s1, ...)"
+  },
+  {
+    "id": "glossary:rl-core:005",
+    "tag": "span",
+    "text": "Gt = rt+1 + γrt+2 + γ2rt+3 + ..."
+  },
+  {
+    "id": "glossary:rl-core:006",
+    "tag": "p",
+    "text": "[1] Markov Decision Process Wiki wiki"
+  },
+  {
+    "id": "glossary:rl-core:007",
+    "tag": "span",
+    "text": "V(s)"
+  },
+  {
+    "id": "glossary:rl-core:008",
+    "tag": "span",
+    "text": "Q(s, a)"
+  },
+  {
+    "id": "glossary:rl-core:009",
+    "tag": "p",
+    "text": "[1] Reinforcement Learning: An Introduction MIT Press 2018 book, Richard S. Sutton, Andrew G. Barto."
+  },
+  {
+    "id": "glossary:rl-core:010",
+    "tag": "p",
+    "text": "[1] Actor-Critic Algorithms NeurIPS 1999 paper, Vijay R. Konda, John N. Tsitsiklis."
+  },
+  {
+    "id": "glossary:rl-core:011",
+    "tag": "span",
+    "text": "A(s, a) = Q(s, a) - V(s)"
+  },
+  {
+    "id": "glossary:rl-core:012",
+    "tag": "p",
+    "text": "[1] Policy Gradient Methods for Reinforcement Learning with Function Approximation NeurIPS 1999 paper, Richard S. Sutton, David McAllester et al."
+  },
+  {
+    "id": "glossary:rl-core:013",
+    "tag": "span",
+    "text": "δt = rt + γV(st+1) - V(st)"
+  },
+  {
+    "id": "glossary:rl-core:014",
+    "tag": "p",
+    "text": "[1] High-Dimensional Continuous Control Using Generalized Advantage Estimation ICLR 2016 paper, John Schulman, Philipp Moritz et al."
+  },
+  {
+    "id": "glossary:rl-core:015",
+    "tag": "text",
+    "text": "Markov Decision Process (MDP)"
+  },
+  {
+    "id": "glossary:rl-core:016",
+    "tag": "text",
+    "text": "A mathematical framework for sequential decision-making. An agent observes a state, chooses an action, receives reward, and transitions to a new state. In LLM RL, the state can be the prompt plus generated prefix, the action can be the next token, and the trajectory can be the generated output or a longer interaction."
+  },
+  {
+    "id": "glossary:rl-core:017",
+    "tag": "text",
+    "text": "Agent"
+  },
+  {
+    "id": "glossary:rl-core:018",
+    "tag": "text",
+    "text": "The learner or decision-maker in RL. In the context of LLMs, the agent is usually the language model itself. It generates tokens, answers, tool calls, or interaction steps, and its behavior is optimized according to feedback associated with these decisions."
+  },
+  {
+    "id": "glossary:rl-core:019",
+    "tag": "text",
+    "text": "Environment"
+  },
+  {
+    "id": "glossary:rl-core:020",
+    "tag": "text",
+    "text": "The external process that receives actions and returns observations or rewards. For LLMs, the environment may be a reward model, verifier, simulator, tool system, code runner, browser, or multi-turn task environment. It specifies the interaction structure and the feedback available to the agent."
+  },
+  {
+    "id": "glossary:rl-core:021",
+    "tag": "text",
+    "text": "State"
+  },
+  {
+    "id": "glossary:rl-core:022",
+    "tag": "text",
+    "text": "The information available when a decision is made. In standard RL, a state summarizes the relevant situation for action selection. For LLMs, it is often the input prompt together with previously generated tokens, tool observations, and conversation history."
+  },
+  {
+    "id": "glossary:rl-core:023",
+    "tag": "text",
+    "text": "Action"
+  },
+  {
+    "id": "glossary:rl-core:024",
+    "tag": "text",
+    "text": "The decision made by the policy at a given state. In standard LLM generation, the action is naturally the next token. In agentic settings, it may be a tool call, an argument string, a search query, a code edit, or a higher-level interaction step."
+  },
+  {
+    "id": "glossary:rl-core:025",
+    "tag": "text",
+    "text": "Policy"
+  },
+  {
+    "id": "glossary:rl-core:026",
+    "tag": "text",
+    "text": "A distribution over actions conditioned on the current state. Written compactly, a policy is often denoted as"
+  },
+  {
+    "id": "glossary:rl-core:027",
+    "tag": "text",
+    "text": ", the probability of choosing action"
+  },
+  {
+    "id": "glossary:rl-core:028",
+    "tag": "text",
+    "text": "in state"
+  },
+  {
+    "id": "glossary:rl-core:029",
+    "tag": "text",
+    "text": ". An LLM policy assigns probabilities to next tokens or, in agent settings, to higher-level actions such as tool use."
+  },
+  {
+    "id": "glossary:rl-core:030",
+    "tag": "text",
+    "text": "Trajectory"
+  },
+  {
+    "id": "glossary:rl-core:031",
+    "tag": "text",
+    "text": "A sequence of states, actions, and often rewards generated under a policy. A common notation is"
+  },
+  {
+    "id": "glossary:rl-core:032",
+    "tag": "text",
+    "text": ". In LLMs, a trajectory may be a completion, a reasoning trace, a denoising path, or a multi-turn agent interaction."
+  },
+  {
+    "id": "glossary:rl-core:033",
+    "tag": "text",
+    "text": "Return"
+  },
+  {
+    "id": "glossary:rl-core:034",
+    "tag": "text",
+    "text": "The cumulative reward collected along a trajectory. It is the quantity the policy is ultimately trained to maximize. A standard discounted return is"
+  },
+  {
+    "id": "glossary:rl-core:035",
+    "tag": "text",
+    "text": "Discount Factor"
+  },
+  {
+    "id": "glossary:rl-core:036",
+    "tag": "text",
+    "text": "A coefficient, usually written"
+  },
+  {
+    "id": "glossary:rl-core:037",
+    "tag": "text",
+    "text": ", that controls how much future rewards contribute to return. Smaller values emphasize near-term rewards, while larger values give more weight to delayed outcomes. In many LLM tasks with short completions, discounting is less central than in robotics or games, but it remains relevant whenever early decisions affect later quality."
+  },
+  {
+    "id": "glossary:rl-core:038",
+    "tag": "text",
+    "text": "Value Function"
+  },
+  {
+    "id": "glossary:rl-core:039",
+    "tag": "text",
+    "text": "An estimate of expected future return from a state or state-action pair. The state-value function is often written"
+  },
+  {
+    "id": "glossary:rl-core:040",
+    "tag": "text",
+    "text": ", while the action-value function is written"
+  },
+  {
+    "id": "glossary:rl-core:041",
+    "tag": "text",
+    "text": ". In LLM RL, a value model is often used as a baseline for advantage estimation, helping the optimizer distinguish genuinely high-quality sampled behavior from behavior that benefits from prompt-specific difficulty variation."
+  },
+  {
+    "id": "glossary:rl-core:042",
+    "tag": "text",
+    "text": "Critic"
+  },
+  {
+    "id": "glossary:rl-core:043",
+    "tag": "text",
+    "text": "A model that estimates values or advantages for policy optimization. In actor-critic language, the policy is the actor because it chooses actions, while the critic comments on whether those choices look better or worse than expected. The critic is not necessarily judging the final answer directly; it is often estimating a learning signal that makes policy updates less noisy. In PPO-style LLM RL, it is often implemented as a value head attached to a language-model backbone and trained alongside the policy."
+  },
+  {
+    "id": "glossary:rl-core:044",
+    "tag": "text",
+    "text": "Advantage"
+  },
+  {
+    "id": "glossary:rl-core:045",
+    "tag": "text",
+    "text": "The difference between the value of an action and the expected value of the state, often written"
+  },
+  {
+    "id": "glossary:rl-core:046",
+    "tag": "text",
+    "text": ". It indicates whether a sampled token or action is better or worse than the baseline behavior expected at that state, and is therefore central to variance reduction in policy-gradient methods."
+  },
+  {
+    "id": "glossary:rl-core:047",
+    "tag": "text",
+    "text": "Monte Carlo Estimate"
+  },
+  {
+    "id": "glossary:rl-core:048",
+    "tag": "text",
+    "text": "An estimate computed from sampled complete trajectories. It uses the observed return directly after the trajectory has finished. Monte Carlo estimates can reduce bias, but often have high variance, especially for long LLM outputs or multi-step agent interactions."
+  },
+  {
+    "id": "glossary:rl-core:049",
+    "tag": "text",
+    "text": "Temporal Difference"
+  },
+  {
+    "id": "glossary:rl-core:050",
+    "tag": "text",
+    "text": "An estimate that updates value or advantage using the next predicted value before the full trajectory is complete. A basic temporal-difference error can be written as"
+  },
+  {
+    "id": "glossary:rl-core:051",
+    "tag": "text",
+    "text": ". Temporal-difference methods reduce variance by bootstrapping from a value model, but may introduce bias when the value estimate is inaccurate."
+  },
+  {
+    "id": "glossary:rl-core:052",
+    "tag": "text",
+    "text": "Generalized Advantage Estimation (GAE)"
+  },
+  {
+    "id": "glossary:rl-core:053",
+    "tag": "text",
+    "text": "Generalized Advantage Estimation. A recursive estimator that mixes temporal-difference residuals across future steps, controlled by discount and smoothing parameters to balance bias and variance. Its key smoothing parameter, often written"
+  },
+  {
+    "id": "glossary:rl-core:054",
+    "tag": "text",
+    "text": ", interpolates between short-horizon bootstrapping and long-horizon Monte Carlo estimation."
+  }
+]

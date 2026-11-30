@@ -1,0 +1,57 @@
+[
+  {
+    "id": "reader:preamble:000",
+    "tag": "p",
+    "text": "Online reader"
+  },
+  {
+    "id": "reader:preamble:001",
+    "tag": "h1",
+    "text": "RL without Tears"
+  },
+  {
+    "id": "reader:preamble:002",
+    "tag": "p",
+    "text": "The online version follows the chapter structure of the paper, but it is written as a guided reading path rather than a compressed abstract. Each section answers the question left by the previous one: what an LLM policy is, how rewards can train it, why PPO-style RLHF needs stabilizers, and how the same feedback loop later extends to reasoning, agents, and multimodal models. The PDF remains the complete version for derivations, references, and detailed discussion."
+  },
+  {
+    "id": "reader:preamble:003",
+    "tag": "a",
+    "text": "1. Motivation"
+  },
+  {
+    "id": "reader:preamble:004",
+    "tag": "a",
+    "text": "2. Connect token generation to RL notation"
+  },
+  {
+    "id": "reader:preamble:005",
+    "tag": "a",
+    "text": "3. Build PPO-style RLHF step by step"
+  },
+  {
+    "id": "reader:preamble:006",
+    "tag": "a",
+    "text": "4. Fix the weak points of the basic workflow"
+  },
+  {
+    "id": "reader:preamble:007",
+    "tag": "a",
+    "text": "5. Turn verifiable reasoning into training signal"
+  },
+  {
+    "id": "reader:preamble:008",
+    "tag": "a",
+    "text": "6. Extend RL to interactive agents"
+  },
+  {
+    "id": "reader:preamble:009",
+    "tag": "a",
+    "text": "7. Apply the policy view beyond text"
+  },
+  {
+    "id": "reader:preamble:010",
+    "tag": "a",
+    "text": "8. Future directions"
+  }
+]

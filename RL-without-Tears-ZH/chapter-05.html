@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>用于推理的 RL · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="reader-en.html#reasoning">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="active" href="chapter-05.html" aria-current="page">5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">用于 LLM 推理的强化学习</a><a class="toc-h3" href="#section-1">推理 RL 的基本模式</a><a class="toc-h3" href="#test-time-scaling">5.1 测试时扩展（Test-time Scaling）</a><a class="toc-h3" href="#step-verification">5.1.2 逐步验证（Step-by-step Verification）</a><a class="toc-h3" href="#mcts-section">5.1.3 蒙特卡洛树搜索（Monte Carlo Tree Search）</a><a class="toc-h3" href="#iterative-rl">5.2 迭代强化学习（Iterative RL）</a><a class="toc-h3" href="#large-scale-rl">5.3 大规模强化学习（Large-scale RL）</a><a class="toc-h3" href="#opd-section">5.4 同策略蒸馏（On-Policy Distillation）</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="active" href="chapter-05.html" aria-current="page">5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">用于 LLM 推理的强化学习</a><a class="toc-h3" href="#section-1">推理 RL 的基本模式</a><a class="toc-h3" href="#test-time-scaling">5.1 测试时扩展（Test-time Scaling）</a><a class="toc-h3" href="#step-verification">5.1.2 逐步验证（Step-by-step Verification）</a><a class="toc-h3" href="#mcts-section">5.1.3 蒙特卡洛树搜索（Monte Carlo Tree Search）</a><a class="toc-h3" href="#iterative-rl">5.2 迭代强化学习（Iterative RL）</a><a class="toc-h3" href="#large-scale-rl">5.3 大规模强化学习（Large-scale RL）</a><a class="toc-h3" href="#opd-section">5.4 同策略蒸馏（On-Policy Distillation）</a></details><section class="chapter" id="reasoning">
+          <p class="chapter-number">第 5 章</p>
+          <h2 id="section-0">用于 LLM 推理的强化学习</h2>
+          <p>在介绍通用 RL 训练及其改进之后，教程转向推理。这是第一个主要应用章节，因为推理让反馈的价值格外直观：数学答案可以检查，代码可以运行测试，结合工具的推理可以通过外部结果评价。这些信号往往稀疏，但比开放式偏好判断更加客观 <a class="citation" href="references.html#ref-12">[12]</a>。</p>
+          <p>本章从测试阶段开始，因为即使不更新参数，搜索与验证也能改善答案。由此可以先理解基本模式：生成多条推理路径，评价它们，选择或改进其中最好的路径。随后，本章通过迭代 RL、大规模 RL 和同策略蒸馏，将这种推理时的模式转化为训练，让更好的推理成为模型本身的能力，而不只是包裹在模型外部的一套程序。</p>
+          <aside class="lesson-card">
+            <h3 id="section-1">推理 RL 的基本模式</h3>
+            <ul>
+              <li>生成多个候选解或推理路径。</li>
+              <li>使用验证器、奖励模型或过程奖励评价它们。</li>
+              <li>训练策略，让强推理行为在没有测试时搜索的情况下也更容易出现。</li>
+            </ul>
+          </aside>
+
+          <h3 id="test-time-scaling">5.1 测试时扩展（Test-time Scaling）</h3>
+          <p>测试时扩展通过生成多条候选推理路径并选择较强的一条来提高性能。Best-of-N 采样是一个代表性例子：模型采样多个回答，奖励模型或验证器为它们评分，最后返回得分最高的回答。</p>
+          <p>本节从推断而非训练开始，是因为仅仅在测试阶段投入更多计算，往往就能提高推理质量。“让我们一步一步思考”这样的提示可以鼓励更长的推理，却无法告诉模型哪条推理路径真正更好。测试时扩展引入了选择信号：生成不同方案，评价它们，并保留最有希望的一个。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-bon.gif" alt="Diagram showing Best-of-N sampling">
+            <figcaption>Best-of-N 采样通过从多个生成候选中选出最佳结果来改善推断。</figcaption>
+          </figure>
+          <p>在 Best-of-N 采样中，可以用奖励模型对候选重新排序。如果没有奖励模型，对于容易比较答案的任务，例如最终结果为数值的数学题，可以使用多数投票。同样的思路也能通过拒绝采样用于训练：采样多个答案，保留最好的，再用选出的输出微调模型。</p>
+          <p>这就建立了通向 RL 的桥梁。如果验证器能在推断时可靠地识别更好的候选，同样的信号就能用于训练，让模型学会更频繁地产生高质量推理路径，而不必在测试时依赖大量采样。</p>
+
+          <h3 id="step-verification">5.1.2 逐步验证（Step-by-step Verification）</h3>
+          <p>对于长推理链，最终答案奖励可能过于稀疏。逐步验证通过评价中间推理步骤提供更密集的反馈，有助于识别解题路径从哪里开始出错，并支持更精确的信用分配 <a class="citation" href="references.html#ref-13">[13]</a>。</p>
+          <p>过程奖励模型可以为部分解答评分，贪心或束搜索式流程则可以继续扩展最有希望的路径。这让推理从一次性生成，转向有指导地构建解答。</p>
+          <p>关键变化在于反馈的粒度。验证器不再只评价最终答案，而是为每个中间步骤或前缀评分。如果部分推理已经不太可能成功，就可以提前放弃这条路径。相同的过程奖励随后还能作为 RL 中的塑形奖励，为模型提供比单一结果分数更丰富的反馈。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-step-verification.gif" alt="Diagram showing step-by-step verification with greedy search">
+            <figcaption>步骤级验证在最终答案生成之前就提供反馈。</figcaption>
+          </figure>
+
+          <h3 id="mcts-section">5.1.3 蒙特卡洛树搜索（Monte Carlo Tree Search）</h3>
+          <p>蒙特卡洛树搜索（MCTS）进一步将推理形式化为搜索：节点表示部分推理状态，边表示候选的下一步。搜索过程选择有希望的节点，扩展它们，模拟后续过程，再将评价结果反向传回 <a class="citation" href="references.html#ref-14">[14]</a>。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-mcts.gif" alt="Diagram showing Monte Carlo tree search for reasoning">
+            <figcaption>MCTS 通过选择、扩展、模拟和回传探索推理路径。</figcaption>
+          </figure>
+          <p>当模型有足够的局部推理能力来提出候选步骤，却需要搜索才能找到可靠的全局解时，MCTS 很有用。验证器或奖励模型引导搜索走向预期成功率更高的路径。</p>
+          <p>在本教程的视角下，MCTS 也解释了推理为何类似序列决策：每一步推理都会改变状态，未来步骤依赖之前的选择，而模拟所得最终答案的延迟奖励可以回传到较早的部分状态。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>测试时方法</th>
+                <th>评分对象</th>
+                <th>反馈粒度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Best-of-N</td><td>完整的采样输出。</td><td>结果级。</td></tr>
+              <tr><td>逐步验证</td><td>中间推理步骤。</td><td>过程级。</td></tr>
+              <tr><td>MCTS</td><td>部分推理状态及其后续展开。</td><td>混合的搜索反馈。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="iterative-rl">5.2 迭代强化学习（Iterative RL）</h3>
+          <p>当验证器能识别更好的推理路径后，下一个问题是如何把这个信号转化为训练方案。本节通过 DeepSeek-R1 的流程介绍迭代 RL。它不采用简单的“SFT 后接 RL”两阶段流程，而是将训练分成目标不同的多个阶段，让模型在提升推理能力的同时，保持可读且有用的行为。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-iterative-rl.png" alt="Diagram showing the iterative RL process">
+            <figcaption>DeepSeek-R1 使用冷启动 SFT、大规模 RL、拒绝采样结合 SFT，以及最终的多任务 RL 阶段。</figcaption>
+          </figure>
+          <p>第一阶段使用高质量推理数据进行冷启动。接下来利用格式检查、答案验证等规则奖励进行大规模 RL，以增强推理能力。由于这一过程可能损害可读性，随后通过拒绝采样和 SFT 改进多个任务上的输出。最后的多任务 RL 阶段使用覆盖更广的奖励模型提高泛化能力。</p>
+          <p>这个顺序很重要。面向推理的 RL 被安排在前面，是因为后续拒绝采样需要一个已经能探索有意义推理轨迹的模型。如果缺少这种能力，采样候选就会很弱，后面的 SFT 阶段也没有多少有用材料可选。增强推理能力后，拒绝采样可以改善可读性，而多任务 RL 可以恢复更广泛的指令遵循行为。</p>
+
+          <h3 id="large-scale-rl">5.3 大规模强化学习（Large-scale RL）</h3>
+          <p>大规模推理 RL 用大量提示、大量采样解答、强验证器和大型训练基础设施扩展迭代循环。规模可以增强探索，并让稀疏奖励更有价值，因为模型有更多机会发现正确轨迹。但它也提高了对可靠奖励、稳定优化和细致监控的要求。</p>
+          <p>核心问题不仅是模型能否找到正确解答，更在于 RL 能否把寻找解答的过程变成模型学到的行为。这正是推理 RL 成为现代 LLM 研究重要方向的原因。</p>
+          <p>本节还强调两项实际挑战。首先，大规模 RL 需要高度可靠的奖励，因为策略会主动寻找使奖励最大化的行为。在数学和代码领域，答案验证相对稳定，因此规则奖励很有吸引力。其次，随着策略提升，用来约束策略偏移的参考模型可能变得过于严格，因此有些方法定期更新参考模型，或以其他方式平衡稳定性与适应性。</p>
+
+          <h3 id="opd-section">5.4 同策略蒸馏（On-Policy Distillation）</h3>
+          <p>本节介绍同策略蒸馏，是因为它处在监督蒸馏与 RL 式反馈之间一个有用的位置。它让训练状态保持同策略：学生先用当前策略生成轨迹，教师再在学生实际访问的状态上提供下一 token 的分布监督。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-opd.gif" alt="Diagram illustrating on-policy distillation">
+            <figcaption>OPD 使用学生访问状态上的教师分布，构造密集的 token 级监督。</figcaption>
+          </figure>
+          <p>这减少了离线蒸馏使用教师生成轨迹所带来的分布不匹配。在论文的 RL 表述中，教师与学生分布之间的负 KL 散度可以视为 token 级奖励，从而提供比仅监督最终结果更密集的反馈。</p>
+          <p>它与普通蒸馏的区别很重要。离线蒸馏让学生在教师生成的轨迹上训练，但这些轨迹未必对应学生自行生成时实际访问的状态。OPD 则先让学生生成，再询问教师应如何从学生访问到的这些前缀继续。这让监督更加密集，也更贴近学生的真实错误，代价是训练期间需要额外的教师前向计算。</p>
+        </section>
+
+        <nav class="chapter-pager" aria-label="章节翻页"><a href="chapter-04.html">← 上一章：面向 LLM 的 RL 改进</a><a href="chapter-06.html">下一章：智能体 RL →</a></nav><footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

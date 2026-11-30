@@ -1,0 +1,6 @@
+{
+  "cheatsheet:grpo:000": "组相对强化学习",
+  "cheatsheet:grpo:001": "GRPO 优势",
+  "cheatsheet:grpo:002": "这里，\\(\\mathbf{y}_i\\) 是针对同一输入 \\(\\mathbf{x}\\) 采样的一组回答中的一个，\\(\\mathbf{R}\\) 是该组的奖励集合。",
+  "cheatsheet:grpo:003": "GRPO 通过比较同一提示下的采样回答来估计优势，可以省去独立的价值模型。"
+}

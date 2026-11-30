@@ -1,0 +1,6 @@
+{
+  "cheatsheet:importance:000": "离策略修正",
+  "cheatsheet:importance:001": "重要性采样比率",
+  "cheatsheet:importance:002": "这里，\\(\\pi_{\\theta}\\) 是当前策略，\\(\\pi_{\\theta_{\\mathrm{old}}}\\) 是生成采样动作 \\(a_t\\) 的旧策略。",
+  "cheatsheet:importance:003": "该比率修正生成样本所用策略与当前正在优化的策略之间的不匹配。"
+}

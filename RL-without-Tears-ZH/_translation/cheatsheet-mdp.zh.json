@@ -1,0 +1,6 @@
+{
+  "cheatsheet:mdp:000": "RL 基础",
+  "cheatsheet:mdp:001": "MDP 策略目标",
+  "cheatsheet:mdp:002": "轨迹为 \\(\\tau=(s_0,a_0,s_1,a_1,\\ldots,s_{H-1},a_{H-1})\\)，其中 \\(H\\) 是轨迹长度。",
+  "cheatsheet:mdp:003": "在 LLM 强化学习中，轨迹可以是一段补全、一条推理过程、一次工具交互或一条多模态生成路径。"
+}

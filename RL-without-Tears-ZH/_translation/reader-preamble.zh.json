@@ -1,0 +1,13 @@
+{
+  "reader:preamble:000": "在线阅读",
+  "reader:preamble:001": "RL without Tears · 中文版",
+  "reader:preamble:002": "在线版沿用论文的章节结构，但采用引导式阅读路径，而不是压缩摘要。每一节都回答前一节留下的问题：LLM 策略是什么，奖励如何训练它，为什么 PPO 式 RLHF 需要稳定机制，以及同样的反馈循环如何进一步扩展到推理、智能体与多模态模型。PDF 仍是包含完整推导、参考文献和详细讨论的版本。",
+  "reader:preamble:003": "1. 研究动机",
+  "reader:preamble:004": "2. 将 token 生成与 RL 符号体系连接起来",
+  "reader:preamble:005": "3. 逐步构建 PPO 式 RLHF",
+  "reader:preamble:006": "4. 改进基础流程的薄弱环节",
+  "reader:preamble:007": "5. 将可验证推理转化为训练信号",
+  "reader:preamble:008": "6. 将 RL 扩展到交互式智能体",
+  "reader:preamble:009": "7. 将策略视角应用到文本之外",
+  "reader:preamble:010": "8. 未来方向"
+}

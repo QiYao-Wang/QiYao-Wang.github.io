@@ -1,0 +1,20 @@
+<section class="cheat-item" id="reward-shaping">
+          <p class="chapter-number" data-translation-key="cheatsheet:reward-shaping:000">Denser feedback</p>
+          <h2 data-translation-key="cheatsheet:reward-shaping:001">Reward Shaping</h2>
+          <div class="equation">
+            \[
+              r'_t=r_t+f(\mathbf{x},\mathbf{y}_{&lt;t},y_t),\qquad
+              f=\gamma\Phi(\mathbf{x},\mathbf{y}_{&lt;t+1},y_{t+1})-\Phi(\mathbf{x},\mathbf{y}_{&lt;t},y_t)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:reward-shaping:002">
+            Here, \(r'_t\) is the shaped reward, \(r_t\) is the original reward, and \(\Phi\) is the potential
+            function used to construct the additional feedback term.
+          </p>
+          <p data-translation-key="cheatsheet:reward-shaping:003">
+            Shaping adds intermediate reward signals. Potential-based shaping is useful because it can provide
+            denser feedback while preserving the intended optimal policy.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,183 @@
+<section class="chapter" id="reasoning">
+          <p class="chapter-number" data-translation-key="reader:reasoning:000">Section 5</p>
+          <h2 data-translation-key="reader:reasoning:001">RL for LLM Reasoning</h2>
+          <p data-translation-key="reader:reasoning:002">
+            After the tutorial explains general RL training and its improvements, it turns to reasoning. This is the
+            first major application chapter because reasoning makes the value of feedback especially visible. A math
+            answer can be checked, code can be executed against tests, and tool-integrated reasoning can be
+            evaluated through external results. These signals are often sparse, but they are more objective than
+            open-ended preference judgments <a class="citation" href="#ref-12">[12]</a>.
+          </p>
+          <p data-translation-key="reader:reasoning:003">
+            The section starts at test time because search and verification can improve answers before any parameter
+            update. That gives the reader the basic pattern: generate multiple reasoning paths, evaluate them, and
+            select or improve the best ones. The rest of the section then turns this inference-time pattern into
+            training through iterative RL, large-scale RL, and on-policy distillation, so better reasoning becomes
+            part of the model rather than only a procedure wrapped around it.
+          </p>
+          <aside class="lesson-card">
+            <h3 data-translation-key="reader:reasoning:004">Reasoning RL Pattern</h3>
+            <ul>
+              <li data-translation-key="reader:reasoning:005">Generate multiple candidate solutions or reasoning paths.</li>
+              <li data-translation-key="reader:reasoning:006">Use verifiers, reward models, or process rewards to evaluate them.</li>
+              <li data-translation-key="reader:reasoning:007">Train the policy so strong reasoning behavior becomes more likely without test-time search.</li>
+            </ul>
+          </aside>
+
+          <h3 id="test-time-scaling" data-translation-key="reader:reasoning:008">5.1 Test-time Scaling</h3>
+          <p data-translation-key="reader:reasoning:009">
+            Test-time scaling improves performance by generating multiple candidate reasoning paths and selecting a
+            strong one. Best-of-N sampling is a representative example. The model samples several responses, a reward model
+            or verifier scores them, and the highest-scoring response is returned.
+          </p>
+          <p data-translation-key="reader:reasoning:010">
+            This section starts with inference rather than training because reasoning quality often improves simply
+            by spending more computation at test time. A prompt such as "Let's think step by step" can encourage
+            longer reasoning, but it does not tell the model which reasoning path is actually better. Test-time
+            scaling adds a selection signal: generate alternatives, evaluate them, and keep the most promising one.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-bon.gif" alt="Diagram showing Best-of-N sampling">
+            <figcaption data-translation-key="reader:reasoning:011">Best-of-N sampling improves inference by selecting the best among multiple generated candidates.</figcaption>
+          </figure>
+          <p data-translation-key="reader:reasoning:012">
+            In Best-of-N sampling, the candidates can be reranked by a reward model. If no reward model is
+            available, majority voting can be used when answers are easy to compare, such as math problems with a
+            final numeric result. The same idea can also be used for training through rejection sampling: sample
+            multiple answers, keep the best ones, and fine-tune the model on those selected outputs.
+          </p>
+          <p data-translation-key="reader:reasoning:013">
+            This creates the bridge to RL. If a verifier can reliably identify better candidates at inference time,
+            then the same signal can be used during training so that the model learns to generate strong reasoning
+            paths more often without relying on many samples at test time.
+          </p>
+
+          <h3 id="step-verification" data-translation-key="reader:reasoning:014">5.1.2 Step-by-step Verification</h3>
+          <p data-translation-key="reader:reasoning:015">
+            Final-answer rewards may be too sparse for long reasoning chains. Step-by-step verification provides
+            denser feedback by evaluating intermediate reasoning steps. This helps identify where a solution path
+            begins to fail and supports more precise credit assignment <a class="citation" href="#ref-13">[13]</a>.
+          </p>
+          <p data-translation-key="reader:reasoning:016">
+            Process reward models can score partial solutions, while greedy or beam-style procedures can extend the
+            most promising paths. This shifts reasoning from one-shot generation toward guided construction of a
+            solution.
+          </p>
+          <p data-translation-key="reader:reasoning:017">
+            The key change is the granularity of feedback. Instead of scoring only the final answer, the verifier
+            scores each intermediate step or prefix. A path can then be abandoned early if its partial reasoning
+            becomes unpromising. The same process reward can later serve as a shaping reward during RL, giving the
+            model more informative feedback than a single outcome score.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-step-verification.gif" alt="Diagram showing step-by-step verification with greedy search">
+            <figcaption data-translation-key="reader:reasoning:018">Step-level verification gives feedback before the final answer is produced.</figcaption>
+          </figure>
+
+          <h3 id="mcts-section" data-translation-key="reader:reasoning:019">5.1.3 Monte Carlo Tree Search</h3>
+          <p data-translation-key="reader:reasoning:020">
+            Monte Carlo Tree Search further formalizes reasoning as search. Nodes represent partial reasoning
+            states, and edges represent candidate next steps. The search process selects promising nodes, expands
+            them, simulates continuations, and backpropagates evaluation results
+            <a class="citation" href="#ref-14">[14]</a>.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-mcts.gif" alt="Diagram showing Monte Carlo tree search for reasoning">
+            <figcaption data-translation-key="reader:reasoning:021">MCTS explores reasoning paths through selection, expansion, simulation, and backpropagation.</figcaption>
+          </figure>
+          <p data-translation-key="reader:reasoning:022">
+            MCTS is useful when the model has enough local reasoning ability to propose candidate steps, but needs
+            search to find a reliable global solution. The verifier or reward model guides the search toward paths
+            with higher expected success.
+          </p>
+          <p data-translation-key="reader:reasoning:023">
+            In the tutorial's framing, MCTS also clarifies why reasoning resembles sequential decision-making. Each
+            reasoning step changes the state, future steps depend on earlier choices, and delayed rewards from a
+            simulated final answer can be propagated back to earlier partial states.
+          </p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th data-translation-key="reader:reasoning:024">Test-time Method</th>
+                <th data-translation-key="reader:reasoning:025">Object Scored</th>
+                <th data-translation-key="reader:reasoning:026">Feedback Granularity</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-translation-key="reader:reasoning:027">Best-of-N</td><td data-translation-key="reader:reasoning:028">Complete sampled outputs.</td><td data-translation-key="reader:reasoning:029">Outcome-level.</td></tr>
+              <tr><td data-translation-key="reader:reasoning:030">Step-by-step verification</td><td data-translation-key="reader:reasoning:031">Intermediate reasoning steps.</td><td data-translation-key="reader:reasoning:032">Process-level.</td></tr>
+              <tr><td data-translation-key="reader:reasoning:033">MCTS</td><td data-translation-key="reader:reasoning:034">Partial reasoning states and continuations.</td><td data-translation-key="reader:reasoning:035">Hybrid search feedback.</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="iterative-rl" data-translation-key="reader:reasoning:036">5.2 Iterative RL</h3>
+          <p data-translation-key="reader:reasoning:037">
+            Once verifiers can identify better reasoning paths, the next question is how to turn that signal into a
+            training recipe. Iterative RL is presented through the DeepSeek-R1 process. Instead of using a simple
+            two-phase SFT-then-RL pipeline, the process is split into several phases with different objectives, so
+            the model can improve reasoning ability while preserving readable and useful behavior.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-iterative-rl.png" alt="Diagram showing the iterative RL process">
+            <figcaption data-translation-key="reader:reasoning:038">DeepSeek-R1 uses cold-start SFT, large-scale RL, rejection sampling with SFT, and a final multi-task RL phase.</figcaption>
+          </figure>
+          <p data-translation-key="reader:reasoning:039">
+            The first phase uses high-quality reasoning data as a cold start. The next phase applies large-scale RL
+            with rule-based rewards such as format checking and answer verification to strengthen reasoning. Because
+            this can hurt readability, rejection sampling and SFT are then used to refine outputs across multiple
+            tasks. A final multi-task RL phase improves generalization with a broader reward model.
+          </p>
+          <p data-translation-key="reader:reasoning:040">
+            The order matters. Reasoning-oriented RL is placed early because later rejection sampling needs a model
+            that can already explore meaningful reasoning trajectories. If this capability is missing, the sampled
+            candidates are weak and the later SFT phase has little useful material to select from. After reasoning
+            ability is strengthened, rejection sampling can improve readability, and multi-task RL can recover
+            broader instruction-following behavior.
+          </p>
+
+          <h3 id="large-scale-rl" data-translation-key="reader:reasoning:041">5.3 Large-scale RL</h3>
+          <p data-translation-key="reader:reasoning:042">
+            Large-scale Reasoning RL expands the iterative loop with many prompts, many sampled solutions, strong
+            verifiers, and large training infrastructure. Scale can improve exploration and make sparse rewards more
+            useful because the model has more opportunities to discover correct trajectories. However, it also
+            increases the need for reliable rewards, stable optimization, and careful monitoring.
+          </p>
+          <p data-translation-key="reader:reasoning:043">
+            The central question is not only whether the model can find correct solutions, but whether RL can make
+            the process of finding them part of the model's learned behavior. This is why Reasoning RL has become a
+            major direction in modern LLM research.
+          </p>
+          <p data-translation-key="reader:reasoning:044">
+            The section also highlights two practical challenges. First, large-scale RL needs highly reliable
+            rewards because the policy will actively search for behaviors that maximize them. Rule-based rewards are
+            attractive in math and code because answer verification is relatively stable. Second, the reference
+            model used to constrain policy drift can become too restrictive as the policy improves, so some methods
+            periodically refresh the reference or otherwise balance stability with adaptability.
+          </p>
+
+          <h3 id="opd-section" data-translation-key="reader:reasoning:045">5.4 On-Policy Distillation</h3>
+          <p data-translation-key="reader:reasoning:046">
+            On-policy distillation is included because it occupies a useful middle ground between supervised
+            distillation and RL-style feedback. It keeps the training states on-policy: the student first generates
+            trajectories from its current policy, and the teacher then provides next-token distributional
+            supervision at the states actually visited by the student.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-opd.gif" alt="Diagram illustrating on-policy distillation">
+            <figcaption data-translation-key="reader:reasoning:047">OPD uses teacher distributions at student-visited states to create dense token-level supervision.</figcaption>
+          </figure>
+          <p data-translation-key="reader:reasoning:048">
+            This reduces the mismatch caused by offline distillation from teacher-generated trajectories. In the
+            paper's RL formulation, the negative KL divergence between teacher and student distributions can be treated as a
+            token-level reward, giving denser feedback than outcome-only supervision.
+          </p>
+          <p data-translation-key="reader:reasoning:049">
+            The distinction from ordinary distillation is important. Offline distillation trains the student on
+            trajectories produced by the teacher, which may not match the states the student actually visits during
+            its own generation. OPD instead lets the student generate first, then asks the teacher how to continue
+            from those student-visited prefixes. This makes the supervision denser and more relevant to the
+            student's real errors, at the cost of extra teacher forward passes during training.
+          </p>
+        </section>
+
+        

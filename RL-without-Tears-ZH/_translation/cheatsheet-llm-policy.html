@@ -1,0 +1,22 @@
+<section class="cheat-item" id="llm-policy">
+          <p class="chapter-number" data-translation-key="cheatsheet:llm-policy:000">LLM-RL mapping</p>
+          <h2 data-translation-key="cheatsheet:llm-policy:001">LLM as a Policy</h2>
+          <div class="equation">
+            \[
+              \pi_{\theta}(a_t\mid s_t)
+              =
+              \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t}),
+              \qquad
+              a_t=y_t,\quad s_t=(\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:llm-policy:002">
+            Here, \(s_t\) is the prompt plus generated prefix, and \(a_t\) is the next-token action selected by the LLM.
+          </p>
+          <p data-translation-key="cheatsheet:llm-policy:003">
+            This is the bridge between token generation and RL. The policy chooses the next token conditioned on the
+            prompt and generated prefix.
+          </p>
+        </section>
+
+        

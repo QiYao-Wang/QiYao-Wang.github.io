@@ -1,0 +1,142 @@
+[
+  {
+    "id": "index:chapters:000",
+    "tag": "h2",
+    "text": "Chapters"
+  },
+  {
+    "id": "index:chapters:001",
+    "tag": "text",
+    "text": "Introduction"
+  },
+  {
+    "id": "index:chapters:002",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:003",
+    "tag": "text",
+    "text": "Explains why LLM training increasingly needs feedback over complete behavior, not only token-level demonstrations."
+  },
+  {
+    "id": "index:chapters:004",
+    "tag": "text",
+    "text": "Preliminary: LLMs and RL"
+  },
+  {
+    "id": "index:chapters:005",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:006",
+    "tag": "text",
+    "text": "Builds the shared notation: autoregressive generation on the LLM side, MDPs and trajectories on the RL side, and the mapping between them."
+  },
+  {
+    "id": "index:chapters:007",
+    "tag": "text",
+    "text": "Understanding RL in LLM Training"
+  },
+  {
+    "id": "index:chapters:008",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:009",
+    "tag": "text",
+    "text": "Starts from a homework-assistant example and derives the PPO-style RLHF workflow step by step: policy gradient, credit assignment, advantages, importance sampling, PPO, and reward models."
+  },
+  {
+    "id": "index:chapters:010",
+    "tag": "text",
+    "text": "Improved RL for LLMs"
+  },
+  {
+    "id": "index:chapters:011",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:012",
+    "tag": "text",
+    "text": "Revisits the basic workflow and asks what must improve in practice: reward quality, reward sparsity, reward generalization, advantage estimation, training efficiency, and direct preference optimization."
+  },
+  {
+    "id": "index:chapters:013",
+    "tag": "text",
+    "text": "RL for Reasoning"
+  },
+  {
+    "id": "index:chapters:014",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:015",
+    "tag": "text",
+    "text": "Shows how verifiable reasoning turns sampling and search into training signals through Best-of-N, process verification, MCTS, iterative RL, large-scale RL, and on-policy distillation."
+  },
+  {
+    "id": "index:chapters:016",
+    "tag": "text",
+    "text": "Agentic RL"
+  },
+  {
+    "id": "index:chapters:017",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:018",
+    "tag": "text",
+    "text": "Extends the same feedback loop to interactive agents, where planning, tool use, environments, credit assignment, memory, skills, and refinement all shape long trajectories."
+  },
+  {
+    "id": "index:chapters:019",
+    "tag": "text",
+    "text": "Multimodal RL"
+  },
+  {
+    "id": "index:chapters:020",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:021",
+    "tag": "text",
+    "text": "Moves beyond text-only policies by discussing visual reward models for understanding and trajectory-style RL for diffusion and flow matching generation."
+  },
+  {
+    "id": "index:chapters:022",
+    "tag": "text",
+    "text": "Conclusions and Future Directions"
+  },
+  {
+    "id": "index:chapters:023",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:024",
+    "tag": "text",
+    "text": "Returns to the big picture and highlights open directions: RL for pre-training, cheaper RL, scaling-limit prediction, and continual self-evolving models."
+  },
+  {
+    "id": "index:chapters:025",
+    "tag": "text",
+    "text": "Appendix: Systems and Datasets"
+  },
+  {
+    "id": "index:chapters:026",
+    "tag": "text",
+    "text": "PDF"
+  },
+  {
+    "id": "index:chapters:027",
+    "tag": "text",
+    "text": "Lists RL systems, preference datasets, reasoning data, and agent environments discussed in the paper."
+  }
+]

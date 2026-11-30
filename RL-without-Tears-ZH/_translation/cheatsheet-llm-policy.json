@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:llm-policy:000",
+    "tag": "p",
+    "text": "LLM-RL mapping"
+  },
+  {
+    "id": "cheatsheet:llm-policy:001",
+    "tag": "h2",
+    "text": "LLM as a Policy"
+  },
+  {
+    "id": "cheatsheet:llm-policy:002",
+    "tag": "p",
+    "text": "Here, \\(s_t\\) is the prompt plus generated prefix, and \\(a_t\\) is the next-token action selected by the LLM."
+  },
+  {
+    "id": "cheatsheet:llm-policy:003",
+    "tag": "p",
+    "text": "This is the bridge between token generation and RL. The policy chooses the next token conditioned on the prompt and generated prefix."
+  }
+]

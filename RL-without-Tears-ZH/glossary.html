@@ -1,1 +1,234 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>中英术语 · RL without Tears 中文版</title><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <span>中文版</span></a><nav class="topnav"><a href="reader.html">中文阅读</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">中英术语</a><a href="/blogs/?category=tutorial">返回学习教程</a></nav></header><main class="layout"><aside class="sidebar"><nav><a href="reader.html#introduction">1. 为什么大语言模型需要强化学习？</a><a href="reader.html#preliminaries">2. 从 token 生成到序贯决策</a><a href="reader.html#rl-training">3. 一步步搭起 PPO 式 RLHF</a><a href="reader.html#improved-rl">4. 改进奖励、优势和训练效率</a><a href="reader.html#reasoning">5. 面向推理的 RL：找到答案，还是学会找到答案？</a><a href="reader.html#agents">6. Agentic RL：从生成回答到改变环境</a><a href="reader.html#multimodal">7. 多模态 RL：反馈接口相似，动作空间不同</a><a href="reader.html#conclusion">8. 未来方向与学习检查</a><a href="reader.html#appendix">附录：怎样使用原项目的数据与系统清单</a><a href="reader.html#references">来源与中文版说明</a></nav></aside><article class="content reader-content"><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><h1>中英术语表</h1><p>重要概念提供中英对照，缩写与工具标识保持原样。</p><table><thead><tr><th>英文</th><th>中文</th><th>含义</th></tr></thead><tbody><tr><td>Policy</td><td>策略</td><td>给定状态时选择动作的概率分布。</td></tr><tr><td>State / Action</td><td>状态 / 动作</td><td>普通文本生成中对应提示与前缀 / 下一 token。</td></tr><tr><td>Reward / Return</td><td>奖励 / 回报</td><td>前者是一步的反馈，后者是未来奖励的累计，可带折扣。</td></tr><tr><td>Trajectory / Rollout</td><td>轨迹 / 采样执行过程</td><td>trajectory 指状态—动作序列；rollout 常指执行采样过程或得到的样本。</td></tr><tr><td>Actor / Critic</td><td>策略模型 / 价值评估模型</td><td>Actor 作决策；Critic 预测回报以帮助估计优势。</td></tr><tr><td>Advantage</td><td>优势</td><td>一个动作相对当前状态下平均行为的回报差。</td></tr><tr><td>Baseline</td><td>基线</td><td>从回报中减去的参照，常用于降低梯度估计方差。</td></tr><tr><td>On-policy / Off-policy</td><td>同策略 / 异策略</td><td>数据来自当前目标策略，或来自其他行为策略；具体程度需结合实现。</td></tr><tr><td>Reference policy / Old policy</td><td>参考策略 / 旧策略</td><td>前者通常用于正则，后者是产生样本的策略快照。</td></tr><tr><td>Importance sampling</td><td>重要性采样</td><td>通过概率比处理采样分布与目标分布不匹配。</td></tr><tr><td>Bootstrapping</td><td>自举</td><td>用已有价值估计构造新的训练目标。</td></tr><tr><td>GAE</td><td>广义优势估计</td><td>混合不同时间跨度的 TD 残差，权衡偏差与方差。</td></tr><tr><td>PPO</td><td>近端策略优化</td><td>使用剪裁等机制控制策略更新的激励。</td></tr><tr><td>GRPO</td><td>组相对策略优化</td><td>用同题多条回答的相对奖励构造优势，省去独立 Critic。</td></tr><tr><td>DPO</td><td>直接偏好优化</td><td>基于偏好对和参考策略直接优化模型。</td></tr><tr><td>RLHF / RLVR</td><td>人类反馈强化学习 / 可验证奖励强化学习</td><td>按反馈来源区分的训练路线。</td></tr><tr><td>Reward model / Verifier</td><td>奖励模型 / 验证器</td><td>前者通常学习评分；后者检查答案、执行或状态是否满足条件。</td></tr><tr><td>Reward hacking</td><td>奖励投机</td><td>评分提高，却没有真正改善目标行为。</td></tr><tr><td>Reward shaping</td><td>奖励塑形</td><td>修改或补充奖励以提供更有效的学习信号。</td></tr><tr><td>Rubric</td><td>评分准则</td><td>显式列出的评判维度、标准或检查清单。</td></tr><tr><td>ORM / PRM</td><td>结果奖励模型 / 过程奖励模型</td><td>分别评价最终结果与中间过程。</td></tr><tr><td>Test-time scaling</td><td>推理时扩展</td><td>在求解一个输入时增加生成、验证或搜索计算。</td></tr><tr><td>OPD</td><td>同策略蒸馏</td><td>学生先生成，再在学生访问的前缀上取得教师监督。</td></tr><tr><td>Credit assignment</td><td>信用分配</td><td>把成功或失败的反馈分配到相关决策。</td></tr><tr><td>Agentic RL</td><td>智能体强化学习</td><td>在有工具、环境转移与多步交互的任务中优化策略。</td></tr><tr><td>Diffusion / Flow matching</td><td>扩散 / 流匹配</td><td>两类生成建模方法；其随机性和轨迹概率处理不同。</td></tr></tbody></table><footer><hr><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><p><a href="https://github.com/NiuTrans/RL-without-Tears">原项目与作者信息</a> · <a href="TRANSLATION.md">译本说明</a></p></footer></article></main></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>术语表 · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="glossary-en.html">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">缩写与符号</a><a class="toc-h2" href="#section-0">LLM 基础</a><a class="toc-h2" href="#section-0">RL 核心概念</a><a class="toc-h2" href="#section-0">LLM 强化学习</a><a class="toc-h2" href="#section-0">奖励</a><a class="toc-h2" href="#section-0">推理</a><a class="toc-h2" href="#section-0">智能体</a><a class="toc-h2" href="#section-0">多模态</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">缩写与符号</a><a class="toc-h2" href="#section-0">LLM 基础</a><a class="toc-h2" href="#section-0">RL 核心概念</a><a class="toc-h2" href="#section-0">LLM 强化学习</a><a class="toc-h2" href="#section-0">奖励</a><a class="toc-h2" href="#section-0">推理</a><a class="toc-h2" href="#section-0">智能体</a><a class="toc-h2" href="#section-0">多模态</a></details><section class="reader-title">
+          <p class="kicker">配套资料</p>
+          <h1>术语表</h1>
+          <p>本术语表沿用教程的推进顺序：先给出共用的缩写与符号指南，再依次介绍 LLM 基础、RL 核心术语、RLHF、奖励建模、推理 RL、智能体 RL 与多模态 RL。重点是当策略为 LLM 或相关基础模型时，应如何理解每个 RL 概念。</p>
+          <p>部分条目附有代表性论文或标准背景资料。这些引用旨在提供有针对性的入口，而非穷尽所有文献，应作为主教程的补充材料阅读。</p>
+        </section>
+
+        <section class="glossary-group" id="abbreviations-symbols">
+          <h2 id="section-0">缩写与符号</h2>
+          <dl class="glossary-list">
+            <dt><span>RL</span></dt>
+            <dd><span>强化学习（Reinforcement Learning）。</span></dd>
+            <dt><span>LLM / VLM</span></dt>
+            <dd><span>大语言模型（Large Language Model）／视觉语言模型（Vision-Language Model）。</span></dd>
+            <dt><span>SFT</span></dt>
+            <dd><span>监督微调（Supervised Fine-Tuning）。</span></dd>
+            <dt><span>RLHF / RLAIF</span></dt>
+            <dd><span>基于人类反馈的强化学习／基于 AI 反馈的强化学习（Reinforcement Learning from Human Feedback / AI Feedback）。</span></dd>
+            <dt><span>RM / PRM / ORM / VRM</span></dt>
+            <dd><span>奖励模型／过程奖励模型／结果奖励模型／视觉奖励模型（Reward / Process Reward / Outcome Reward / Visual Reward Model）。</span></dd>
+            <dt><span>MDP</span></dt>
+            <dd><span>马尔可夫决策过程（Markov Decision Process）。</span></dd>
+            <dt><span>PPO / GRPO / DPO</span></dt>
+            <dd><span>近端策略优化／组相对策略优化／直接偏好优化（Proximal / Group Relative Policy Optimization / Direct Preference Optimization）。</span></dd>
+            <dt><span>TD / GAE</span></dt>
+            <dd><span>时序差分／广义优势估计（Temporal Difference / Generalized Advantage Estimation）。</span></dd>
+            <dt><span>KL</span></dt>
+            <dd><span>Kullback-Leibler 散度，或用于让策略保持接近参考策略的 KL 正则项。</span></dd>
+            <dt><span>MCTS / UCT / OPD</span></dt>
+            <dd><span>蒙特卡洛树搜索／树的置信上界／同策略蒸馏（Monte Carlo Tree Search / Upper Confidence Bounds applied to Trees / On-Policy Distillation）。</span></dd>
+            <dt><span>\(\mathbf{x}\)、\(\mathbf{y}\) 与 \(y_t\)</span></dt>
+            <dd><span>\(\mathbf{x}\) 表示输入或提示序列；\(\mathbf{y}\) 表示生成的输出序列；\(y_t\) 表示第 \(t\) 步生成的 token。</span></dd>
+            <dt><span>\(\mathcal{V}\)</span></dt>
+            <dd><span>词表，即模型能够生成的有限 token 集合。</span></dd>
+            <dt><span>\(\mathbf{y}_w\) 与 \(\mathbf{y}_l\)</span></dt>
+            <dd><span>成对偏好数据中更受偏好与被拒绝的输出序列。下标 \(w\) 表示 winner，\(l\) 表示 loser。</span></dd>
+            <dt><span>\(s_t\)、\(a_t\) 与 \(\tau\)</span></dt>
+            <dd><span>\(s_t\) 是第 \(t\) 步的状态，\(a_t\) 是动作，\(\tau\) 是完整轨迹。</span></dd>
+            <dt><span>\(\mathrm{Pr}_{\theta}\) 与 \(\pi_{\theta}\)</span></dt>
+            <dd><span>\(\mathrm{Pr}_{\theta}\) 用于表示 LLM 的 token 或序列概率；当同一模型被视为 RL 策略时，使用 \(\pi_{\theta}\)。</span></dd>
+            <dt><span>\(\theta_{\mathrm{old}}\) 与 \(\theta_{\mathrm{ref}}\)</span></dt>
+            <dd><span>\(\theta_{\mathrm{old}}\) 表示生成采样数据的策略参数，\(\theta_{\mathrm{ref}}\) 表示用于 KL 正则化的固定参考模型。</span></dd>
+            <dt><span>\(r_t\)、\(R\)、\(V\)、\(Q\) 与 \(A\)</span></dt>
+            <dd><span>\(r_t\) 是步骤奖励，\(R\) 是轨迹级回报或奖励，\(V\) 是状态价值，\(Q\) 是动作价值，\(A\) 是优势。</span></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="llm-foundations">
+          <h2 id="section-0">LLM 基础</h2>
+          <dl class="glossary-list">
+            <dt><span>词元（Token）</span></dt>
+            <dd><span>LLM 处理的基本单元。token 可以是词、子词、标点、空白片段，或分词器产生的其他片段。在教程的记号中，输入和输出表示为 token 序列，例如</span><span class="math"><span class="math-vector">z</span> = z<sub>1</sub>...z<sub>N</sub></span>.</dd>
+            <dt><span>词表（Vocabulary）</span></dt>
+            <dd><span>LLM 能够读取和生成的有限 token 集合，通常记为 \(\mathcal{V}\)。每一步生成时，模型都输出该词表上的概率分布。</span></dd>
+            <dt><span>仅解码器 Transformer（Decoder-only Transformer）</span></dt>
+            <dd><span>使用因果自注意力从左到右生成文本的 Transformer 语言模型。每个位置的预测只能关注之前的 token，与本教程采用的自回归分解一致。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Improving Language Understanding by Generative Pre-Training</span> OpenAI 2018 <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank" rel="noopener">paper</a>, Alec Radford, Karthik Narasimhan et al.</p></dd>
+            <dt><span>自回归生成（Autoregressive Generation）</span></dt>
+            <dd><span>每次生成一个 token，并将选出的 token 追加到上下文后再预测下一个，从而生成输出序列的过程。给定输入序列</span><span class="math"><span class="math-vector">x</span></span><span>，输出概率分解为</span><span class="math"><span style="font-style: normal;">Pr</span><sub>θ</sub>(<span class="math-vector">y</span>|<span class="math-vector">x</span>)=∏<sub>t=1</sub><sup>T</sup><span style="font-style: normal;">Pr</span><sub>θ</sub>(y<sub>t</sub>|<span class="math-vector">x</span>,<span class="math-vector">y</span><sub>&lt;t</sub>)</span><span>。这是将 LLM 生成映射为序列决策的基础。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Attention Is All You Need</span> NeurIPS 2017 <a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">paper</a>, Ashish Vaswani, Noam Shazeer et al.</p></dd>
+            <dt><span>预训练（Pre-training）</span></dt>
+            <dd><span>构建大多数 LLM 的第一阶段，通过下一 token 预测从大规模文本中学习通用语言能力。预训练赋予模型广泛的语言和事实知识，但本身并不教会模型遵循用户指令或产生特定任务的回答格式。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Improving Language Understanding by Generative Pre-Training</span> OpenAI 2018 <a href="https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf" target="_blank" rel="noopener">paper</a>, Alec Radford, Karthik Narasimhan et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">Language Models are Unsupervised Multitask Learners</span> OpenAI 2019 <a href="https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf" target="_blank" rel="noopener">paper</a>, Alec Radford, Jeffrey Wu et al.</p></dd>
+            <dt><span>提示（Prompt）</span></dt>
+            <dd><span>用于引导 LLM 输出的输入文本，可以包含指令、用户内容、输出要求、示范或格式约束。在本教程中，提示序列记为</span><span class="math"><span class="math-vector">x</span>=x<sub>1</sub>...x<sub>m</sub></span><span>，模型以此为条件生成输出序列</span><span class="math"><span class="math-vector">y</span></span><span>。</span></dd>
+            <dt><span>提示模板（Prompt Template）</span></dt>
+            <dd><span>一种带占位符的可复用提示模式，在发送给模型前填入具体内容。模板可以保持任务框架不变，同时更换具体输入。</span></dd>
+            <dt><span>上下文学习（In-context Learning）</span></dt>
+            <dd><span>在上下文中放入示例，让模型无需更新参数就能推断期望输入—输出模式的提示技术。上下文学习改变的是条件上下文，而非模型权重。</span></dd>
+            <dt><span>监督微调（Supervised Fine-Tuning, SFT）</span></dt>
+            <dd><span>使用带标签的输入—输出对适配预训练 LLM 的后训练阶段。损失通常计算在输出 token 上，输入 token 则提供上下文。SFT 教会模型遵循指令，也常为 RL 训练提供初始策略。</span></dd>
+            <dt><span>推断（Inference）</span></dt>
+            <dd><span>使用训练好的 LLM 为新输入生成输出的过程。每一步，模型预测下一 token 分布，解码策略选出一个 token，生成持续到满足结束条件。</span></dd>
+            <dt><span>解码策略（Decoding Strategy）</span></dt>
+            <dd><span>从模型预测分布中选取下一 token 的规则。贪心解码选择概率最高者；束搜索保留多个候选前缀；采样从分布中抽取，通常结合温度、top-k 或 top-p 过滤。采样与 RL 中的策略采样尤其接近。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Hierarchical Neural Story Generation</span> ACL 2018 <a href="https://arxiv.org/abs/1805.04833" target="_blank" rel="noopener">paper</a>, Angela Fan, Mike Lewis, Yann Dauphin.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">The Curious Case of Neural Text Degeneration</span> ICLR 2020 <a href="https://arxiv.org/abs/1904.09751" target="_blank" rel="noopener">paper</a>, Ari Holtzman, Jan Buys et al.</p></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="rl-core">
+          <h2 id="section-0">RL 核心概念</h2>
+          <dl class="glossary-list">
+            <dt><span>马尔可夫决策过程（Markov Decision Process, MDP）</span></dt>
+            <dd><span>序列决策的数学框架：智能体观察状态、选择动作、接收奖励，再转移到新状态。在 LLM RL 中，状态可以是提示加已生成前缀，动作可以是下一个 token，轨迹可以是生成输出或更长的交互。</span></dd>
+            <dt><span>智能体（Agent）</span></dt>
+            <dd><span>RL 中的学习者或决策者。在 LLM 场景中，智能体通常就是语言模型本身。它生成 token、回答、工具调用或交互步骤，其行为根据与这些决策相关的反馈进行优化。</span></dd>
+            <dt><span>环境（Environment）</span></dt>
+            <dd><span>接收动作并返回观察或奖励的外部过程。对于 LLM，环境可以是奖励模型、验证器、模拟器、工具系统、代码执行器、浏览器或多轮任务环境。它规定交互结构及智能体可获得的反馈。</span></dd>
+            <dt><span>状态（State）</span></dt>
+            <dd><span>做决策时可获得的信息。在标准 RL 中，状态概括与动作选择相关的情境；在 LLM 中，它通常包括输入提示、已生成 token、工具观察和对话历史。</span></dd>
+            <dt><span>动作（Action）</span></dt>
+            <dd><span>策略在给定状态下作出的决策。在标准 LLM 生成中，动作自然对应下一个 token；在智能体场景中，它可以是工具调用、参数字符串、搜索查询、代码修改或更高层的交互步骤。</span></dd>
+            <dt><span>策略（Policy）</span></dt>
+            <dd><span>以当前状态为条件的动作分布，常简写为</span><span class="math">π(a | s)</span><span>，表示选择动作 </span><span class="math">a</span><span> 的概率，条件是状态 </span><span class="math">s</span><span>。LLM 策略给下一 token 赋予概率；在智能体场景中，也可以给工具使用等高层动作赋予概率。</span></dd>
+            <dt><span>轨迹（Trajectory）</span></dt>
+            <dd><span>策略产生的一系列状态、动作，通常也包括奖励。常见记号为</span><span class="math">τ = (s<sub>0</sub>, a<sub>0</sub>, r<sub>1</sub>, s<sub>1</sub>, ...)</span><span>。在 LLM 中，轨迹可以是一段补全、一条推理过程、一条去噪路径或一次多轮智能体交互。</span></dd>
+            <dt><span>回报（Return）</span></dt>
+            <dd><span>沿轨迹累积获得的奖励，也是策略训练最终希望最大化的量。标准的折扣回报为</span><span class="math">G<sub>t</sub> = r<sub>t+1</sub> + γr<sub>t+2</sub> + γ<sup>2</sup>r<sub>t+3</sub> + ...</span>.</dd>
+            <dt><span>折扣因子（Discount Factor）</span></dt>
+            <dd><span>一个通常记为</span><span class="math">γ</span><span>的系数，控制未来奖励对回报的贡献。较小值强调近期奖励，较大值更重视延迟结果。在许多短回答 LLM 任务中，折扣不如机器人或游戏场景中重要，但只要早期决策影响后续质量，它仍然相关。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Markov Decision Process</span> Wiki <a href="https://en.wikipedia.org/wiki/Markov_decision_process" target="_blank" rel="noopener">wiki</a></p></dd>
+            <dt><span>价值函数（Value Function）</span></dt>
+            <dd><span>从一个状态或状态—动作对出发的未来期望回报估计。状态价值函数通常记为</span><span class="math">V(s)</span><span>，动作价值函数记为</span><span class="math">Q(s, a)</span><span>。在 LLM RL 中，价值模型常作为优势估计的基线，帮助优化器区分真正高质量的采样行为与仅因提示难度差异而受益的行为。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Reinforcement Learning: An Introduction</span> MIT Press 2018 <a href="http://incompleteideas.net/book/the-book-2nd.html" target="_blank" rel="noopener">book</a>, Richard S. Sutton, Andrew G. Barto.</p></dd>
+            <dt><span>评论家（Critic）</span></dt>
+            <dd><span>为策略优化估计价值或优势的模型。在 actor-critic 术语中，策略负责选择动作，因而是 actor；critic 则评价这些选择比预期更好还是更差。critic 未必直接判断最终答案，而是常用于估计让策略更新噪声更小的学习信号。在 PPO 式 LLM RL 中，它通常以接在语言模型骨干上的价值头实现，并与策略一起训练。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Actor-Critic Algorithms</span> NeurIPS 1999 <a href="https://proceedings.neurips.cc/paper_files/paper/1999/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf" target="_blank" rel="noopener">paper</a>, Vijay R. Konda, John N. Tsitsiklis.</p></dd>
+            <dt><span>优势（Advantage）</span></dt>
+            <dd><span>动作价值与状态期望价值之差，常写为</span><span class="math">A(s, a) = Q(s, a) - V(s)</span><span>。它表示采样 token 或动作比该状态下预期的基线行为更好还是更差，因此是策略梯度方法降低方差的核心。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Policy Gradient Methods for Reinforcement Learning with Function Approximation</span> NeurIPS 1999 <a href="https://proceedings.neurips.cc/paper_files/paper/1999/file/464d828b85b0bed98e80ade0a5c43b0f-Paper.pdf" target="_blank" rel="noopener">paper</a>, Richard S. Sutton, David McAllester et al.</p></dd>
+            <dt><span>蒙特卡洛估计（Monte Carlo Estimate）</span></dt>
+            <dd><span>从采样的完整轨迹计算的估计，在轨迹结束后直接使用观测回报。蒙特卡洛估计可以减少偏差，却往往方差很高，长 LLM 输出和多步智能体交互尤其如此。</span></dd>
+            <dt><span>时序差分（Temporal Difference）</span></dt>
+            <dd><span>在完整轨迹结束之前，利用下一状态的预测价值来更新价值或优势的估计方式。基本的时序差分误差可以写为</span><span class="math">δ<sub>t</sub> = r<sub>t</sub> + γV(s<sub>t+1</sub>) - V(s<sub>t</sub>)</span><span>。时序差分方法通过价值模型自举来降低方差，但价值估计不准确时可能引入偏差。</span></dd>
+            <dt><span>广义优势估计（Generalized Advantage Estimation, GAE）</span></dt>
+            <dd><span>跨未来多个步骤混合时序差分残差的递归估计器，通过折扣与平滑参数平衡偏差和方差。其关键平滑参数通常记为</span><span class="math">λ</span><span>，在短时域自举与长时域蒙特卡洛估计之间插值。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">High-Dimensional Continuous Control Using Generalized Advantage Estimation</span> ICLR 2016 <a href="https://arxiv.org/abs/1506.02438" target="_blank" rel="noopener">paper</a>, John Schulman, Philipp Moritz et al.</p></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="llm-rl">
+          <h2 id="section-0">LLM 强化学习</h2>
+          <dl class="glossary-list">
+            <dt><span>RLHF</span></dt>
+            <dd><span>基于人类反馈的强化学习（Reinforcement Learning from Human Feedback）。通常用人类偏好数据训练奖励模型，再由奖励模型提供优化策略的反馈。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Deep Reinforcement Learning from Human Preferences</span> NeurIPS 2017 <a href="https://arxiv.org/abs/1706.03741" target="_blank" rel="noopener">paper</a>, Paul F. Christiano, Jan Leike et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">Learning to Summarize from Human Feedback</span> NeurIPS 2020 <a href="https://arxiv.org/abs/2009.01325" target="_blank" rel="noopener">paper</a>, Nisan Stiennon, Long Ouyang et al.</p><p class="reading-note"><span>[3]</span> <span class="paper-title">Training Language Models to Follow Instructions with Human Feedback</span> NeurIPS 2022 <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">paper</a>, Long Ouyang, Jeffrey Wu et al.</p></dd>
+            <dt><span>RLAIF</span></dt>
+            <dd><span>基于 AI 反馈的强化学习（Reinforcement Learning from AI Feedback）。不只依赖人工标注，而是让 AI 系统提供偏好标签、评语、分数或奖励，以扩展反馈收集。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback</span> arXiv 2023 <a href="https://arxiv.org/abs/2309.00267" target="_blank" rel="noopener">paper</a>, Harrison Lee, Samrat Phatale et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">Constitutional AI: Harmlessness from AI Feedback</span> arXiv 2022 <a href="https://arxiv.org/abs/2212.08073" target="_blank" rel="noopener">paper</a>, Yuntao Bai, Saurav Kadavath et al.</p></dd>
+            <dt><span>参考策略（Reference Policy）</span></dt>
+            <dd><span>用于正则化训练模型的固定或缓慢更新的策略。在 LLM RL 中，它通常是 RL 开始前的监督微调模型。参考策略约束优化，避免奖励改善的同时显著损害语言质量、风格或指令遵循行为。</span></dd>
+            <dt><span>KL 惩罚（Kullback-Leibler Penalty）</span></dt>
+            <dd><span>基于训练策略与参考策略之间距离的惩罚。在 RLHF 中，它帮助模型在优化奖励时保持语言质量。一个简洁的目标通常表述为最大化奖励，同时减去如下项：</span><span class="math">β KL(π || π<sub>ref</sub>)</span><span>，其中</span><span class="math">β</span><span>控制正则化强度。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Training Language Models to Follow Instructions with Human Feedback</span> NeurIPS 2022 <a href="https://arxiv.org/abs/2203.02155" target="_blank" rel="noopener">paper</a>, Long Ouyang, Jeffrey Wu et al.</p></dd>
+            <dt><span>策略偏移（Policy Drift）</span></dt>
+            <dd><span>训练策略偏离参考策略或数据生成策略的程度。优化需要一定偏移，但偏移过大可能产生奖励模型得分很高、预期输出质量却下降的行为。</span></dd>
+            <dt><span>Rollout</span></dt>
+            <dd><span>策略生成的采样输出或交互轨迹。在 LLM RL 中，rollout 提供被奖励评分、随后用于策略更新的行为。对于聊天模型，它可能是一个回答；对于推理模型，可能包括一连串中间步骤；对于智能体，可能包括工具调用和观察。</span></dd>
+            <dt><span>同策略（On-policy）</span></dt>
+            <dd><span>使用当前策略或其非常近期的版本生成的样本训练。这减少了数据分布与被优化策略之间的不匹配；当策略更新显著改变模型行为时，这一点很重要。</span></dd>
+            <dt><span>离策略（Off-policy）</span></dt>
+            <dd><span>使用不同策略生成的样本训练。这能高效复用旧数据，但样本可能不再匹配当前策略。通常用重要性采样等方法修正这种分布不匹配。</span></dd>
+            <dt><span>近端策略优化（Proximal Policy Optimization, PPO）</span></dt>
+            <dd><span>一种策略梯度方法，通过限制新策略相对于数据生成策略的变化幅度来稳定更新。PPO 通常使用裁剪后的概率比，比较</span><span class="math">π<sub>new</sub>(a | s)</span><span>与</span><span class="math">π<sub>old</sub>(a | s)</span><span>，从而避免过大的策略更新。这使 PPO 成为 PPO 式 RLHF 流程中的常见选择。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Proximal Policy Optimization Algorithms</span> arXiv 2017 <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener">paper</a>, John Schulman, Filip Wolski et al.</p></dd>
+            <dt><span>组相对策略优化（Group Relative Policy Optimization, GRPO）</span></dt>
+            <dd><span>在针对同一提示采样的多个回答之间估计相对优势的方法，无需独立的价值模型。GRPO 相对于同一提示组内的其他回答评价每个回答；在能够一起检查或评分多个采样解答的推理任务中，这尤其自然。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</span> arXiv 2024 <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">paper</a>, Zhihong Shao, Peiyi Wang et al.</p></dd>
+            <dt><span>组相对优势（Group-relative Advantage）</span></dt>
+            <dd><span>通过比较每个回答与同一提示下其他采样回答计算的优势估计。组内奖励分布充当针对该提示的基线。常见实现使用组均值和标准差归一化奖励，因此优于其他组内样本的回答获得正优势，较差回答获得负优势。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</span> arXiv 2024 <a href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">paper</a>, Zhihong Shao, Peiyi Wang et al.</p></dd>
+            <dt><span>直接偏好优化（Direct Preference Optimization, DPO）</span></dt>
+            <dd><span>直接用选中与拒绝的回答训练策略的偏好学习方法，其基本流程不显式训练独立奖励模型。目标提高偏好回答相对于拒绝回答的似然，同时将策略正则化到参考模型附近。与 PPO 式 RLHF 相比，DPO 可视为具有底层 RL 解释的监督式偏好学习。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</span> NeurIPS 2023 <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">paper</a>, Rafael Rafailov, Archit Sharma et al.</p></dd>
+            <dt><span>隐式奖励（Implicit Reward）</span></dt>
+            <dd><span>DPO 等直接偏好方法诱导出的对数概率比奖励。它用策略与参考模型似然所隐含的奖励，替代显式学习的奖励模型。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">A General Theoretical Paradigm to Understand Learning from Human Preferences</span> AISTATS 2024 <a href="https://arxiv.org/abs/2310.12036" target="_blank" rel="noopener">paper</a>, Mohammad Gheshlaghi Azar, Mark Rowland et al.</p></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="reward">
+          <h2 id="section-0">奖励</h2>
+          <dl class="glossary-list">
+            <dt><span>奖励模型（Reward Model）</span></dt>
+            <dd><span>将输入—输出对映射为标量分数的模型，可用于回答排序、选择最佳候选，或为策略优化提供奖励信号。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Learning to Summarize from Human Feedback</span> NeurIPS 2020 <a href="https://arxiv.org/abs/2009.01325" target="_blank" rel="noopener">paper</a>, Nisan Stiennon, Long Ouyang et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback</span> arXiv 2022 <a href="https://arxiv.org/abs/2204.05862" target="_blank" rel="noopener">paper</a>, Yuntao Bai, Andy Jones et al.</p></dd>
+            <dt><span>偏好对（Preference Pair）</span></dt>
+            <dd><span>一对候选回答，其中一个被标注为比另一个更受偏好。成对偏好数据通常比绝对数值分数更容易可靠地收集。</span></dd>
+            <dt><span>结果奖励（Outcome Reward）</span></dt>
+            <dd><span>赋予最终输出或最终任务结果的奖励。在最后能够验证正确性时很有用，但对于长推理链可能过于稀疏。</span></dd>
+            <dt><span>过程奖励（Process Reward）</span></dt>
+            <dd><span>赋予中间推理步骤或子目标的奖励。它比结果奖励提供更密集的反馈，有助于长轨迹中的信用分配。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Let's Verify Step by Step</span> ICLR 2024 <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">paper</a>, Hunter Lightman, Vineet Kosaraju et al.</p></dd>
+            <dt><span>规则奖励（Rule-based Reward）</span></dt>
+            <dd><span>通过确定性检查计算的奖励，例如答案精确匹配、单元测试、格式规则或程序执行。当预期行为可验证时，这些奖励尤其稳定。</span></dd>
+            <dt><span>评分准则奖励（Rubric Reward）</span></dt>
+            <dd><span>按照正确性、清晰度、安全性、完整性等明确标准评价回答而产生的奖励。相比不透明的单一偏好标签，评分准则使评价维度更加透明。</span></dd>
+            <dt><span>生成式奖励模型（Generative Reward Model）</span></dt>
+            <dd><span>将判断建模为生成的奖励模型，例如用 LLM 预测偏好标签或解释 token。这让奖励模型能够复用指令遵循与推理能力。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Generative Reward Models</span> arXiv 2024 <a href="https://arxiv.org/abs/2410.12832" target="_blank" rel="noopener">paper</a>, Dakota Mahan, Duy Van Phung et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">GRAM-R<sup>2</sup>: Self-Training Generative Foundation Reward Models for Reward Reasoning</span> arXiv 2025 <a href="https://arxiv.org/abs/2509.02492" target="_blank" rel="noopener">paper</a>, Chenglong Wang, Yongyu Mu et al.</p></dd>
+            <dt><span>奖励泛化（Reward Generalization）</span></dt>
+            <dd><span>当策略生成原训练分布之外的输出时，奖励模型或规则仍保持可靠的能力。这很重要，因为策略优化可能在训练中进入新的行为区域。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Regularizing Hidden States Enables Learning Generalizable Reward Model for LLMs</span> NeurIPS 2024 <a href="https://arxiv.org/abs/2406.10216" target="_blank" rel="noopener">paper</a>, Rui Yang, Ruomeng Ding et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">GRAM: A Generative Foundation Reward Model for Reward Generalization</span> ICML 2025 <a href="https://arxiv.org/abs/2506.14175" target="_blank" rel="noopener">paper</a>, Chenglong Wang, Yang Gan et al.</p></dd>
+            <dt><span>奖励塑形（Reward Shaping）</span></dt>
+            <dd><span>加入中间或辅助奖励，以提供更密集学习信号的做法。在 LLM 推理或智能体任务中，塑形可以在最终答案或任务结果已知之前提供反馈。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Policy Invariance under Reward Transformations: Theory and Application to Reward Shaping</span> ICML 1999 <a href="https://people.eecs.berkeley.edu/~russell/papers/icml99-shaping.pdf" target="_blank" rel="noopener">paper</a>, Andrew Y. Ng, Daishi Harada, Stuart Russell.</p></dd>
+            <dt><span>基于势函数的塑形（Potential-based Shaping）</span></dt>
+            <dd><span>加入势函数差值的一种奖励塑形形式。其吸引力在于，在适当条件下，可以提供中间反馈而保持预期最优策略。</span></dd>
+            <dt><span>奖励黑客（Reward Hacking）</span></dt>
+            <dd><span>策略利用奖励中的缺陷，而非改善预期行为的失效模式。当奖励模型能够被以偏离真实任务目标的方式优化时，这尤其值得警惕。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Reward Hacking</span> Wiki <a href="https://en.wikipedia.org/wiki/Reward_hacking" target="_blank" rel="noopener">wiki</a></p></dd>
+            <dt><span>过度优化（Overoptimization）</span></dt>
+            <dd><span>持续优化提高了奖励模型分数，却降低了真正期望质量的失效模式。在偏好学习中，策略学到奖励模型或数据集中的伪特征时，就可能发生这种情况。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Scaling Laws for Reward Model Overoptimization</span> ICML 2023 <a href="https://arxiv.org/abs/2210.10760" target="_blank" rel="noopener">paper</a>, Leo Gao, John Schulman, Jacob Hilton.</p></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="reasoning">
+          <h2 id="section-0">推理</h2>
+          <dl class="glossary-list">
+            <dt><span>验证器（Verifier）</span></dt>
+            <dd><span>检查答案、程序、证明或中间步骤是否正确的系统。当正确性可检查时，验证器在推理 RL 中提供比开放式偏好判断更客观的反馈。</span></dd>
+            <dt><span>Best-of-N</span></dt>
+            <dd><span>一种测试时方法：采样 N 个候选输出，并根据奖励模型或验证器选出最佳结果。它也启发了将选出输出复用于训练的拒绝采样。</span></dd>
+            <dt><span>测试时扩展（Test-time Scaling）</span></dt>
+            <dd><span>通过在采样、搜索、验证或选择上投入更多计算来改善推断，而不改变模型权重。在推理任务中，这有助于在推断阶段发现更强的推理路径。</span></dd>
+            <dt><span>过程奖励模型（Process Reward Model）</span></dt>
+            <dd><span>评价中间步骤而非仅评价最终答案的奖励模型。当最终答案奖励过于稀疏、无法揭示推理路径从哪里开始出错时，它很有价值。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Let's Verify Step by Step</span> ICLR 2024 <a href="https://arxiv.org/abs/2305.20050" target="_blank" rel="noopener">paper</a>, Hunter Lightman, Vineet Kosaraju et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">Solving Math Word Problems with Process- and Outcome-Based Feedback</span> arXiv 2022 <a href="https://arxiv.org/abs/2211.14275" target="_blank" rel="noopener">paper</a>, Jonathan Uesato, Nate Kushman et al.</p></dd>
+            <dt><span>结果奖励模型（Outcome Reward Model）</span></dt>
+            <dd><span>仅评价最终答案或最终任务结果的模型或规则。通常更容易低成本地定义，但对长推理或智能体轨迹的指导可能有限。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Solving Math Word Problems with Process- and Outcome-Based Feedback</span> arXiv 2022 <a href="https://arxiv.org/abs/2211.14275" target="_blank" rel="noopener">paper</a>, Jonathan Uesato, Nate Kushman et al.</p></dd>
+            <dt><span>蒙特卡洛树搜索（Monte Carlo Tree Search, MCTS）</span></dt>
+            <dd><span>通过选择、扩展、模拟与回传探索可能推理路径的搜索方法，使用验证器或奖励反馈指导探索。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Monte Carlo Tree Search</span> Wiki <a href="https://en.wikipedia.org/wiki/Monte_Carlo_tree_search" target="_blank" rel="noopener">wiki</a></p></dd>
+            <dt><span>树的置信上界（Upper Confidence Bounds Applied to Trees, UCT）</span></dt>
+            <dd><span>MCTS 中的一种选择规则，在利用高奖励路径与探索访问较少的推理步骤之间取得平衡。</span></dd>
+            <dt><span>同策略蒸馏（On-policy Distillation）</span></dt>
+            <dd><span>学生从当前策略采样，并在其实际访问的状态上接受教师分布监督的方法。相比基于教师生成轨迹的离线蒸馏，它减少了分布不匹配。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes</span> ICLR 2024 <a href="https://openreview.net/forum?id=3zKtaqxLhW" target="_blank" rel="noopener">paper</a>, Rishabh Agarwal, Nino Vieillard et al.</p></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="agents">
+          <h2 id="section-0">智能体</h2>
+          <dl class="glossary-list">
+            <dt><span>智能体强化学习（Agentic RL）</span></dt>
+            <dd><span>用于通过工具、环境、记忆和观察进行多步交互学习的模型的 RL。关注点从优化单个回答，转向优化长时域决策和任务结果。</span></dd>
+            <dt><span>工具使用（Tool Use）</span></dt>
+            <dd><span>调用搜索、API、代码解释器或数据库等外部系统的能力。在 Agentic RL 中，可以奖励模型正确、高效且仅在有助于任务时使用工具。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Toolformer: Language Models Can Teach Themselves to Use Tools</span> NeurIPS 2023 <a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">paper</a>, Timo Schick, Jane Dwivedi-Yu et al.</p></dd>
+            <dt><span>信用分配（Credit Assignment）</span></dt>
+            <dd><span>判断哪些早期决策导致延迟成功或失败的问题。在智能体任务中更加困难，因为规划选择、工具调用和观察可能在许多步之后才影响最终结果。</span></dd>
+            <dt><span>记忆管理（Memory Management）</span></dt>
+            <dd><span>存储、更新、删除并检索过去交互中有用信息的过程。RL 可以通过奖励使用记忆后的未来任务成功来训练记忆操作。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning</span> ACL 2026 <a href="https://aclanthology.org/2026.acl-long.583/" target="_blank" rel="noopener">paper</a>, Sikuan Yan, Xiufeng Yang et al.</p></dd>
+            <dt><span>技能优化（Skill Optimization）</span></dt>
+            <dd><span>将重复出现的成功行为转化为未来任务可复用技能的过程。技能可以作为高层行为先验，指导后续规划和 RL 探索。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning</span> arXiv 2026 <a href="https://arxiv.org/abs/2602.08234" target="_blank" rel="noopener">paper</a>, Peng Xia, Jianwen Chen et al.</p></dd>
+            <dt><span>环境合成（Environment Synthesis）</span></dt>
+            <dd><span>构建或生成交互任务，为智能体训练提供观察、动作和奖励。好的环境暴露当前策略的弱点，并产生有用的交互数据。</span></dd>
+            <dt><span>轨迹级奖励（Trajectory-level Reward）</span></dt>
+            <dd><span>赋予整条交互轨迹的奖励，通常基于最终任务是否成功。对智能体任务很自然，却可能过于粗糙，无法说明哪个中间决策真正重要。</span></dd>
+            <dt><span>步骤级奖励（Step-level Reward）</span></dt>
+            <dd><span>赋予中间计划、工具调用、观察响应或子目标的奖励。当最终轨迹包含许多决策时，它支持更细粒度的信用分配。</span></dd>
+            <dt><span>基于状态的奖励（State-based Reward）</span></dt>
+            <dd><span>通过将最终环境状态与任务目标对照而计算的奖励，例如数据库或文件系统是否正确改变。这可能比只评价最终回答文本更可靠。</span></dd>
+            <dt><span>工具成本（Tool Cost）</span></dt>
+            <dd><span>对不必要或昂贵的工具使用施加的惩罚，例如延迟、API 费用、额外调用或计算。它鼓励智能体权衡工具收益与交互成本。</span></dd>
+          </dl>
+        </section>
+
+        <section class="glossary-group" id="multimodal">
+          <h2 id="section-0">多模态</h2>
+          <dl class="glossary-list">
+            <dt><span>视觉奖励模型（Visual Reward Model）</span></dt>
+            <dd><span>依据视觉输入、提示或视觉偏好评价文本回答或生成内容的奖励模型，将 RLHF 式反馈扩展到需要同时理解图像和语言的场景。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Unified Reward Model for Multimodal Understanding and Generation</span> arXiv 2025 <a href="https://arxiv.org/abs/2503.05236" target="_blank" rel="noopener">paper</a>, Yibin Wang, Yuhang Zang et al.</p><p class="reading-note"><span>[2]</span> <span class="paper-title">RoVRM: A Robust Visual Reward Model Optimized via Auxiliary Textual Preference Data</span> AAAI 2025 <a href="https://arxiv.org/abs/2408.12109" target="_blank" rel="noopener">paper</a>, Chenglong Wang, Yang Gan et al.</p></dd>
+            <dt><span>扩散强化学习（Diffusion RL）</span></dt>
+            <dd><span>针对扩散生成器的奖励优化，将去噪过程视为轨迹，并为最终样本赋予奖励。这让图像生成器能够优化提示满足程度或人类偏好等标准。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">DPOK: Reinforcement Learning for Fine-Tuning Text-to-Image Diffusion Models</span> NeurIPS 2023 <a href="https://arxiv.org/abs/2305.16381" target="_blank" rel="noopener">paper</a>, Ying Fan, Olivia Watkins et al.</p></dd>
+            <dt><span>流匹配强化学习（Flow Matching RL）</span></dt>
+            <dd><span>针对流匹配模型的奖励优化，通常将连续生成路径离散成决策步骤。可以引入随机采样，让策略梯度或 GRPO 式方法探索不同轨迹。</span><p class="reading-note"><span>[1]</span> <span class="paper-title">Flow-GRPO: Training Flow Matching Models via Online RL</span> NeurIPS 2025 <a href="https://arxiv.org/abs/2505.05470" target="_blank" rel="noopener">paper</a>, Jie Liu, Jiajun Wu et al.</p></dd>
+          </dl>
+        </section>
+
+        <footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:grpo:000",
+    "tag": "p",
+    "text": "Group-relative RL"
+  },
+  {
+    "id": "cheatsheet:grpo:001",
+    "tag": "h2",
+    "text": "GRPO Advantage"
+  },
+  {
+    "id": "cheatsheet:grpo:002",
+    "tag": "p",
+    "text": "Here, \\(\\mathbf{y}_i\\) is one response in a group sampled for the same input \\(\\mathbf{x}\\), and \\(\\mathbf{R}\\) is the set of rewards for that group."
+  },
+  {
+    "id": "cheatsheet:grpo:003",
+    "tag": "p",
+    "text": "GRPO estimates advantage by comparing responses sampled for the same prompt. This can remove the need for a separate value model."
+  }
+]

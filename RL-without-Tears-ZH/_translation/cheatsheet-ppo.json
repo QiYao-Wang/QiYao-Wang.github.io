@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:ppo:000",
+    "tag": "p",
+    "text": "Stable RLHF"
+  },
+  {
+    "id": "cheatsheet:ppo:001",
+    "tag": "h2",
+    "text": "PPO Clipped Objective"
+  },
+  {
+    "id": "cheatsheet:ppo:002",
+    "tag": "p",
+    "text": "Here, \\(A_t\\) is the advantage at timestep \\(t\\), \\(\\rho_t\\) is the policy probability ratio, and \\(\\epsilon\\) sets the clipping range."
+  },
+  {
+    "id": "cheatsheet:ppo:003",
+    "tag": "p",
+    "text": "PPO limits policy updates by clipping the probability ratio. This helps prevent reward over-optimization and unstable policy drift."
+  }
+]

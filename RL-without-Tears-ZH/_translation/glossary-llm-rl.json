@@ -1,0 +1,227 @@
+[
+  {
+    "id": "glossary:llm-rl:000",
+    "tag": "h2",
+    "text": "LLM RL"
+  },
+  {
+    "id": "glossary:llm-rl:001",
+    "tag": "p",
+    "text": "[1] Deep Reinforcement Learning from Human Preferences NeurIPS 2017 paper, Paul F. Christiano, Jan Leike et al."
+  },
+  {
+    "id": "glossary:llm-rl:002",
+    "tag": "p",
+    "text": "[2] Learning to Summarize from Human Feedback NeurIPS 2020 paper, Nisan Stiennon, Long Ouyang et al."
+  },
+  {
+    "id": "glossary:llm-rl:003",
+    "tag": "p",
+    "text": "[3] Training Language Models to Follow Instructions with Human Feedback NeurIPS 2022 paper, Long Ouyang, Jeffrey Wu et al."
+  },
+  {
+    "id": "glossary:llm-rl:004",
+    "tag": "p",
+    "text": "[1] RLAIF vs. RLHF: Scaling Reinforcement Learning from Human Feedback with AI Feedback arXiv 2023 paper, Harrison Lee, Samrat Phatale et al."
+  },
+  {
+    "id": "glossary:llm-rl:005",
+    "tag": "p",
+    "text": "[2] Constitutional AI: Harmlessness from AI Feedback arXiv 2022 paper, Yuntao Bai, Saurav Kadavath et al."
+  },
+  {
+    "id": "glossary:llm-rl:006",
+    "tag": "span",
+    "text": "β KL(π || πref)"
+  },
+  {
+    "id": "glossary:llm-rl:007",
+    "tag": "p",
+    "text": "[1] Training Language Models to Follow Instructions with Human Feedback NeurIPS 2022 paper, Long Ouyang, Jeffrey Wu et al."
+  },
+  {
+    "id": "glossary:llm-rl:008",
+    "tag": "span",
+    "text": "πnew(a | s)"
+  },
+  {
+    "id": "glossary:llm-rl:009",
+    "tag": "span",
+    "text": "πold(a | s)"
+  },
+  {
+    "id": "glossary:llm-rl:010",
+    "tag": "p",
+    "text": "[1] Proximal Policy Optimization Algorithms arXiv 2017 paper, John Schulman, Filip Wolski et al."
+  },
+  {
+    "id": "glossary:llm-rl:011",
+    "tag": "p",
+    "text": "[1] DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models arXiv 2024 paper, Zhihong Shao, Peiyi Wang et al."
+  },
+  {
+    "id": "glossary:llm-rl:012",
+    "tag": "p",
+    "text": "[1] DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models arXiv 2024 paper, Zhihong Shao, Peiyi Wang et al."
+  },
+  {
+    "id": "glossary:llm-rl:013",
+    "tag": "p",
+    "text": "[1] Direct Preference Optimization: Your Language Model is Secretly a Reward Model NeurIPS 2023 paper, Rafael Rafailov, Archit Sharma et al."
+  },
+  {
+    "id": "glossary:llm-rl:014",
+    "tag": "p",
+    "text": "[1] A General Theoretical Paradigm to Understand Learning from Human Preferences AISTATS 2024 paper, Mohammad Gheshlaghi Azar, Mark Rowland et al."
+  },
+  {
+    "id": "glossary:llm-rl:015",
+    "tag": "text",
+    "text": "RLHF"
+  },
+  {
+    "id": "glossary:llm-rl:016",
+    "tag": "text",
+    "text": "Reinforcement Learning from Human Feedback. Human preference data is commonly used to train a reward model, which then provides feedback for optimizing the policy."
+  },
+  {
+    "id": "glossary:llm-rl:017",
+    "tag": "text",
+    "text": "RLAIF"
+  },
+  {
+    "id": "glossary:llm-rl:018",
+    "tag": "text",
+    "text": "Reinforcement Learning from AI Feedback. Instead of relying only on human annotations, AI systems provide preference labels, critiques, scores, or rewards to scale feedback collection."
+  },
+  {
+    "id": "glossary:llm-rl:019",
+    "tag": "text",
+    "text": "Reference Policy"
+  },
+  {
+    "id": "glossary:llm-rl:020",
+    "tag": "text",
+    "text": "A fixed or slowly updated policy used to regularize the trained model. In LLM RL, this is often the supervised fine-tuned model before RL begins. The reference policy constrains optimization so that reward improvement does not substantially degrade language quality, style, or instruction-following behavior."
+  },
+  {
+    "id": "glossary:llm-rl:021",
+    "tag": "text",
+    "text": "Kullback-Leibler Penalty (KL Penalty)"
+  },
+  {
+    "id": "glossary:llm-rl:022",
+    "tag": "text",
+    "text": "A penalty based on the distance between the trained policy and the reference policy. In RLHF, it helps preserve language quality while the model optimizes reward. A compact objective is often described as maximizing reward while subtracting a term such as"
+  },
+  {
+    "id": "glossary:llm-rl:023",
+    "tag": "text",
+    "text": ", where"
+  },
+  {
+    "id": "glossary:llm-rl:024",
+    "tag": "text",
+    "text": "controls the strength of regularization."
+  },
+  {
+    "id": "glossary:llm-rl:025",
+    "tag": "text",
+    "text": "Policy Drift"
+  },
+  {
+    "id": "glossary:llm-rl:026",
+    "tag": "text",
+    "text": "The movement of the trained policy away from the reference or data-generating policy. Some drift is necessary for optimization, but excessive drift can produce behavior that receives high reward model scores while degrading the intended quality of the model output."
+  },
+  {
+    "id": "glossary:llm-rl:027",
+    "tag": "text",
+    "text": "Rollout"
+  },
+  {
+    "id": "glossary:llm-rl:028",
+    "tag": "text",
+    "text": "A sampled output or interaction trajectory generated by a policy. In LLM RL, rollouts provide the behaviors that are scored by rewards and then used for policy updates. For a chat model, a rollout may be one answer; for a reasoning model, it may include a chain of intermediate steps; for an agent, it may include tool calls and observations."
+  },
+  {
+    "id": "glossary:llm-rl:029",
+    "tag": "text",
+    "text": "On-policy"
+  },
+  {
+    "id": "glossary:llm-rl:030",
+    "tag": "text",
+    "text": "Training with samples generated by the current policy or a very recent version of it. This reduces mismatch between the data distribution and the policy being optimized, which is important when policy updates substantially change the model's behavior."
+  },
+  {
+    "id": "glossary:llm-rl:031",
+    "tag": "text",
+    "text": "Off-policy"
+  },
+  {
+    "id": "glossary:llm-rl:032",
+    "tag": "text",
+    "text": "Training with samples generated by a different policy. This can reuse old data efficiently, but the samples may no longer match the current policy. Methods such as importance sampling are often used to correct for this distribution mismatch."
+  },
+  {
+    "id": "glossary:llm-rl:033",
+    "tag": "text",
+    "text": "Proximal Policy Optimization (PPO)"
+  },
+  {
+    "id": "glossary:llm-rl:034",
+    "tag": "text",
+    "text": "Proximal Policy Optimization. A policy-gradient method that stabilizes updates by limiting how much the new policy can change relative to the policy that produced the data. PPO commonly uses a clipped probability ratio that compares"
+  },
+  {
+    "id": "glossary:llm-rl:035",
+    "tag": "text",
+    "text": "with"
+  },
+  {
+    "id": "glossary:llm-rl:036",
+    "tag": "text",
+    "text": ", thereby preventing overly large policy updates. This made PPO a common choice for PPO-style RLHF pipelines."
+  },
+  {
+    "id": "glossary:llm-rl:037",
+    "tag": "text",
+    "text": "Group Relative Policy Optimization (GRPO)"
+  },
+  {
+    "id": "glossary:llm-rl:038",
+    "tag": "text",
+    "text": "Group Relative Policy Optimization. A method that estimates relative advantages among multiple responses sampled for the same prompt, avoiding the need for a separate value model. GRPO evaluates each response relative to other responses in the same prompt group, which is especially natural for reasoning tasks where several sampled solutions can be checked or scored together."
+  },
+  {
+    "id": "glossary:llm-rl:039",
+    "tag": "text",
+    "text": "Group-relative Advantage"
+  },
+  {
+    "id": "glossary:llm-rl:040",
+    "tag": "text",
+    "text": "An advantage estimate computed by comparing each response with other responses sampled for the same prompt. The group reward distribution acts as a prompt-specific baseline. A common implementation normalizes each reward by the group's mean and standard deviation, so a response receives positive advantage when it outperforms other samples in the group and negative advantage when it underperforms."
+  },
+  {
+    "id": "glossary:llm-rl:041",
+    "tag": "text",
+    "text": "Direct Preference Optimization (DPO)"
+  },
+  {
+    "id": "glossary:llm-rl:042",
+    "tag": "text",
+    "text": "Direct Preference Optimization. A preference learning method that trains the policy directly from chosen and rejected responses, without explicitly training a separate reward model in the basic pipeline. The objective increases the likelihood of preferred responses relative to rejected responses while regularizing the policy toward a reference model. Compared with PPO-style RLHF, DPO can be viewed as supervised preference learning with an underlying RL interpretation."
+  },
+  {
+    "id": "glossary:llm-rl:043",
+    "tag": "text",
+    "text": "Implicit Reward"
+  },
+  {
+    "id": "glossary:llm-rl:044",
+    "tag": "text",
+    "text": "The log-probability-ratio reward induced by direct preference methods such as DPO. It replaces an explicit learned reward model with a reward implied by policy and reference model likelihoods."
+  }
+]

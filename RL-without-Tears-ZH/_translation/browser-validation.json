@@ -1,0 +1,380 @@
+[
+  {
+    "width": 1440,
+    "name": "index",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "摘要"
+  },
+  {
+    "width": 1440,
+    "name": "reader",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-01",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言（Introduction）"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-02",
+    "overflow": false,
+    "errors": [],
+    "math": 52,
+    "broken": [],
+    "h2": "基础知识：LLM 与 RL"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-03",
+    "overflow": false,
+    "errors": [],
+    "math": 49,
+    "broken": [],
+    "h2": "理解 LLM 训练中的强化学习"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-04",
+    "overflow": false,
+    "errors": [],
+    "math": 20,
+    "broken": [],
+    "h2": "面向 LLM 的强化学习改进"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-05",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "用于 LLM 推理的强化学习"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-06",
+    "overflow": false,
+    "errors": [],
+    "math": 10,
+    "broken": [],
+    "h2": "智能体强化学习（Agentic RL）"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-07",
+    "overflow": false,
+    "errors": [],
+    "math": 23,
+    "broken": [],
+    "h2": "多模态强化学习（Multimodal RL）"
+  },
+  {
+    "width": 1440,
+    "name": "chapter-08",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "结论与未来方向"
+  },
+  {
+    "width": 1440,
+    "name": "systems",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "实用系统与数据集"
+  },
+  {
+    "width": 1440,
+    "name": "references",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "参考文献"
+  },
+  {
+    "width": 1440,
+    "name": "glossary",
+    "overflow": false,
+    "errors": [],
+    "math": 38,
+    "broken": [],
+    "h2": "缩写与符号"
+  },
+  {
+    "width": 1440,
+    "name": "cheatsheet",
+    "overflow": false,
+    "errors": [],
+    "math": 95,
+    "broken": [],
+    "h2": "语言建模（Language Modeling）"
+  },
+  {
+    "width": 390,
+    "name": "index",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "摘要"
+  },
+  {
+    "width": 390,
+    "name": "reader",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言"
+  },
+  {
+    "width": 390,
+    "name": "chapter-01",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言（Introduction）"
+  },
+  {
+    "width": 390,
+    "name": "chapter-02",
+    "overflow": false,
+    "errors": [],
+    "math": 52,
+    "broken": [],
+    "h2": "基础知识：LLM 与 RL"
+  },
+  {
+    "width": 390,
+    "name": "chapter-03",
+    "overflow": false,
+    "errors": [],
+    "math": 49,
+    "broken": [],
+    "h2": "理解 LLM 训练中的强化学习"
+  },
+  {
+    "width": 390,
+    "name": "chapter-04",
+    "overflow": false,
+    "errors": [],
+    "math": 20,
+    "broken": [],
+    "h2": "面向 LLM 的强化学习改进"
+  },
+  {
+    "width": 390,
+    "name": "chapter-05",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "用于 LLM 推理的强化学习"
+  },
+  {
+    "width": 390,
+    "name": "chapter-06",
+    "overflow": false,
+    "errors": [],
+    "math": 10,
+    "broken": [],
+    "h2": "智能体强化学习（Agentic RL）"
+  },
+  {
+    "width": 390,
+    "name": "chapter-07",
+    "overflow": false,
+    "errors": [],
+    "math": 23,
+    "broken": [],
+    "h2": "多模态强化学习（Multimodal RL）"
+  },
+  {
+    "width": 390,
+    "name": "chapter-08",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "结论与未来方向"
+  },
+  {
+    "width": 390,
+    "name": "systems",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "实用系统与数据集"
+  },
+  {
+    "width": 390,
+    "name": "references",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "参考文献"
+  },
+  {
+    "width": 390,
+    "name": "glossary",
+    "overflow": false,
+    "errors": [],
+    "math": 38,
+    "broken": [],
+    "h2": "缩写与符号"
+  },
+  {
+    "width": 390,
+    "name": "cheatsheet",
+    "overflow": false,
+    "errors": [],
+    "math": 95,
+    "broken": [],
+    "h2": "语言建模（Language Modeling）"
+  },
+  {
+    "width": 320,
+    "name": "index",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "摘要"
+  },
+  {
+    "width": 320,
+    "name": "reader",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言"
+  },
+  {
+    "width": 320,
+    "name": "chapter-01",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "引言（Introduction）"
+  },
+  {
+    "width": 320,
+    "name": "chapter-02",
+    "overflow": false,
+    "errors": [],
+    "math": 52,
+    "broken": [],
+    "h2": "基础知识：LLM 与 RL"
+  },
+  {
+    "width": 320,
+    "name": "chapter-03",
+    "overflow": false,
+    "errors": [],
+    "math": 49,
+    "broken": [],
+    "h2": "理解 LLM 训练中的强化学习"
+  },
+  {
+    "width": 320,
+    "name": "chapter-04",
+    "overflow": false,
+    "errors": [],
+    "math": 20,
+    "broken": [],
+    "h2": "面向 LLM 的强化学习改进"
+  },
+  {
+    "width": 320,
+    "name": "chapter-05",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "用于 LLM 推理的强化学习"
+  },
+  {
+    "width": 320,
+    "name": "chapter-06",
+    "overflow": false,
+    "errors": [],
+    "math": 10,
+    "broken": [],
+    "h2": "智能体强化学习（Agentic RL）"
+  },
+  {
+    "width": 320,
+    "name": "chapter-07",
+    "overflow": false,
+    "errors": [],
+    "math": 23,
+    "broken": [],
+    "h2": "多模态强化学习（Multimodal RL）"
+  },
+  {
+    "width": 320,
+    "name": "chapter-08",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "结论与未来方向"
+  },
+  {
+    "width": 320,
+    "name": "systems",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "实用系统与数据集"
+  },
+  {
+    "width": 320,
+    "name": "references",
+    "overflow": false,
+    "errors": [],
+    "math": 0,
+    "broken": [],
+    "h2": "参考文献"
+  },
+  {
+    "width": 320,
+    "name": "glossary",
+    "overflow": false,
+    "errors": [],
+    "math": 38,
+    "broken": [],
+    "h2": "缩写与符号"
+  },
+  {
+    "width": 320,
+    "name": "cheatsheet",
+    "overflow": false,
+    "errors": [],
+    "math": 95,
+    "broken": [],
+    "h2": "语言建模（Language Modeling）"
+  }
+]

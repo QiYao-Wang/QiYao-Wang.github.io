@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:advantage:000",
+    "tag": "p",
+    "text": "Variance reduction"
+  },
+  {
+    "id": "cheatsheet:advantage:001",
+    "tag": "h2",
+    "text": "Value and Advantage"
+  },
+  {
+    "id": "cheatsheet:advantage:002",
+    "tag": "p",
+    "text": "Here, \\(Q(s,a)\\) is the expected return after taking action \\(a\\) at state \\(s\\), while \\(V(s)\\) is the baseline expected return from the state."
+  },
+  {
+    "id": "cheatsheet:advantage:003",
+    "tag": "p",
+    "text": "Advantage measures whether an action is better than the expected behavior at the same state. It reduces the variance of reward-weighted updates."
+  }
+]

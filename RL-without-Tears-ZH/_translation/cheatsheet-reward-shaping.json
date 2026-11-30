@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:reward-shaping:000",
+    "tag": "p",
+    "text": "Denser feedback"
+  },
+  {
+    "id": "cheatsheet:reward-shaping:001",
+    "tag": "h2",
+    "text": "Reward Shaping"
+  },
+  {
+    "id": "cheatsheet:reward-shaping:002",
+    "tag": "p",
+    "text": "Here, \\(r'_t\\) is the shaped reward, \\(r_t\\) is the original reward, and \\(\\Phi\\) is the potential function used to construct the additional feedback term."
+  },
+  {
+    "id": "cheatsheet:reward-shaping:003",
+    "tag": "p",
+    "text": "Shaping adds intermediate reward signals. Potential-based shaping is useful because it can provide denser feedback while preserving the intended optimal policy."
+  }
+]

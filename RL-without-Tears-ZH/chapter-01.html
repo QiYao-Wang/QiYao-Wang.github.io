@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>引言 · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="reader-en.html#introduction">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="active" href="chapter-01.html" aria-current="page">1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">引言（Introduction）</a><a class="toc-h3" href="#intro-motivation">为什么大语言模型需要 RL？</a><a class="toc-h3" href="#intro-gap">本教程要填补什么空白？</a><a class="toc-h3" href="#intro-roadmap">学习路线</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="active" href="chapter-01.html" aria-current="page">1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">引言（Introduction）</a><a class="toc-h3" href="#intro-motivation">为什么大语言模型需要 RL？</a><a class="toc-h3" href="#intro-gap">本教程要填补什么空白？</a><a class="toc-h3" href="#intro-roadmap">学习路线</a></details><section class="chapter" id="introduction">
+          <p class="chapter-number">第 1 章</p>
+          <h2 id="section-0">引言（Introduction）</h2>
+          <p>强化学习（Reinforcement Learning，RL）是一种从反馈中改善行为的框架。智能体作出决策，从环境接收信号，再调整策略，让未来的决策获得更高奖励。传统入门材料通常从游戏、机器人或控制问题讲起。本教程则从大语言模型（LLM）出发：模型接收提示，逐个 token 生成回答，并在回答或交互完成后接受评价 <a class="citation" href="references.html#ref-1">[1]</a>。</p>
+
+          <h3 id="intro-motivation">为什么大语言模型需要 RL？</h3>
+          <p>本教程首先指出一个简单的不匹配：预训练和监督微调通过提供可模仿的文本教会模型，但我们对助手的许多要求，更容易评价，却难以穷举示范。有用性、偏好对齐、安全性、推理正确性和任务成功，往往是整体行为的性质，而非某个孤立 token 的性质。RLHF 利用生成回答上的反馈，让预训练模型与人类偏好对齐；近期的推理与智能体系统则将同样的思想扩展到从验证器、工具、环境和积累的经验中学习 <a class="citation" href="references.html#ref-3">[3]</a><a class="citation" href="references.html#ref-2">[2]</a><a class="citation" href="references.html#ref-12">[12]</a>。</p>
+          <aside class="callout">
+            <strong>出发点。</strong><span>LLM 后训练越来越依赖行为层面的反馈：模型先生成候选行为，再接受评价，优化过程则提高更好行为出现的概率。</span></aside>
+          <figure class="quote-block">
+            <blockquote>智能及其相关能力，可以理解为服务于这样一个目标：智能体在与环境交互时最大化所获奖励。</blockquote>
+            <figcaption>——Silver、Singh、Precup 与 Sutton <a class="citation" href="references.html#ref-24">[24]</a></figcaption>
+          </figure>
+
+          <h3 id="intro-gap">本教程要填补什么空白？</h3>
+          <p>对 NLP 研究者而言，困难通常不在于理解研究动机，而在于两套概念之间的转换。RL 论文讨论状态、动作、策略、轨迹、回报、Critic 和优势；LLM 论文讨论提示、token、对数概率、生成回答、偏好数据、奖励模型和 KL 惩罚。两套术语可以描述相容的对象，却常从不同例子出发。本教程保留 RL 的数学语言，同时将每个概念放入 LLM 训练情境，以弥合这一隔阂。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>读者的问题</th>
+                <th>教程如何回答</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>LLM 为什么可以看作一个策略？</td><td>将提示和已生成前缀映射为状态，将下一个 token 映射为动作。</td></tr>
+              <tr><td>为什么除了示范，还要使用奖励？</td><td>当难以精确指定目标输出时，奖励可以评价已经生成的行为。</td></tr>
+              <tr><td>为什么需要价值函数和优势？</td><td>它们用于降低梯度方差，使策略优化更稳定。</td></tr>
+              <tr><td>PPO、GRPO 和 DPO 为什么重要？</td><td>它们代表了从奖励或偏好反馈中优化策略的不同方式。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="intro-roadmap">学习路线</h3>
+          <p>引言随后明确教程的范围。章节按读者理解概念所需的顺序展开。第 2 章先建立共同记号：LLM 生成是一连串决策，RL 则为决策过程和反馈提供概念。第 3 章将这些记号组合成完整的 PPO 式 RLHF 流程。第 4 章回过头检查该流程在哪些环节失效或成本过高。第 5 至 7 章将同一视角用于推理、智能体和多模态模型；此时轨迹更长、奖励更丰富，信用分配也更加重要。</p>
+          <div class="step-flow compact-flow" aria-label="Paper roadmap">
+            <div><span>2</span><strong>基础知识</strong><p>把提示、前缀、token 和完整回答，映射为状态、动作、策略和轨迹。</p></div>
+            <div><span>3</span><strong>RLHF 核心流程</strong><p>用一个 LLM 训练案例，逐步建立奖励评分与策略更新的循环。</p></div>
+            <div><span>4</span><strong>方法改进</strong><p>理解基本循环后，进一步改进奖励、优势估计、效率与偏好优化。</p></div>
+            <div><span>5-7</span><strong>扩展应用</strong><p>沿着同样的反馈逻辑，理解推理、智能体和多模态模型。</p></div>
+          </div>
+        </section>
+
+        <nav class="chapter-pager" aria-label="章节翻页"><a href="reader.html">← 章节目录</a><a href="chapter-02.html">下一章：基础：LLM 与 RL →</a></nav><footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

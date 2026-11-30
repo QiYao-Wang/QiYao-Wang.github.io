@@ -1,0 +1,22 @@
+<section class="cheat-item" id="lm-factorization">
+          <p class="chapter-number" data-translation-key="cheatsheet:lm-factorization:000">LLM foundation</p>
+          <h2 data-translation-key="cheatsheet:lm-factorization:001">Language Modeling</h2>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \prod_{i=1}^{N}\mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i}),
+              \qquad
+              \log \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \sum_{i=1}^{N}\log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:lm-factorization:002">
+            Here, \(\mathbf{z}=z_1,\ldots,z_N\) is a token sequence and
+            \(\mathbf{z}_{&lt;i}=z_1,\ldots,z_{i-1}\). This left-to-right next-token view is the interface used for
+            training, prompting, inference, and RL optimization.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,6 @@
+{
+  "cheatsheet:value-return:000": "未来奖励的期望",
+  "cheatsheet:value-return:001": "价值与折扣回报",
+  "cheatsheet:value-return:002": "这里，\\(V(s)\\) 是从状态 \\(s\\) 出发的期望折扣回报，\\(r_t\\) 是时间步 \\(t\\) 的奖励，\\(\\gamma\\) 是折扣因子。",
+  "cheatsheet:value-return:003": "价值函数估计策略下的未来回报；折扣因子控制未来奖励相对于近期奖励的重要程度。"
+}

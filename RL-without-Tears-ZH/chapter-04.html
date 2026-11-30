@@ -1,0 +1,226 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>面向 LLM 的 RL 改进 · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="reader-en.html#improved-rl">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="active" href="chapter-04.html" aria-current="page">4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">面向 LLM 的强化学习改进</a><a class="toc-h3" href="#advanced-reward-models">4.1 更先进的奖励模型</a><a class="toc-h3" href="#automatic-preference-data">4.1.1 自动生成偏好数据</a><a class="toc-h3" href="#reward-shaping-section">4.1.2 奖励塑形（Reward Shaping）</a><a class="toc-h3" href="#reward-generalization">4.1.3 改善奖励泛化</a><a class="toc-h3" href="#generative-rm">4.1.4 生成式奖励模型（Generative Reward Models）</a><a class="toc-h3" href="#rubric-rm">4.1.5 基于评分准则的奖励模型（Rubric-based Reward Models）</a><a class="toc-h3" href="#rm-evaluation">4.1.6 奖励模型评价</a><a class="toc-h3" href="#better-advantage">4.2 更好的优势估计</a><a class="toc-h3" href="#td-advantage">4.2.1 基于时序差分的优势估计</a><a class="toc-h3" href="#gae-section">4.2.2 广义优势估计（Generalized Advantage Estimation）</a><a class="toc-h3" href="#grpo-section">4.2.3 组相对策略优化（Group Relative Policy Optimization）</a><a class="toc-h3" href="#efficient-rl">4.3 高效强化学习方法</a><a class="toc-h3" href="#dynamic-sampling">4.3.1 动态采样（Dynamic Sampling）</a><a class="toc-h3" href="#lightweight-rewards">4.3.2 轻量级奖励方法</a><a class="toc-h3" href="#section-15">效率要点</a><a class="toc-h3" href="#dpo-section">4.4 直接偏好优化（Direct Preference Optimization）</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="active" href="chapter-04.html" aria-current="page">4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">面向 LLM 的强化学习改进</a><a class="toc-h3" href="#advanced-reward-models">4.1 更先进的奖励模型</a><a class="toc-h3" href="#automatic-preference-data">4.1.1 自动生成偏好数据</a><a class="toc-h3" href="#reward-shaping-section">4.1.2 奖励塑形（Reward Shaping）</a><a class="toc-h3" href="#reward-generalization">4.1.3 改善奖励泛化</a><a class="toc-h3" href="#generative-rm">4.1.4 生成式奖励模型（Generative Reward Models）</a><a class="toc-h3" href="#rubric-rm">4.1.5 基于评分准则的奖励模型（Rubric-based Reward Models）</a><a class="toc-h3" href="#rm-evaluation">4.1.6 奖励模型评价</a><a class="toc-h3" href="#better-advantage">4.2 更好的优势估计</a><a class="toc-h3" href="#td-advantage">4.2.1 基于时序差分的优势估计</a><a class="toc-h3" href="#gae-section">4.2.2 广义优势估计（Generalized Advantage Estimation）</a><a class="toc-h3" href="#grpo-section">4.2.3 组相对策略优化（Group Relative Policy Optimization）</a><a class="toc-h3" href="#efficient-rl">4.3 高效强化学习方法</a><a class="toc-h3" href="#dynamic-sampling">4.3.1 动态采样（Dynamic Sampling）</a><a class="toc-h3" href="#lightweight-rewards">4.3.2 轻量级奖励方法</a><a class="toc-h3" href="#section-15">效率要点</a><a class="toc-h3" href="#dpo-section">4.4 直接偏好优化（Direct Preference Optimization）</a></details><section class="chapter" id="improved-rl">
+          <p class="chapter-number">第 4 章</p>
+          <h2 id="section-0">面向 LLM 的强化学习改进</h2>
+          <p>第 3 章构建了基本的 PPO 式 RLHF 流程。第 4 章仍围绕这一流程展开，讨论它要在现代 LLM 的规模下真正实用，还需要改进什么。本章围绕四个主要瓶颈展开：如何构建更好的奖励，如何在不过度增加方差或成本的前提下估计优势，如何减少在线训练的计算开销，以及何时用直接偏好学习替代显式的“奖励模型 + RL”流程。</p>
+          <table class="concept-table">
+            <thead>
+              <tr>
+                <th>问题</th>
+                <th>讨论的方法</th>
+                <th>主要收益</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>奖励稀疏或信号较弱</td><td>奖励塑形、规则奖励、过程奖励。</td><td>提供更密集或更可靠的反馈。</td></tr>
+              <tr><td>奖励模型的局限</td><td>生成式奖励模型、基于评分准则的奖励、奖励评价。</td><td>改善对齐效果，提高评价透明度。</td></tr>
+              <tr><td>成本高或不稳定的评论家模型</td><td>TD、GAE、GRPO、无需价值模型的优势估计。</td><td>改善偏差—方差与系统成本之间的权衡。</td></tr>
+              <tr><td>流程复杂</td><td>DPO 及相关的直接偏好方法。</td><td>无需显式在线 RL 循环，直接从偏好对进行优化。</td></tr>
+            </tbody>
+          </table>
+          <p>本章的顺序对应训练循环：先讨论奖励，因为奖励决定策略学什么；再讨论优势估计，因为奖励必须转化为稳定的 token 级更新；随后讨论效率，因为实际开销主要来自采样与评分；最后讨论 DPO，因为它改变了整个流程本身。</p>
+
+          <h3 id="advanced-reward-models">4.1 更先进的奖励模型</h3>
+          <p>奖励的构建方式在很大程度上决定了策略学到什么。如果奖励稀疏、噪声大、有偏或容易被钻空子，策略优化就可能产生得分很高、却不符合真实目标的行为。因此，现代 LLM 强化学习越来越重视奖励设计。</p>
+
+          <h3 id="automatic-preference-data">4.1.1 自动生成偏好数据</h3>
+          <p>首先是数据问题。人类偏好标注很有价值，但成本高且具有主观性。一种可扩展的替代方案，是让强模型或验证器比较候选输出。在论文的作业助手例子中，评判者会看到输入和两个候选回答，再选出信息更充分、更准确、更清晰、更有帮助的那个。</p>
+          <p>由于系统既能生成输出，也能生成标签，这使偏好数据更容易扩展。不过，论文也强调了风险：AI 反馈可能继承位置偏差、特定评判者的偏好，以及评判提示词中的错误。实践中，人们会通过提示词设计、示范、多样化的候选生成，以及混合人类与 AI 反馈，来提高生成偏好数据的质量与多样性。</p>
+
+          <h3 id="reward-shaping-section">4.1.2 奖励塑形（Reward Shaping）</h3>
+          <p>第二个问题是稀疏性。标准奖励模型往往在整个回答生成完毕后才给出一个分数。这种延迟奖励很难归因到单个 token 决策，长推理轨迹或智能体轨迹尤其如此。奖励塑形通过增加中间奖励，让学习信号更加密集。</p>
+          <p>例如，LLM 可以在回答结束时获得奖励模型给出的延迟奖励，同时因格式正确、中间推理正确或取得有用的阶段性进展而获得中间奖励。论文将这一思路与基于势函数的塑形联系起来：</p>
+          <div class="equation">
+            \[
+              r'_t=r_t+f(\mathbf{x},\mathbf{y}_{&lt;t},y_t),
+              \qquad
+              f=\gamma\Phi(\mathbf{x},\mathbf{y}_{&lt;t+1},y_{t+1})-\Phi(\mathbf{x},\mathbf{y}_{&lt;t},y_t)
+            \]
+          </div>
+          <p>当势函数取为价值函数时，这种形式就与优势估计密切相关。需要注意的是，塑形奖励必须始终与最终目标一致，否则模型可能转而优化中间信号，而非我们真正希望得到的行为。</p>
+
+          <h3 id="reward-generalization">4.1.3 改善奖励泛化</h3>
+          <p>第三个问题是泛化。在 RL 过程中，策略不断变化，开始生成与奖励模型训练所用偏好数据不同的输出。即使一个奖励模型在静态验证集上表现良好，当策略学会利用它的弱点时，它仍可能失效。</p>
+          <p>这种失效模式通常称为奖励黑客（reward hacking）或过度优化（overoptimization）：奖励模型分数提高了，模型行为的实际质量却没有改善。论文讨论了几种实用的防御手段：集成多个奖励模型以减少单模型错误；冻结部分参数并进行正则化，以保留底层 LLM 的通用特征；使用更多样的偏好数据，降低奖励模型仅在狭窄分布上有效的风险。</p>
+          <aside class="callout warning">
+            <strong>需要警惕的失效模式。</strong><span>如果利用奖励漏洞比学会预期行为更容易，策略优化可能一边提高奖励模型分数，一边降低实际有用性。</span></aside>
+
+          <h3 id="generative-rm">4.1.4 生成式奖励模型（Generative Reward Models）</h3>
+          <p>传统奖励模型通常为输出分配标量分数。生成式奖励模型则将偏好判断建模为语言建模任务：模型接收提示词、输入和候选输出，生成标签或判断 token <a class="citation" href="references.html#ref-6">[6]</a>。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-generative-rm.gif" alt="Diagram showing generative reward model architecture">
+            <figcaption>生成式奖励模型使用类似 LLM 的生成目标预测偏好标签。</figcaption>
+          </figure>
+          <p>这种表述可以利用 LLM 的推理能力与指令遵循能力。当评价需要按照细致的标准比较回答，而非仅对每个回答独立打一个标量分数时，它尤其有用。</p>
+
+          <h3 id="rubric-rm">4.1.5 基于评分准则的奖励模型（Rubric-based Reward Models）</h3>
+          <p>基于评分准则的奖励模型将评价标准显式化。它不再只给出不透明的单一偏好，而是用 rubric 规定正确性、完整性、指令遵循、安全性、风格和证据等评价维度，再由奖励模型按照这些标准评价回答。</p>
+          <p>评分准则可以是整体式、逐项式、清单式或层级式。整体式准则综合多个标准给出总体判断；逐项式准则分别评价各个维度；清单式准则将评价分解为原子条件；层级式准则则在多个层次组织标准。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-rubric-rm.png" alt="Diagram showing automatic rubric generation for reward modeling">
+            <figcaption>评分准则既可以由外部生成，也可以由奖励模型自行生成。</figcaption>
+          </figure>
+          <p>评分准则可以人工制定，也可以自动生成。自动生成很有吸引力，因为它能针对每个输入调整评价标准。论文还讨论了准则优化：通过偏好数据或 RL 改进准则，使其更好地区分高质量回答 <a class="citation" href="references.html#ref-7">[7]</a>。</p>
+
+          <h3 id="rm-evaluation">4.1.6 奖励模型评价</h3>
+          <p>奖励模型的评价很困难，因为奖励模型不是最终应用，而是用来训练或选择策略的。一个奖励模型可能在静态偏好预测上表现很好，却在策略通过优化学会利用它时失效。</p>
+          <p>论文总结了三种评价范式。基于 RL 的评价使用每个奖励模型训练一个策略，再在下游基准上比较这些策略；成对排序评价检查奖励模型是否为更受偏好的回答赋予更高分数；列表排序评价则要求奖励模型从多个候选中选出最佳回答 <a class="citation" href="references.html#ref-8">[8]</a>。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-rm-evaluation.png" alt="Diagram comparing RL-based, pairwise ranking, and listwise ranking reward model evaluation">
+            <figcaption>奖励模型评价可以衡量下游 RL 表现、成对排序能力或列表选择能力。</figcaption>
+          </figure>
+          <p>这些评价回答的是不同问题。成对排序和列表排序更容易高效扩展；基于 RL 的评价成本更高，却能在奖励模型实际被使用的场景中衡量它。实践中，静态评价和下游评价都有价值。</p>
+
+          <h3 id="better-advantage">4.2 更好的优势估计</h3>
+          <p>改进奖励构建后，下一个问题是如何将奖励转化为策略更新。优势估计需要平衡策略优化中的偏差与方差。蒙特卡洛估计使用实际观测到的回报，因此偏差可能较小，但通常方差较大；时序差分方法通过价值估计进行自举来降低方差，却可能引入偏差。</p>
+
+          <h3 id="td-advantage">4.2.1 基于时序差分的优势估计</h3>
+          <p>第 3 章的基本蒙特卡洛优势是实际观测到的未来回报减去价值基线。这很直观，但 LLM 的长输出会让观测回报带有较大噪声。时序差分估计用单步目标替代完整的未来回报：即时奖励加上下一个状态的价值。它不必等到整条轨迹结束，而是从价值模型自举，因此可以减小估计噪声。</p>
+          <div class="equation">
+            \[
+              \delta_t=r_t+\gamma V_{t+1}-V_t
+            \]
+          </div>
+          <p class="notation-note">这里，\(\delta_t\) 是时序差分残差（temporal-difference residual），衡量观测到的状态转移比价值模型预期的更好还是更差。</p>
+          <p>代价是偏差：如果价值模型不准确，自举目标也可能出错。因此，优势估计通常被视为偏差—方差问题，而不是寻找唯一最佳公式的问题。</p>
+
+          <h3 id="gae-section">4.2.2 广义优势估计（Generalized Advantage Estimation）</h3>
+          <p>广义优势估计通过可调的权衡结合上述思路。在 LLM 训练中，长序列与延迟奖励使问题更加复杂。独立的评论家模型（critic）可以估计 token 级价值，但为语言任务训练可靠的 critic 可能成本高且不稳定 <a class="citation" href="references.html#ref-9">[9]</a>。</p>
+          <div class="equation">
+            \[
+              A_t^{\mathrm{GAE}}
+              =
+              \delta_t+\gamma\lambda A_{t+1}^{\mathrm{GAE}}
+            \]
+          </div>
+          <p class="notation-note">\(\lambda\) 控制当前优势中混入多少未来时序差分信息。较小的值更依赖短时域自举；较大的值则更接近蒙特卡洛回报。</p>
+
+          <h3 id="grpo-section">4.2.3 组相对策略优化（Group Relative Policy Optimization）</h3>
+          <p>GRPO 通过对同一个提示采样的一组回答估计优势，处理独立 critic 带来的成本与不稳定性。它不依赖学习得到的价值模型，而是在组内对奖励做归一化。如果一个回答优于同一输入下的其他采样回答，就认为它表现较好 <a class="citation" href="references.html#ref-10">[10]</a>。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-grpo.gif" alt="Diagram showing Group Relative Policy Optimization">
+            <figcaption>GRPO 从一组采样回答中估计相对优势。</figcaption>
+          </figure>
+          <div class="equation">
+            \[
+              \mathcal{L}_{g}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \sum_{t=1}^{T}
+                \mathrm{Clip}\left(
+                  \frac{\mathrm{Pr}_{\theta}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                       {\mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                  A_{i,t}^{\mathrm{GRPO}}
+                \right)
+                -
+                \beta \mathrm{Penalty}
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(G\) 是组内采样输出的数量，\(A_{i,t}^{\mathrm{GRPO}}\) 是用于第 \(i\) 个输出的组相对优势。</p>
+          <p>这种方法很适合推理任务：可以生成多个候选解，再由验证器评分。组内样本提供了自然的基线。去掉 critic 可以简化训练并降低计算成本。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>估计方法</th>
+                <th>使用的信息</th>
+                <th>权衡</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>蒙特卡洛（Monte Carlo）</td><td>实际观测到的完整回报。</td><td>低偏差、高方差。</td></tr>
+              <tr><td>时序差分（Temporal Difference）</td><td>即时奖励加下一状态价值。</td><td>方差较低，可能有偏。</td></tr>
+              <tr><td>GAE</td><td>由 gamma 与 lambda 加权的递归 TD 误差。</td><td>可调节偏差—方差平衡。</td></tr>
+              <tr><td>GRPO</td><td>采样组内的相对奖励。</td><td>不需要独立的价值模型。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="efficient-rl">4.3 高效强化学习方法</h3>
+          <p>即使有了更好的奖励与优势估计，RL 后训练仍然昂贵。成本不仅来自优化器更新：训练循环需要反复生成 rollout、评分、估计优势、更新策略，而且经常需要同时在内存中保留多个模型。对于 LLM，这同时是时间效率与空间效率问题：我们希望以更少的实际运行时间、更少的采样 token、更少的奖励模型调用和更低的内存压力，达到期望的 RL 性能。</p>
+          <p>本节关注两类实际浪费。第一类是采样：RL 数据集中的每个提示可能都需要自回归生成，大规模 RL 又会在许多训练步骤中重复这一过程。第二类是奖励计算：可靠的奖励模型本身可能就是一个大型 LLM，因此为每个 rollout 评分的开销很高。高效 RL 方法由此提出一个简单问题：循环中哪些部分是学习真正需要的，哪些可以跳过、近似，或替换为更便宜的信号？</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>成本来源</th>
+                <th>昂贵的原因</th>
+                <th>提效策略</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Rollout 采样</td><td>在奖励可用之前，策略必须自回归地生成 token。</td><td>使用推理加速，或仅对需要探索的提示进行采样。</td></tr>
+              <tr><td>奖励评分</td><td>大型奖励模型需要对每个采样输出额外执行前向计算。</td><td>使用规则、验证器、小型奖励模型、蒸馏、剪枝或混合专家设计。</td></tr>
+              <tr><td>辅助模型</td><td>PPO 式训练可能同时维护策略模型、参考模型、奖励模型和价值模型。</td><td>尽可能移除或简化组件，例如无需价值模型的优势方法或直接偏好方法。</td></tr>
+              <tr><td>信息量不足的提示</td><td>有些提示已经能解决，有些在当前阶段又过于困难。</td><td>优先使用奖励显示仍有有效改进空间的提示。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="dynamic-sampling">4.3.1 动态采样（Dynamic Sampling）</h3>
+          <p>采样是 LLM 强化学习的主要成本之一，因为策略必须先自回归生成输出，才能对其评分。动态采样关注：每个提示是否真的需要同等程度的探索？如果当前策略已经能给某个提示生成高奖励回答，继续采样可能浪费资源；如果提示过难、持续获得极低奖励，反复探索也可能效率低下。</p>
+          <p>从推理侧看，许多标准 LLM 加速技术都可以减少 rollout 时间，如 KV 缓存、量化、批处理和推测解码。动态采样则不同：它从 RL 训练侧出发，先判断哪些提示值得探索，以减少采样。其动机是，经过 SFT 或预训练的策略并不是随机初始化的智能体。有些提示它已经能很好地回答；另一些提示则可能超出当前能力，在能力显著提升之前，很难发现有用轨迹。平等对待这两类提示会浪费采样预算。</p>
+          <p>一种简单策略是，先为每个提示 \(\mathbf{x}_k\) 生成贪心回答 \(\hat{\mathbf{y}}_k\)，再用奖励模型为该回答评分：</p>
+          <div class="equation">
+            \[
+              R_k
+              =
+              R_{\phi}(\mathbf{x}_k,\hat{\mathbf{y}}_k),
+              \qquad
+              r_{\mathrm{upper}}
+              =
+              \frac{1}{N}\sum_{i=1}^{N}R_{\phi}(\mathbf{x}_i,\hat{\mathbf{y}}_i)
+            \]
+          </div>
+          <p class="notation-note">这里，\(R_k\) 是当前贪心输出获得的奖励，\(N\) 是仅包含输入的数据集 \(\mathcal{S}_x\) 中提示的数量，\(r_{\mathrm{upper}}\) 是一种可能的上阈值。</p>
+          <p>对于超过上阈值的提示，可以跳过或降低采样频率，因为当前策略已经做得很好。还可以引入下阈值 \(r_{\mathrm{lower}}\)：低于该阈值的提示可以降低优先级，因为策略在当前阶段不太可能找到有用的输出。最有价值的提示通常位于两个阈值之间：</p>
+          <div class="equation">
+            \[
+              r_{\mathrm{lower}}
+              \leq
+              R_{\phi}(\mathbf{x}_k,\hat{\mathbf{y}}_k)
+              \leq
+              r_{\mathrm{upper}}
+            \]
+          </div>
+          <p>这个中间区域最有可能让探索获得回报。模型尚未做到完美，却也不是完全无从下手。对这些提示采样多个 rollout，可以发现有意义的奖励差异，让 PPO、GRPO 或其他 RL 优化器从每个生成 token 中获得更强的学习信号。</p>
+          <aside class="callout">
+            <strong>探索预算。</strong><span>动态采样并不会让生成变得免费。它改变的是生成预算的分配：对预期学习价值较低的提示减少 rollout，对采样输出的奖励可能出现有意义差异的提示增加 rollout。</span></aside>
+          <p>代价是，这些阈值也成为训练设计的一部分。如果 \(r_{\mathrm{upper}}\) 太低，可能过早停止训练仍有改进空间的提示；如果 \(r_{\mathrm{lower}}\) 太高，则可能过于激进地丢弃困难样本，削弱鲁棒性。实践中，动态采样通常结合定期重新评分，让提示随策略改进而进入或退出活跃集合。</p>
+
+          <h3 id="lightweight-rewards">4.3.2 轻量级奖励方法</h3>
+          <p>第二项主要成本是奖励计算。在标准 RLHF 循环中，每个采样输出都必须传给奖励模型。如果奖励模型很大，就会在策略生成开销之外增加显著的推理成本。轻量级奖励方法通过替代、补充或压缩奖励模型来降低这项成本。</p>
+          <p>基于规则的奖励是最直观的例子：数学任务可以奖励正确的最终答案；代码任务可以奖励通过测试；格式任务可以奖励包含所需字段的合法 JSON。这些奖励快速、确定，而且更不容易受到奖励模型校准失误的影响。在数学、编程、格式与工具使用等有时可以自动检查正确性的任务中，它们尤其有用。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>奖励类型</th>
+                <th>例子</th>
+                <th>优势</th>
+                <th>局限</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>格式规则</td><td>奖励包含 tip1、tip2、tip3 等必需键的合法 JSON。</td><td>便宜且精确。</td><td>检查形式，不一定检查实质内容。</td></tr>
+              <tr><td>答案规则</td><td>当数学回答的最终答案与已验证的解一致时给予奖励。</td><td>在答案可检查时可靠。</td><td>可能很稀疏，且忽略推理质量。</td></tr>
+              <tr><td>执行验证器</td><td>奖励通过单元测试的代码，或达到正确环境状态的工具调用。</td><td>衡量真实任务是否成功。</td><td>需要可信的执行环境。</td></tr>
+              <tr><td>小型奖励模型</td><td>对大型奖励模型进行蒸馏或剪枝，以加快评分。</td><td>保留学习式偏好判断的一部分灵活性。</td><td>可能继承错误或损失细微差别。</td></tr>
+            </tbody>
+          </table>
+          <p>规则的主要优势是稳定性。由于奖励预先定义，策略无法以同样的方式利用学习式奖励模型中隐藏的古怪偏好。不过，只有当目标行为能由可靠检查描述时，规则奖励才适用。JSON 合法性奖励能约束结构，却不能保证建议真正有用；最终答案奖励能验证正确性，却未必解释哪一步推理出了错。因此，轻量级奖励往往与过程奖励、验证器或偶尔的学习式奖励模型检查结合时效果最好。</p>
+          <p>对于更广泛的偏好对齐，学习式奖励模型仍有价值，因为期望行为通常太细致，难以用简单规则描述。这时，提高效率可以通过降低奖励模型成本，而非移除它来实现。蒸馏可以让较小的奖励模型模仿较大的模型；剪枝与量化可以降低推理成本；混合专家（Mixture-of-Experts）奖励模型可以对每个样本仅激活模型的一部分。这些方法比手写规则更灵活，但仍需评价，因为更便宜的奖励模型可能校准更差或不够稳健。</p>
+          <aside class="recap-card">
+            <h3 id="section-15">效率要点</h3>
+            <p>高效 RL 的关键是把训练预算花在能产生学习信号的地方。动态采样减少不必要的 rollout；轻量级奖励减少不必要的奖励模型计算；无需价值模型的方法或直接偏好方法则简化训练循环中昂贵的部分。</p>
+          </aside>
+
+          <h3 id="dpo-section">4.4 直接偏好优化（Direct Preference Optimization）</h3>
+          <p>本章最后介绍一种更根本地改变流程的方法。DPO 为偏好学习提供了另一条路径：不先训练奖励模型再进行 RL，而是直接使用偏好对优化策略。这使训练更接近监督学习，并在基本形式中消除了显式在线 RL 循环的需求 <a class="citation" href="references.html#ref-11">[11]</a>。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-dpo.png" alt="Diagram comparing PPO and DPO training workflows">
+            <figcaption>PPO 使用偏好数据训练奖励模型；DPO 则直接使用偏好数据训练策略。</figcaption>
+          </figure>
+          <p>DPO 简化了流程，通常也更容易实现。不过，它通常基于固定的偏好数据，而 RL 方法可以持续从当前策略采样，并从新生成的行为中学习。因此，PPO 式 RL 与 DPO 式偏好优化，在探索、简洁性和系统成本之间体现了不同的权衡。</p>
+        </section>
+
+        <nav class="chapter-pager" aria-label="章节翻页"><a href="chapter-03.html">← 上一章：理解 LLM 训练中的 RL</a><a href="chapter-05.html">下一章：用于推理的 RL →</a></nav><footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

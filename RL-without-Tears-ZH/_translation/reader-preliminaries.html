@@ -1,0 +1,357 @@
+<section class="chapter" id="preliminaries">
+          <p class="chapter-number" data-translation-key="reader:preliminaries:000">Section 2</p>
+          <h2 data-translation-key="reader:preliminaries:001">Preliminary: LLMs and RL</h2>
+          <p data-translation-key="reader:preliminaries:002">
+            Before introducing policy gradients or PPO, the tutorial first makes the two sides of the story use the
+            same language. On the LLM side, generation is a sequence of next-token decisions conditioned on a prompt
+            and the prefix generated so far. On the RL side, learning is a sequence of decisions made by a policy,
+            evaluated by rewards along a trajectory. Section 2 connects these views so that the later algorithms can
+            be read as operations on familiar LLM objects.
+          </p>
+          <p data-translation-key="reader:preliminaries:003">
+            The LLM review is intentionally selective. It covers the concepts that will later become RL variables:
+            token probabilities, prompts, supervised fine-tuning, decoding, and sampled outputs. It is not meant to
+            replace a full LLM survey; readers who want a broader background can refer to
+            <a href="https://arxiv.org/pdf/2501.09223" target="_blank" rel="noopener">Foundations of Large Language Models</a>.
+          </p>
+          <aside class="lesson-card">
+            <h3 data-translation-key="reader:preliminaries:004">Scope of This Section</h3>
+            <ul>
+              <li data-translation-key="reader:preliminaries:005">LLM generation supplies the decision process: predict one token, append it, and continue.</li>
+              <li data-translation-key="reader:preliminaries:006">Pre-training, prompting, supervised fine-tuning, and inference explain where the initial policy comes from.</li>
+              <li data-translation-key="reader:preliminaries:007">MDPs, states, actions, policies, rewards, values, and trajectories explain how feedback can change that policy.</li>
+              <li data-translation-key="reader:preliminaries:008">The bridge is the key: prompt plus prefix is the state, the next token is the action, and the complete output is a trajectory.</li>
+            </ul>
+          </aside>
+
+          <h3 id="llm-fundamentals" data-translation-key="reader:preliminaries:009">2.1 Fundamentals of LLMs</h3>
+          <p data-translation-key="reader:preliminaries:010">
+            Modern generative LLMs are usually decoder-only Transformers. A tokenizer first converts raw text into
+            tokens from a vocabulary \(\mathcal{V}\), and the model assigns probability to a token sequence
+            \(\mathbf{z}=z_1,\ldots,z_N\) by factorizing it from left to right. This factorization matters for RL:
+            once a response is written as a product of next-token probabilities, changing the probability of a
+            sampled response can be decomposed into changing the probabilities of the tokens that formed it.
+          </p>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \prod_{i=1}^{N}\mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i}),
+              \qquad
+              \log \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \sum_{i=1}^{N}\log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:preliminaries:011">
+            Here, \(\mathbf{z}_{&lt;i}=z_1,\ldots,z_{i-1}\) denotes the tokens before \(z_i\). Causal self-attention
+            ensures that the prediction at each position only depends on previous tokens.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-language-modeling-and-generation.gif" alt="Diagram showing language model training and autoregressive generation">
+            <figcaption data-translation-key="reader:preliminaries:012">Language model training and autoregressive generation.</figcaption>
+          </figure>
+
+          <h4 data-translation-key="reader:preliminaries:013">Pre-training</h4>
+          <p data-translation-key="reader:preliminaries:014">
+            Pre-training teaches the model general language capabilities from large-scale unlabeled text. Each token
+            in a corpus naturally becomes a self-supervised target: the model observes the preceding context and
+            learns to predict the next token. If \(\mathcal{S}_{\mathrm{pre}}\) denotes the pre-training corpus, the
+            objective maximizes the total log-likelihood of all tokens.
+          </p>
+          <div class="equation">
+            \[
+              \hat{\theta}
+              =
+              \arg\max_{\theta}
+              \sum_{\mathbf{z}\in\mathcal{S}_{\mathrm{pre}}}
+              \sum_{i=1}^{N}
+              \log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p data-translation-key="reader:preliminaries:015">
+            After this stage, the model can produce fluent continuations and has absorbed linguistic and factual
+            regularities from data. However, the objective is still to model text, not to satisfy a user's current
+            intention. That limitation motivates the next adaptation mechanisms: first change the input context with
+            prompts, then change the model parameters with supervised fine-tuning, and later change behavior with
+            reward-based learning.
+          </p>
+
+          <h4 data-translation-key="reader:preliminaries:016">Prompting</h4>
+          <p data-translation-key="reader:preliminaries:017">
+            Prompting is a simple and lightweight way to adapt an LLM to different tasks without updating its
+            parameters. A prompt is the input text used to guide the model toward a desired task or output. It may
+            contain an instruction, user-provided content, output requirements, or demonstrations.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:preliminaries:018">Prompt example.</strong><span data-translation-key="reader:preliminaries:083">
+            You are a homework assistant helping students improve their problem-solving skills. Give me three tips
+            to improve my accuracy in solving math problems. Please make the response clear, practical, and easy to follow.
+          </span></aside>
+          <p data-translation-key="reader:preliminaries:019">
+            In this example, the prompt specifies both the task and the desired response style, and the LLM
+            generates the answer by continuing the input sequence. Prompts can also be written as templates. For the
+            same homework-assistant setting, we may keep the instruction fixed and replace only a task-specific
+            placeholder:
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:preliminaries:020">Prompt template.</strong><span data-translation-key="reader:preliminaries:084">
+            You are a homework assistant helping students improve their problem-solving skills. Give me three tips
+            to improve my accuracy in solving </span><em><span data-translation-key="reader:preliminaries:085">{subject}</span></em><span data-translation-key="reader:preliminaries:086"> problems. Please make the response clear, practical,
+            and easy to follow.
+          </span></aside>
+          <p data-translation-key="reader:preliminaries:021">
+            If <em>{subject}</em> is replaced by "math", the template becomes the prompt above. If it is replaced by
+            "English writing", the same instruction pattern is reused for a different task. This is why prompting is
+            often the first adaptation method tried before any parameter update.
+          </p>
+          <p data-translation-key="reader:preliminaries:022">
+            Another important concept related to prompting is in-context learning. By adding demonstrations to the
+            context, we can let the model infer the desired input-output pattern from examples before responding to a
+            new input.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:preliminaries:023">In-context example.</strong><br>
+            <em><span data-translation-key="reader:preliminaries:087">Input:</span></em><span data-translation-key="reader:preliminaries:088"> Give me two tips to improve my English writing.</span><br>
+            <em><span data-translation-key="reader:preliminaries:089">Output:</span></em><span data-translation-key="reader:preliminaries:090"> 1. Read well-written essays regularly.</span><br><span data-translation-key="reader:preliminaries:091">
+            2. Revise your sentences to make them clear.</span><br><br>
+            <em><span data-translation-key="reader:preliminaries:092">Input:</span></em><span data-translation-key="reader:preliminaries:093"> Give me three tips to improve my accuracy in solving math problems.</span><br>
+            <em><span data-translation-key="reader:preliminaries:094">Output:</span></em>
+          </aside>
+          <p data-translation-key="reader:preliminaries:024">
+            When no demonstration is provided, the setting is usually called <em>zero-shot</em> prompting. When one
+            demonstration is included, it is called <em>one-shot</em> prompting. When several demonstrations are
+            included, it is called <em>few-shot</em> prompting. The key idea is that the model uses examples in the
+            current context to infer the expected input-output pattern without changing its parameters.
+          </p>
+          <p data-translation-key="reader:preliminaries:025">
+            In-context learning can also be combined with chain-of-thought (CoT) prompting. CoT prompting encourages
+            the model to generate intermediate reasoning steps before giving the final answer. This can be done by
+            directly asking the model to reason step by step or by providing demonstrations that include both the
+            reasoning process and the answer.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:preliminaries:026">CoT example.</strong><br>
+            <em><span data-translation-key="reader:preliminaries:095">Input:</span></em><span data-translation-key="reader:preliminaries:096"> A student solves 8 math problems and gets 6 correct. What is the accuracy? Please reason
+            step by step.</span><br>
+            <em><span data-translation-key="reader:preliminaries:097">Output:</span></em><span data-translation-key="reader:preliminaries:098"> The student gets 6 out of 8 problems correct. The accuracy is therefore \(6/8=0.75\),
+            or 75%.</span><br><br>
+            <em><span data-translation-key="reader:preliminaries:099">Input:</span></em><span data-translation-key="reader:preliminaries:100"> A student solves 20 math problems and gets 17 correct. What is the accuracy? Please
+            reason step by step.</span><br>
+            <em><span data-translation-key="reader:preliminaries:101">Output:</span></em>
+          </aside>
+          <p data-translation-key="reader:preliminaries:027">
+            Prompting adapts an LLM by changing the context used for generation. Therefore, prompt quality can
+            strongly affect model performance. Even for the same task, we can write the prompt in many different
+            ways. For example, "Give me two tips to improve my English writing." can also be written as "What are two
+            simple ways to improve my English writing skills?". The two prompts express nearly the same intent, but
+            they may lead to noticeably different outputs. Prompting is powerful because it is cheap, but it also
+            exposes a limit: if the model does not reliably know the desired behavior, changing the context may not
+            be enough. Supervised fine-tuning addresses this by updating the model on examples of desired responses.
+          </p>
+
+          <h4 data-translation-key="reader:preliminaries:028">Supervised Fine-Tuning</h4>
+          <p data-translation-key="reader:preliminaries:029">
+            Supervised fine-tuning further adapts a pretrained model using labeled input-output pairs. The input
+            \(\mathbf{x}\) typically combines an instruction and user content, while the output \(\mathbf{y}\) is
+            the desired response. SFT teaches the model both what knowledge to express and how to express it in an
+            instruction-following format.
+          </p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th data-translation-key="reader:preliminaries:030">Task</th>
+                <th data-translation-key="reader:preliminaries:031">Input</th>
+                <th data-translation-key="reader:preliminaries:032">Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-translation-key="reader:preliminaries:033">Summarization</td>
+                <td data-translation-key="reader:preliminaries:034">Summarize an article about rapid growth in solar energy.</td>
+                <td data-translation-key="reader:preliminaries:035">Solar energy has grown rapidly and become a major renewable source.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:036">Question answering</td>
+                <td data-translation-key="reader:preliminaries:037">What is the capital of France?</td>
+                <td data-translation-key="reader:preliminaries:038">Paris.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:039">Classification</td>
+                <td data-translation-key="reader:preliminaries:040">Classify a prize-message as spam or not spam.</td>
+                <td data-translation-key="reader:preliminaries:041">Spam.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:042">Machine translation</td>
+                <td data-translation-key="reader:preliminaries:043">Translate "RL is widely used to train LLMs" into Chinese.</td>
+                <td>强化学习被广泛用于训练大语言模型。</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="equation">
+            \[
+              \tilde{\theta}
+              =
+              \arg\max_{\hat{\theta}^{+}}
+              \sum_{(\mathbf{x},\mathbf{y})\in\mathcal{S}}
+              \log \mathrm{Pr}_{\hat{\theta}^{+}}(\mathbf{y}\mid\mathbf{x})
+            \]
+          </div>
+          <p data-translation-key="reader:preliminaries:044">
+            Here, \(\mathcal{S}\) denotes the labeled data, \(\tilde{\theta}\) denotes the parameters optimized via
+            SFT, and \(\hat{\theta}^{+}\) represents an adjustment to the pretrained parameters \(\hat{\theta}\).
+            The fine-tuning starts from the pretrained parameters rather than randomly initialized ones.
+          </p>
+          <div class="equation">
+            \[
+              \log \mathrm{Pr}_{\theta}(\mathbf{y}\mid\mathbf{x})
+              =
+              \sum_{t=1}^{T}
+              \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p data-translation-key="reader:preliminaries:045">
+            This formulation is equivalent to minimizing the cross-entropy loss over the output segment. In practice,
+            the input tokens are used as context and the loss is usually computed only on the output tokens. The
+            resulting SFT model is often the starting policy for later RL training: it can already follow the task
+            format, but it may still need feedback to prefer one acceptable response over another.
+          </p>
+
+          <h4 data-translation-key="reader:preliminaries:046">Inference</h4>
+          <p data-translation-key="reader:preliminaries:047">
+            Inference applies the trained LLM to new inputs. Given a prompt \(\mathbf{x}\), the model predicts a
+            distribution over the first output token, selects a token with a decoding strategy, appends it to the
+            context, and repeats this autoregressive process until a stopping condition is reached.
+          </p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th data-translation-key="reader:preliminaries:048">Decoding Strategy</th>
+                <th data-translation-key="reader:preliminaries:049">How It Selects the Next Token</th>
+                <th data-translation-key="reader:preliminaries:050">Tradeoff</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-translation-key="reader:preliminaries:051">Greedy decoding</td>
+                <td data-translation-key="reader:preliminaries:052">Selects the highest-probability token at each step.</td>
+                <td data-translation-key="reader:preliminaries:053">Fast and deterministic, but locally optimal choices may hurt the full sequence.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:054">Beam search</td>
+                <td data-translation-key="reader:preliminaries:055">Keeps the top \(B\) candidate prefixes and expands them step by step.</td>
+                <td data-translation-key="reader:preliminaries:056">Explores more candidates, but costs more compute and memory.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:057">Sampling</td>
+                <td data-translation-key="reader:preliminaries:058">Samples from \(\mathrm{Pr}_{\theta}(\cdot\mid\mathbf{x},\mathbf{y}_{&lt;t})\), often with temperature, top-\(k\), or top-\(p\) filtering.</td>
+                <td data-translation-key="reader:preliminaries:059">Produces diverse outputs and closely resembles stochastic policy sampling in RL.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p data-translation-key="reader:preliminaries:060">
+            This token-by-token generation view is the key bridge to RL. At timestep \(t\), the current context
+            \((\mathbf{x},\mathbf{y}_{&lt;t})\) can be treated as the state, the selected token \(y_t\) as the action,
+            and the model distribution as the policy. Sampling is especially important because it produces the
+            candidate trajectories that later receive rewards.
+          </p>
+
+          <h3 id="rl-fundamentals" data-translation-key="reader:preliminaries:061">2.2 Fundamentals of RL</h3>
+          <p data-translation-key="reader:preliminaries:062">
+            With the LLM side in place, the RL side becomes easier to read. RL provides a framework for learning
+            from feedback: an agent observes a state, selects an action according to a policy, receives a reward,
+            and transitions to a new state. For LLMs, this is most useful when exact demonstrations are hard to
+            specify but generated behavior can still be judged by humans, reward models, rules, verifiers, or
+            environments.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-llm-and-rl-elements.gif" alt="Diagram mapping LLM generation to RL elements">
+            <figcaption data-translation-key="reader:preliminaries:063">A schematic illustration of RL for LLMs, mapping prompts, generated prefixes, tokens, rewards, and value estimates to standard RL elements.</figcaption>
+          </figure>
+          <p data-translation-key="reader:preliminaries:064">
+            This interaction process is commonly modeled as a Markov Decision Process. A trajectory is a sequence of
+            states and actions, \(\tau=(s_0,a_0,s_1,a_1,\ldots,s_{H-1},a_{H-1})\), whose quality is evaluated by
+            accumulated rewards. The objective is to learn a policy that maximizes expected cumulative reward.
+          </p>
+          <div class="equation">
+            \[
+              \pi^{*}
+              =
+              \arg\max_{\pi}
+              \mathbb{E}\left[
+                \sum_{t=0}^{H-1}r_t
+                \mid \pi
+              \right]
+            \]
+          </div>
+          <p data-translation-key="reader:preliminaries:065">
+            In LLM training, sampling means generating one or more trajectories from the current policy. A trajectory
+            may be a completion, a reasoning trace, a tool-use interaction, or a multimodal generation path. Once the
+            trajectory receives feedback, RL algorithms update the policy to make better behavior more likely.
+          </p>
+          <table class="concept-table rl-mapping-table">
+            <colgroup>
+              <col class="rl-element-col">
+              <col class="rl-interpretation-col">
+            </colgroup>
+            <thead>
+              <tr>
+                <th data-translation-key="reader:preliminaries:066">Element</th>
+                <th data-translation-key="reader:preliminaries:067">Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-translation-key="reader:preliminaries:068">Agent</td>
+                <td data-translation-key="reader:preliminaries:069">The learner or decision-maker in RL. In the context of LLMs, the agent corresponds to the language model itself, which generates tokens sequentially and updates its behavior based on feedback signals.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:070">Environment</td>
+                <td data-translation-key="reader:preliminaries:071">Everything external to the agent with which it interacts. Unlike traditional RL settings that involve physical or simulated environments, the environment in LLM-based RL is typically abstract, consisting of the training framework that provides feedback, such as reward models, human annotations, or evaluation metrics, for generated outputs.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:072">State \((s)\)</td>
+                <td data-translation-key="reader:preliminaries:073">A state represents the current situation of the environment. For language modeling, the state at timestep \(t\) can be defined as the sequence of observed tokens up to that point, namely the context used to predict the next token. Formally, \(s_t=(\mathbf{x},\mathbf{y}_{&lt;t})\), where \(\mathbf{x}\) denotes the input prompt and \(\mathbf{y}_{&lt;t}\) denotes the previously generated tokens.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:074">Action \((a)\)</td>
+                <td data-translation-key="reader:preliminaries:075">An action corresponds to a decision made by the agent. In LLMs, actions are naturally defined as selecting the next token from the vocabulary, i.e., \(a_t=y_t\).</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:076">Reward \((r)\)</td>
+                <td data-translation-key="reader:preliminaries:077">The reward provides feedback from the environment to evaluate the quality of an action. In general, the reward function can be defined as \(r(s,a,s')\), representing the feedback received when the agent transitions from state \(s\) to \(s'\) by taking action \(a\). At timestep \(t\), this can be written as \(r_t=r(s_t,a_t,s_{t+1})\). In deterministic settings, where the next state is uniquely determined by \((s_t,a_t)\), the reward can be simplified as \(r(s_t,a_t)\).</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:078">Policy \((\pi)\)</td>
+                <td data-translation-key="reader:preliminaries:079">The policy defines the agent's behavior, i.e., the probability of taking an action given a state. For LLMs, the policy corresponds to the conditional probability distribution over the next token given the context: \(\pi_{\theta}(a_t\mid s_t)=\mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})\), where \(a_t=y_t\) and \(s_t=(\mathbf{x},\mathbf{y}_{&lt;t})\). Under this formulation, an LLM can be naturally interpreted as a parameterized policy.</td>
+              </tr>
+              <tr>
+                <td data-translation-key="reader:preliminaries:080">Value Function<br>\((V\) and \(Q)\)</td>
+                <td data-translation-key="reader:preliminaries:081">The value function estimates the expected cumulative reward when following a policy. The state-value function \(V(s)\) measures the expected discounted return starting from state \(s\), while the action-value function \(Q(s,a)\) further conditions on the initial action.</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="equation">
+            \[
+              V(s)
+              =
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,\pi
+              \right],
+              \qquad
+              Q(s,a)
+              =
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,a_0=a,\pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:preliminaries:082">
+            These correspondences let the rest of the tutorial describe RL algorithms using familiar language-model
+            objects: contexts, tokens, log probabilities, rewards, values, and sampled outputs.
+          </p>
+        </section>
+
+        

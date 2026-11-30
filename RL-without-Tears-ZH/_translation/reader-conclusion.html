@@ -1,0 +1,42 @@
+<section class="chapter" id="conclusion">
+          <p class="chapter-number" data-translation-key="reader:conclusion:000">Section 8</p>
+          <h2 data-translation-key="reader:conclusion:001">Conclusions and Future Directions</h2>
+          <p data-translation-key="reader:conclusion:002">
+            The paper introduces RL from the perspective of LLM research by following one idea across increasingly
+            rich settings: a model produces behavior, feedback evaluates that behavior, and optimization shifts the
+            policy toward better future behavior. The early sections build the notation and PPO-style RLHF workflow.
+            The middle sections improve the weak points of that workflow. The later sections show how the same
+            feedback logic appears in reasoning models, agentic systems, and multimodal models.
+          </p>
+          <p data-translation-key="reader:conclusion:003">
+            Across these settings, RL has evolved from a general policy optimization framework into a key paradigm
+            for enhancing LLM reasoning, interactive decision-making, and multimodal generation capabilities. At the
+            same time, the tutorial closes by emphasizing that the field is still unsettled: rewards can be
+            expensive or exploitable, online sampling is costly, scaling behavior is hard to predict, and continual
+            self-improvement remains more of a research frontier than a solved recipe.
+          </p>
+          <div class="note-list">
+            <div id="future-pretraining">
+              <strong data-translation-key="reader:conclusion:004">RL for pre-training.</strong><span data-translation-key="reader:conclusion:008"> Most existing studies apply RL during post-training. Extending
+              reward-driven learning to pre-training may shape model capabilities earlier, but stable and scalable
+              optimization at pre-training scale remains a major challenge.
+            </span></div>
+            <div id="future-efficiency">
+              <strong data-translation-key="reader:conclusion:005">More efficient RL training.</strong><span data-translation-key="reader:conclusion:009"> Methods such as GRPO simplify RL by removing components
+              such as the critic model. However, RL still depends heavily on online sampling, so improving sampling
+              efficiency and reducing training cost remain central research directions.
+            </span></div>
+            <div id="future-scaling">
+              <strong data-translation-key="reader:conclusion:006">Predicting the scaling limits of RL.</strong><span data-translation-key="reader:conclusion:010"> The final gains from RL depend on model
+              capability, training data, reward quality, and optimization settings. Methods that estimate potential
+              gains before full-scale RL runs could make model development much more efficient.
+            </span></div>
+            <div id="future-continual">
+              <strong data-translation-key="reader:conclusion:007">Continual and self-evolving RL.</strong><span data-translation-key="reader:conclusion:011"> Current RL pipelines usually optimize on a fixed
+              training distribution and stop after training. A more ambitious direction is to let models keep
+              learning from their own interactions, feedback, and accumulated experience after deployment.
+            </span></div>
+          </div>
+        </section>
+
+        

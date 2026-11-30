@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:gae:000",
+    "tag": "p",
+    "text": "Bias-variance tradeoff"
+  },
+  {
+    "id": "cheatsheet:gae:001",
+    "tag": "h2",
+    "text": "Generalized Advantage Estimation"
+  },
+  {
+    "id": "cheatsheet:gae:002",
+    "tag": "p",
+    "text": "Here, \\(\\delta_t\\) is the temporal-difference residual, \\(V_t\\) is the value estimate at timestep \\(t\\), and \\(\\lambda\\) controls the GAE bias-variance tradeoff."
+  },
+  {
+    "id": "cheatsheet:gae:003",
+    "tag": "p",
+    "text": "GAE recursively mixes temporal-difference signals across future steps. It is a practical compromise between noisy Monte Carlo returns and biased one-step estimates."
+  }
+]

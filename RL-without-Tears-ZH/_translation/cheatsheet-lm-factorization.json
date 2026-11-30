@@ -1,0 +1,17 @@
+[
+  {
+    "id": "cheatsheet:lm-factorization:000",
+    "tag": "p",
+    "text": "LLM foundation"
+  },
+  {
+    "id": "cheatsheet:lm-factorization:001",
+    "tag": "h2",
+    "text": "Language Modeling"
+  },
+  {
+    "id": "cheatsheet:lm-factorization:002",
+    "tag": "p",
+    "text": "Here, \\(\\mathbf{z}=z_1,\\ldots,z_N\\) is a token sequence and \\(\\mathbf{z}_{<i}=z_1,\\ldots,z_{i-1}\\). This left-to-right next-token view is the interface used for training, prompting, inference, and RL optimization."
+  }
+]

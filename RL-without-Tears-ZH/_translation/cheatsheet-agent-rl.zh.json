@@ -1,0 +1,6 @@
+{
+  "cheatsheet:agent-rl:000": "交互式智能体",
+  "cheatsheet:agent-rl:001": "智能体轨迹目标",
+  "cheatsheet:agent-rl:002": "这里，\\(e\\) 是环境信息，\\(q\\) 是用户任务，\\(p\\) 是生成的计划，\\(u_t,o_t\\) 分别是第 \\(t\\) 步的智能体行为与环境观察。",
+  "cheatsheet:agent-rl:003": "Agentic RL 优化的是计划和动作—观察轨迹，而不只是单次补全。因此，延迟奖励与信用分配尤为重要。"
+}

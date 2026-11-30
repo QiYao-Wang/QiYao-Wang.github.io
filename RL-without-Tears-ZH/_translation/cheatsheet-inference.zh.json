@@ -1,0 +1,9 @@
+{
+  "cheatsheet:inference:000": "自回归生成",
+  "cheatsheet:inference:001": "常用解码规则",
+  "cheatsheet:inference:002": "贪心解码（Greedy Decoding）",
+  "cheatsheet:inference:003": "束搜索（Beam Search）",
+  "cheatsheet:inference:004": "采样（Sampling）",
+  "cheatsheet:inference:005": "贪心解码选择概率最高的 token；束搜索按照累积序列分数保留前 \\(B\\) 个候选前缀；采样则从下一 token 分布中抽取，通常结合温度 \\(T\\)、top-\\(k\\) 或 top-\\(p\\) 过滤调整分布。",
+  "cheatsheet:inference:006": "采样对 RL 尤其重要，因为它对应随机策略采样，并产生能够通过奖励评分的轨迹。"
+}

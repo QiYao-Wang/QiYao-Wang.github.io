@@ -1,0 +1,58 @@
+<section class="cheat-item" id="inference">
+          <p class="chapter-number" data-translation-key="cheatsheet:inference:000">Autoregressive generation</p>
+          <h2 data-translation-key="cheatsheet:inference:001">Common Decoding Rules</h2>
+          <p class="derivation-label" data-translation-key="cheatsheet:inference:002">Greedy decoding</p>
+          <div class="equation">
+            \[
+              y_t^{\mathrm{greedy}}
+              =
+              \arg\max_{w\in\mathcal{V}}
+              \mathrm{Pr}_{\theta}(w\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="derivation-label" data-translation-key="cheatsheet:inference:003">Beam search</p>
+          <div class="equation">
+            \[
+              s(\mathbf{y}_{\leq t})
+              =
+              s(\mathbf{y}_{&lt;t})
+              +
+              \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <div class="equation">
+            \[
+              \mathcal{B}_t
+              =
+              \operatorname{TopB}
+              \left\{
+                (\mathbf{y}_{&lt;t},w):
+                \mathbf{y}_{&lt;t}\in\mathcal{B}_{t-1},
+                w\in\mathcal{V}
+              \right\}
+            \]
+          </div>
+          <p class="derivation-label" data-translation-key="cheatsheet:inference:004">Sampling</p>
+          <div class="equation">
+            \[
+              y_t
+              \sim
+              \mathrm{Pr}_{\theta}(\cdot\mid\mathbf{x},\mathbf{y}_{&lt;t}),
+              \qquad
+              \mathrm{Pr}_{\theta}^{(T)}(w\mid\mathbf{x},\mathbf{y}_{&lt;t})
+              =
+              \frac{\exp(l_w/T)}{\sum_{v\in\mathcal{V}}\exp(l_v/T)}
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:inference:005">
+            Greedy decoding takes the most likely token. Beam search keeps the top \(B\) candidate prefixes under the
+            accumulated sequence score. Sampling draws from the next-token distribution, often adjusted by
+            temperature \(T\), top-\(k\), or top-\(p\) filtering.
+          </p>
+          <p data-translation-key="cheatsheet:inference:006">
+            Sampling is especially important for RL because it mirrors stochastic policy sampling and produces
+            trajectories that can be scored by rewards.
+          </p>
+        </section>
+
+        

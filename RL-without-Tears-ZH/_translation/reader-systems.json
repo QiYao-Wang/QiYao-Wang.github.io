@@ -1,0 +1,1717 @@
+[
+  {
+    "id": "reader:systems:000",
+    "tag": "p",
+    "text": "Appendix"
+  },
+  {
+    "id": "reader:systems:001",
+    "tag": "h2",
+    "text": "Useful Systems and Datasets"
+  },
+  {
+    "id": "reader:systems:002",
+    "tag": "p",
+    "text": "The appendix makes the introduction practical by listing systems, datasets, and environments used in modern RL for LLMs. After the main chapters explain the concepts, this resource layer helps readers find concrete tooling and data for reward modeling, Reasoning RL, Agentic RL, and Multimodal RL post-training. Systems differ in their support for PPO, GRPO, DPO, multimodal training, asynchronous rollouts, tool calling, and agent environments. Datasets differ in feedback source, scale, modality, and target use case."
+  },
+  {
+    "id": "reader:systems:003",
+    "tag": "h3",
+    "text": "Systems"
+  },
+  {
+    "id": "reader:systems:004",
+    "tag": "th",
+    "text": "System"
+  },
+  {
+    "id": "reader:systems:005",
+    "tag": "th",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:006",
+    "tag": "th",
+    "text": "Image"
+  },
+  {
+    "id": "reader:systems:007",
+    "tag": "th",
+    "text": "Video"
+  },
+  {
+    "id": "reader:systems:008",
+    "tag": "th",
+    "text": "Audio"
+  },
+  {
+    "id": "reader:systems:009",
+    "tag": "th",
+    "text": "Supported Training Approaches"
+  },
+  {
+    "id": "reader:systems:010",
+    "tag": "td",
+    "text": "TRL"
+  },
+  {
+    "id": "reader:systems:011",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:012",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:013",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:014",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:015",
+    "tag": "td",
+    "text": "SFT, reward modeling, PPO, GRPO, RLOO, DPO, KTO, ORPO, Online-DPO; Agentic RL via OpenEnv/Harbor."
+  },
+  {
+    "id": "reader:systems:016",
+    "tag": "td",
+    "text": "OpenRLHF"
+  },
+  {
+    "id": "reader:systems:017",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:018",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:019",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:020",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:021",
+    "tag": "td",
+    "text": "SFT, reward modeling, PPO, REINFORCE++, GRPO, RLOO, Dr.GRPO, DPO, KTO; Agentic RL with single-turn/multi-turn executors."
+  },
+  {
+    "id": "reader:systems:022",
+    "tag": "td",
+    "text": "verl"
+  },
+  {
+    "id": "reader:systems:023",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:024",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:025",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:026",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:027",
+    "tag": "td",
+    "text": "SFT, PPO, GRPO, GSPO, ReMax, REINFORCE++, RLOO, DAPO, Dr.GRPO; Agentic RL via multi-turn tool calling."
+  },
+  {
+    "id": "reader:systems:028",
+    "tag": "td",
+    "text": "verl-agent"
+  },
+  {
+    "id": "reader:systems:029",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:030",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:031",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:032",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:033",
+    "tag": "td",
+    "text": "GiGPO, GRPO, PPO, DAPO, GSPO, RLOO, REINFORCE++, LoRA; purpose-built Agentic RL for long-horizon LLM/VLM agents."
+  },
+  {
+    "id": "reader:systems:034",
+    "tag": "td",
+    "text": "EasyR1"
+  },
+  {
+    "id": "reader:systems:035",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:036",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:037",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:038",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:039",
+    "tag": "td",
+    "text": "GRPO, DAPO, REINFORCE++, ReMax, RLOO, GSPO, CISPO; no native Agentic RL."
+  },
+  {
+    "id": "reader:systems:040",
+    "tag": "td",
+    "text": "LLaMA-Factory"
+  },
+  {
+    "id": "reader:systems:041",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:042",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:043",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:044",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:045",
+    "tag": "td",
+    "text": "Pre-training, SFT, reward modeling, PPO, DPO, KTO, ORPO, SimPO; no native Agentic RL."
+  },
+  {
+    "id": "reader:systems:046",
+    "tag": "td",
+    "text": "VeOmni"
+  },
+  {
+    "id": "reader:systems:047",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:048",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:049",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:050",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:051",
+    "tag": "td",
+    "text": "Single-/multi-modal pre-training and post-training, SFT-style training, DPO, RL trainer backend; no native Agentic RL environment stack."
+  },
+  {
+    "id": "reader:systems:052",
+    "tag": "td",
+    "text": "ms-swift"
+  },
+  {
+    "id": "reader:systems:053",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:054",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:055",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:056",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:057",
+    "tag": "td",
+    "text": "Pre-training, SFT, reward modeling, PPO, GRPO, DPO, KTO, ORPO, CPO, SimPO, GKD; Agentic RL via multi-turn GRPO/tool-use training."
+  },
+  {
+    "id": "reader:systems:058",
+    "tag": "td",
+    "text": "Align-Anything"
+  },
+  {
+    "id": "reader:systems:059",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:060",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:061",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:062",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:063",
+    "tag": "td",
+    "text": "SFT, reward modeling, PPO, DPO, KTO, ORPO, SimPO, rule-based RL; Agentic RL on roadmap."
+  },
+  {
+    "id": "reader:systems:064",
+    "tag": "td",
+    "text": "OpenRLHF-M"
+  },
+  {
+    "id": "reader:systems:065",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:066",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:067",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:068",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:069",
+    "tag": "td",
+    "text": "PPO, GRPO, RLOO, Online-RLHF, Rejection Sampling for multimodal models; no native Agentic RL."
+  },
+  {
+    "id": "reader:systems:070",
+    "tag": "td",
+    "text": "DeepSpeed-Chat"
+  },
+  {
+    "id": "reader:systems:071",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:072",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:073",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:074",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:075",
+    "tag": "td",
+    "text": "SFT, reward modeling, PPO-based RLHF; no native Agentic RL."
+  },
+  {
+    "id": "reader:systems:076",
+    "tag": "td",
+    "text": "ROLL"
+  },
+  {
+    "id": "reader:systems:077",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:078",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:079",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:080",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:081",
+    "tag": "td",
+    "text": "SFT, DPO, distillation, PPO, GRPO, REINFORCE++, GSPO, RAFT++, StarPO, GiGPO; Agentic RL."
+  },
+  {
+    "id": "reader:systems:082",
+    "tag": "td",
+    "text": "slime"
+  },
+  {
+    "id": "reader:systems:083",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:084",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:085",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:086",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:087",
+    "tag": "td",
+    "text": "PPO, GRPO, GSPO, REINFORCE++, OPD; Agentic RL via custom generation, tools, sandboxes, and verifier rewards."
+  },
+  {
+    "id": "reader:systems:088",
+    "tag": "td",
+    "text": "OpenClaw-RL"
+  },
+  {
+    "id": "reader:systems:089",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:090",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:091",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:092",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:093",
+    "tag": "td",
+    "text": "Binary RL/GRPO, OPD, Hybrid RL, LoRA training; asynchronous Agentic RL for personalized agents, terminal, GUI, SWE, and tool-call settings."
+  },
+  {
+    "id": "reader:systems:094",
+    "tag": "td",
+    "text": "SkyRL"
+  },
+  {
+    "id": "reader:systems:095",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:096",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:097",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:098",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:099",
+    "tag": "td",
+    "text": "GRPO, DAPO, async RL, Tinker-compatible training; Agentic RL for tool-use, search, SQL, and long-horizon tasks."
+  },
+  {
+    "id": "reader:systems:100",
+    "tag": "td",
+    "text": "Agent Lightning"
+  },
+  {
+    "id": "reader:systems:101",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:102",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:103",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:104",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:105",
+    "tag": "td",
+    "text": "RL, APO, SFT-style optimization hooks; purpose-built Agentic RL for existing agent frameworks."
+  },
+  {
+    "id": "reader:systems:106",
+    "tag": "td",
+    "text": "RAGEN"
+  },
+  {
+    "id": "reader:systems:107",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:108",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:109",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:110",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:111",
+    "tag": "td",
+    "text": "PPO/StarPO-style multi-turn optimization, environment rewards; Agentic RL."
+  },
+  {
+    "id": "reader:systems:112",
+    "tag": "td",
+    "text": "Search-R1"
+  },
+  {
+    "id": "reader:systems:113",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:114",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:115",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:116",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:117",
+    "tag": "td",
+    "text": "PPO, GRPO, REINFORCE for reasoning-search interleaved models; Agentic RL for search/tool use."
+  },
+  {
+    "id": "reader:systems:118",
+    "tag": "td",
+    "text": "AReaL"
+  },
+  {
+    "id": "reader:systems:119",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:120",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:121",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:122",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:123",
+    "tag": "td",
+    "text": "PPO/GRPO-style RL with agent-framework integration; Agentic RL."
+  },
+  {
+    "id": "reader:systems:124",
+    "tag": "h3",
+    "text": "Datasets"
+  },
+  {
+    "id": "reader:systems:125",
+    "tag": "th",
+    "text": "Dataset"
+  },
+  {
+    "id": "reader:systems:126",
+    "tag": "th",
+    "text": "Reward Model"
+  },
+  {
+    "id": "reader:systems:127",
+    "tag": "th",
+    "text": "Reasoning"
+  },
+  {
+    "id": "reader:systems:128",
+    "tag": "th",
+    "text": "Agent"
+  },
+  {
+    "id": "reader:systems:129",
+    "tag": "th",
+    "text": "Scale"
+  },
+  {
+    "id": "reader:systems:130",
+    "tag": "th",
+    "text": "Modality"
+  },
+  {
+    "id": "reader:systems:131",
+    "tag": "th",
+    "text": "Source"
+  },
+  {
+    "id": "reader:systems:132",
+    "tag": "th",
+    "text": "Category"
+  },
+  {
+    "id": "reader:systems:133",
+    "tag": "td",
+    "text": "Anthropic/hh-rlhf"
+  },
+  {
+    "id": "reader:systems:134",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:135",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:136",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:137",
+    "tag": "td",
+    "text": "169K"
+  },
+  {
+    "id": "reader:systems:138",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:139",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:140",
+    "tag": "td",
+    "text": "Pairwise preference"
+  },
+  {
+    "id": "reader:systems:141",
+    "tag": "td",
+    "text": "stanfordnlp/SHP-2"
+  },
+  {
+    "id": "reader:systems:142",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:143",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:144",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:145",
+    "tag": "td",
+    "text": "4.8M"
+  },
+  {
+    "id": "reader:systems:146",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:147",
+    "tag": "td",
+    "text": "Human / crowd"
+  },
+  {
+    "id": "reader:systems:148",
+    "tag": "td",
+    "text": "Pairwise preference"
+  },
+  {
+    "id": "reader:systems:149",
+    "tag": "td",
+    "text": "H4/stack-exchange-preferences"
+  },
+  {
+    "id": "reader:systems:150",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:151",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:152",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:153",
+    "tag": "td",
+    "text": "10.7M"
+  },
+  {
+    "id": "reader:systems:154",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:155",
+    "tag": "td",
+    "text": "Crowd score"
+  },
+  {
+    "id": "reader:systems:156",
+    "tag": "td",
+    "text": "Score / ranking"
+  },
+  {
+    "id": "reader:systems:157",
+    "tag": "td",
+    "text": "Summarize from Feedback"
+  },
+  {
+    "id": "reader:systems:158",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:159",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:160",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:161",
+    "tag": "td",
+    "text": "64.8K"
+  },
+  {
+    "id": "reader:systems:162",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:163",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:164",
+    "tag": "td",
+    "text": "Pairwise preference"
+  },
+  {
+    "id": "reader:systems:165",
+    "tag": "td",
+    "text": "UltraFeedback"
+  },
+  {
+    "id": "reader:systems:166",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:167",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:168",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:169",
+    "tag": "td",
+    "text": "64K / 340K"
+  },
+  {
+    "id": "reader:systems:170",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:171",
+    "tag": "td",
+    "text": "GPT-4"
+  },
+  {
+    "id": "reader:systems:172",
+    "tag": "td",
+    "text": "Scores, critiques, pairs"
+  },
+  {
+    "id": "reader:systems:173",
+    "tag": "td",
+    "text": "berkeley-nest/Nectar"
+  },
+  {
+    "id": "reader:systems:174",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:175",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:176",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:177",
+    "tag": "td",
+    "text": "183K / 3.8M"
+  },
+  {
+    "id": "reader:systems:178",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:179",
+    "tag": "td",
+    "text": "GPT-4"
+  },
+  {
+    "id": "reader:systems:180",
+    "tag": "td",
+    "text": "7-way ranking"
+  },
+  {
+    "id": "reader:systems:181",
+    "tag": "td",
+    "text": "Skywork-Reward-Preference-80K"
+  },
+  {
+    "id": "reader:systems:182",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:183",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:184",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:185",
+    "tag": "td",
+    "text": "80K"
+  },
+  {
+    "id": "reader:systems:186",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:187",
+    "tag": "td",
+    "text": "Mixed / curated"
+  },
+  {
+    "id": "reader:systems:188",
+    "tag": "td",
+    "text": "Pairwise preference"
+  },
+  {
+    "id": "reader:systems:189",
+    "tag": "td",
+    "text": "nvidia/HelpSteer"
+  },
+  {
+    "id": "reader:systems:190",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:191",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:192",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:193",
+    "tag": "td",
+    "text": "37K"
+  },
+  {
+    "id": "reader:systems:194",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:195",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:196",
+    "tag": "td",
+    "text": "Attribute scores"
+  },
+  {
+    "id": "reader:systems:197",
+    "tag": "td",
+    "text": "nvidia/HelpSteer2"
+  },
+  {
+    "id": "reader:systems:198",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:199",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:200",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:201",
+    "tag": "td",
+    "text": "10K pairs"
+  },
+  {
+    "id": "reader:systems:202",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:203",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:204",
+    "tag": "td",
+    "text": "Attribute scores / preference"
+  },
+  {
+    "id": "reader:systems:205",
+    "tag": "td",
+    "text": "nvidia/HelpSteer3"
+  },
+  {
+    "id": "reader:systems:206",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:207",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:208",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:209",
+    "tag": "td",
+    "text": "40K pref."
+  },
+  {
+    "id": "reader:systems:210",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:211",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:212",
+    "tag": "td",
+    "text": "Preference, feedback, edits"
+  },
+  {
+    "id": "reader:systems:213",
+    "tag": "td",
+    "text": "Arena Human Preference 55K"
+  },
+  {
+    "id": "reader:systems:214",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:215",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:216",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:217",
+    "tag": "td",
+    "text": "55K"
+  },
+  {
+    "id": "reader:systems:218",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:219",
+    "tag": "td",
+    "text": "Human users"
+  },
+  {
+    "id": "reader:systems:220",
+    "tag": "td",
+    "text": "Arena battle preference"
+  },
+  {
+    "id": "reader:systems:221",
+    "tag": "td",
+    "text": "VLFeedback"
+  },
+  {
+    "id": "reader:systems:222",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:223",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:224",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:225",
+    "tag": "td",
+    "text": "80K / 380K"
+  },
+  {
+    "id": "reader:systems:226",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:227",
+    "tag": "td",
+    "text": "GPT-4V"
+  },
+  {
+    "id": "reader:systems:228",
+    "tag": "td",
+    "text": "Multimodal preference"
+  },
+  {
+    "id": "reader:systems:229",
+    "tag": "td",
+    "text": "RLHF-V-Dataset"
+  },
+  {
+    "id": "reader:systems:230",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:231",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:232",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:233",
+    "tag": "td",
+    "text": "5.7K"
+  },
+  {
+    "id": "reader:systems:234",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:235",
+    "tag": "td",
+    "text": "Human"
+  },
+  {
+    "id": "reader:systems:236",
+    "tag": "td",
+    "text": "Fine-grained correction"
+  },
+  {
+    "id": "reader:systems:237",
+    "tag": "td",
+    "text": "openbmb/RLAIF-V-Dataset"
+  },
+  {
+    "id": "reader:systems:238",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:239",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:240",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:241",
+    "tag": "td",
+    "text": "83K"
+  },
+  {
+    "id": "reader:systems:242",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:243",
+    "tag": "td",
+    "text": "AI feedback"
+  },
+  {
+    "id": "reader:systems:244",
+    "tag": "td",
+    "text": "Pairwise preference"
+  },
+  {
+    "id": "reader:systems:245",
+    "tag": "td",
+    "text": "OpenGVLab/MMPR-v1.2"
+  },
+  {
+    "id": "reader:systems:246",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:247",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:248",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:249",
+    "tag": "td",
+    "text": "3M"
+  },
+  {
+    "id": "reader:systems:250",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:251",
+    "tag": "td",
+    "text": "AI / verifier"
+  },
+  {
+    "id": "reader:systems:252",
+    "tag": "td",
+    "text": "Multimodal reasoning preference"
+  },
+  {
+    "id": "reader:systems:253",
+    "tag": "td",
+    "text": "open-r1/OpenR1-Math-220k"
+  },
+  {
+    "id": "reader:systems:254",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:255",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:256",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:257",
+    "tag": "td",
+    "text": "220K"
+  },
+  {
+    "id": "reader:systems:258",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:259",
+    "tag": "td",
+    "text": "Verifier / judge"
+  },
+  {
+    "id": "reader:systems:260",
+    "tag": "td",
+    "text": "Math reasoning traces"
+  },
+  {
+    "id": "reader:systems:261",
+    "tag": "td",
+    "text": "AI-MO/NuminaMath"
+  },
+  {
+    "id": "reader:systems:262",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:263",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:264",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:265",
+    "tag": "td",
+    "text": "900K"
+  },
+  {
+    "id": "reader:systems:266",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:267",
+    "tag": "td",
+    "text": "Rule / GPT-4"
+  },
+  {
+    "id": "reader:systems:268",
+    "tag": "td",
+    "text": "Math CoT / TIR"
+  },
+  {
+    "id": "reader:systems:269",
+    "tag": "td",
+    "text": "PRIME-RL/Eurus-2-RL-Data"
+  },
+  {
+    "id": "reader:systems:270",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:271",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:272",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:273",
+    "tag": "td",
+    "text": "482K"
+  },
+  {
+    "id": "reader:systems:274",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:275",
+    "tag": "td",
+    "text": "Verifier"
+  },
+  {
+    "id": "reader:systems:276",
+    "tag": "td",
+    "text": "Math/code outcome reward"
+  },
+  {
+    "id": "reader:systems:277",
+    "tag": "td",
+    "text": "AgentGym-RL-Data"
+  },
+  {
+    "id": "reader:systems:278",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:279",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:280",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:281",
+    "tag": "td",
+    "text": "184K"
+  },
+  {
+    "id": "reader:systems:282",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:283",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:systems:284",
+    "tag": "td",
+    "text": "Multi-turn agent reward"
+  },
+  {
+    "id": "reader:systems:285",
+    "tag": "td",
+    "text": "ALFWorld"
+  },
+  {
+    "id": "reader:systems:286",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:287",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:288",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:289",
+    "tag": "td",
+    "text": "3.5K train"
+  },
+  {
+    "id": "reader:systems:290",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:291",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:systems:292",
+    "tag": "td",
+    "text": "Text-world task reward"
+  },
+  {
+    "id": "reader:systems:293",
+    "tag": "td",
+    "text": "WebShop"
+  },
+  {
+    "id": "reader:systems:294",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:295",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:296",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:297",
+    "tag": "td",
+    "text": "12K tasks"
+  },
+  {
+    "id": "reader:systems:298",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:299",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:systems:300",
+    "tag": "td",
+    "text": "Web shopping reward"
+  },
+  {
+    "id": "reader:systems:301",
+    "tag": "td",
+    "text": "Search-R1 Data"
+  },
+  {
+    "id": "reader:systems:302",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:303",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:304",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:305",
+    "tag": "td",
+    "text": "170K train"
+  },
+  {
+    "id": "reader:systems:306",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:307",
+    "tag": "td",
+    "text": "Retriever / rule"
+  },
+  {
+    "id": "reader:systems:308",
+    "tag": "td",
+    "text": "Search-tool QA reward"
+  },
+  {
+    "id": "reader:systems:309",
+    "tag": "td",
+    "text": "Sokoban"
+  },
+  {
+    "id": "reader:systems:310",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:311",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:312",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:313",
+    "tag": "td",
+    "text": "Environment-generated"
+  },
+  {
+    "id": "reader:systems:314",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:315",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:systems:316",
+    "tag": "td",
+    "text": "Puzzle-solving reward"
+  },
+  {
+    "id": "reader:systems:317",
+    "tag": "td",
+    "text": "Gym Cards"
+  },
+  {
+    "id": "reader:systems:318",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:319",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:320",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:321",
+    "tag": "td",
+    "text": "Environment-generated"
+  },
+  {
+    "id": "reader:systems:322",
+    "tag": "td",
+    "text": "Text, Image"
+  },
+  {
+    "id": "reader:systems:323",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:systems:324",
+    "tag": "td",
+    "text": "Logic-game reward"
+  },
+  {
+    "id": "reader:systems:325",
+    "tag": "td",
+    "text": "ToolBench"
+  },
+  {
+    "id": "reader:systems:326",
+    "tag": "td",
+    "text": "No"
+  },
+  {
+    "id": "reader:systems:327",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:328",
+    "tag": "td",
+    "text": "Yes"
+  },
+  {
+    "id": "reader:systems:329",
+    "tag": "td",
+    "text": "126K"
+  },
+  {
+    "id": "reader:systems:330",
+    "tag": "td",
+    "text": "Text"
+  },
+  {
+    "id": "reader:systems:331",
+    "tag": "td",
+    "text": "API execution"
+  },
+  {
+    "id": "reader:systems:332",
+    "tag": "td",
+    "text": "Tool-use trajectories"
+  },
+  {
+    "id": "reader:systems:333",
+    "tag": "p",
+    "text": "This resource layer complements the main introduction with concrete systems and datasets. Because new methods and systems appear rapidly, especially around Reasoning RL, Agentic RL, and Multimodal RL post-training, the website provides a compact entry point into the surrounding ecosystem."
+  },
+  {
+    "id": "reader:systems:334",
+    "tag": "p",
+    "text": "Note: the systems table was compiled in August 2026. Some systems may have changed after publication; if current releases differ from the table, please contact the authors so the information can be updated."
+  },
+  {
+    "id": "reader:systems:335",
+    "tag": "strong",
+    "text": "Preference data."
+  },
+  {
+    "id": "reader:systems:336",
+    "tag": "strong",
+    "text": "Reasoning data."
+  },
+  {
+    "id": "reader:systems:337",
+    "tag": "strong",
+    "text": "Agent environments."
+  },
+  {
+    "id": "reader:systems:338",
+    "tag": "strong",
+    "text": "Training systems."
+  },
+  {
+    "id": "reader:systems:339",
+    "tag": "text",
+    "text": "Human or AI comparisons for reward modeling and preference optimization."
+  },
+  {
+    "id": "reader:systems:340",
+    "tag": "text",
+    "text": "Math, code, tool-integrated reasoning, and verifier-scored traces."
+  },
+  {
+    "id": "reader:systems:341",
+    "tag": "text",
+    "text": "Interactive tasks with observations, actions, and delayed rewards."
+  },
+  {
+    "id": "reader:systems:342",
+    "tag": "text",
+    "text": "PPO, GRPO, DPO, multimodal post-training, and Agentic RL infrastructure."
+  }
+]

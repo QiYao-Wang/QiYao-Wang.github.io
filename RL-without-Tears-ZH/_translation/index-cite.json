@@ -1,0 +1,12 @@
+[
+  {
+    "id": "index:cite:000",
+    "tag": "h2",
+    "text": "Citation"
+  },
+  {
+    "id": "index:cite:001",
+    "tag": "text",
+    "text": "@misc{wang2026rlwithouttears, title = {RL without Tears: An Introduction in the Era of LLMs}, author = {Chenglong Wang and Hang Zhou and Tongran Liu and Jingbo Zhu and Tong Xiao}, year = {2026}, note = {Companion site} }"
+  }
+]

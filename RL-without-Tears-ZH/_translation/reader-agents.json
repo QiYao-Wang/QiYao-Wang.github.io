@@ -1,0 +1,597 @@
+[
+  {
+    "id": "reader:agents:000",
+    "tag": "p",
+    "text": "Section 6"
+  },
+  {
+    "id": "reader:agents:001",
+    "tag": "h2",
+    "text": "Agentic RL"
+  },
+  {
+    "id": "reader:agents:002",
+    "tag": "p",
+    "text": "Section 6 extends the same RL view from single generated answers to interactive agents. In the previous chapters, a trajectory was often a completion or a reasoning trace. For an agent, the trajectory includes observations, plans, tool calls, returned results, memory operations, and final task outcomes. This makes the sequence longer and the reward structure more complex."
+  },
+  {
+    "id": "reader:agents:003",
+    "tag": "p",
+    "text": "The chapter moves from capabilities to infrastructure to learning signals. It first asks what an agent must be able to do, focusing on planning and tool use. It then asks what environment can expose those decisions and provide feedback. After that, it addresses credit assignment, because delayed task success must be connected back to earlier plans and actions. The final part explains how agents can reuse experience through memory, skills, and trajectory refinement."
+  },
+  {
+    "id": "reader:agents:004",
+    "tag": "th",
+    "text": "Agent Component"
+  },
+  {
+    "id": "reader:agents:005",
+    "tag": "th",
+    "text": "What the Paper Emphasizes"
+  },
+  {
+    "id": "reader:agents:006",
+    "tag": "th",
+    "text": "Training Signal"
+  },
+  {
+    "id": "reader:agents:007",
+    "tag": "td",
+    "text": "Planning"
+  },
+  {
+    "id": "reader:agents:008",
+    "tag": "td",
+    "text": "Decompose a task into subgoals and executable steps."
+  },
+  {
+    "id": "reader:agents:009",
+    "tag": "td",
+    "text": "Trajectory success and plan quality."
+  },
+  {
+    "id": "reader:agents:010",
+    "tag": "td",
+    "text": "Tool use"
+  },
+  {
+    "id": "reader:agents:011",
+    "tag": "td",
+    "text": "Select tools, format arguments, interpret observations, and stop appropriately."
+  },
+  {
+    "id": "reader:agents:012",
+    "tag": "td",
+    "text": "Execution correctness, tool appropriateness, and cost."
+  },
+  {
+    "id": "reader:agents:013",
+    "tag": "td",
+    "text": "Environment"
+  },
+  {
+    "id": "reader:agents:014",
+    "tag": "td",
+    "text": "Provide states, actions, observations, transitions, and verifiers."
+  },
+  {
+    "id": "reader:agents:015",
+    "tag": "td",
+    "text": "Reliable state-based or task-success rewards."
+  },
+  {
+    "id": "reader:agents:016",
+    "tag": "td",
+    "text": "Memory and skills"
+  },
+  {
+    "id": "reader:agents:017",
+    "tag": "td",
+    "text": "Convert experience into reusable information and behavior."
+  },
+  {
+    "id": "reader:agents:018",
+    "tag": "td",
+    "text": "Future task success after retrieval or skill use."
+  },
+  {
+    "id": "reader:agents:019",
+    "tag": "h3",
+    "text": "6.1 Building Agent Capabilities"
+  },
+  {
+    "id": "reader:agents:020",
+    "tag": "p",
+    "text": "The paper focuses on two basic agent capabilities because they create most of the later learning problems. Planning decomposes a task into subgoals and action steps. Tool use allows the model to interact with external systems such as search engines, APIs, code interpreters, databases, and software environments. Once these decisions appear, imitation data alone is usually not enough; the agent also needs feedback about whether its plan and tool calls actually worked."
+  },
+  {
+    "id": "reader:agents:021",
+    "tag": "h4",
+    "text": "Planning"
+  },
+  {
+    "id": "reader:agents:022",
+    "tag": "p",
+    "text": "Planning is the ability to infer the steps needed to complete a task even when the user does not specify those steps. In the tutorial's example, the agent sees an environment with a calculator and a database API, receives a babysitting-payment task, and must plan to extract numbers, compute \\(12\\times 50/60\\), format the result, and save it through the API."
+  },
+  {
+    "id": "reader:agents:023",
+    "tag": "p",
+    "text": "Supervised planning data can provide an initial scaffold. The data may include environment information, sampled trajectories, trajectory evaluation, and selected demonstrations. RL can then improve the policy through interaction, where the model receives feedback from actual task execution."
+  },
+  {
+    "id": "reader:agents:024",
+    "tag": "figcaption",
+    "text": "Planning data can be constructed from environments, sampled trajectories, and trajectory evaluation."
+  },
+  {
+    "id": "reader:agents:025",
+    "tag": "p",
+    "text": "The important distinction from ordinary SFT is that a plan is judged by its downstream consequences. A locally reasonable subgoal can still lead to failure after several tool calls, while an initially failed trajectory may reveal a useful alternative. RL is useful because it can optimize plans according to execution outcomes rather than only imitate static demonstrations."
+  },
+  {
+    "id": "reader:agents:026",
+    "tag": "h4",
+    "text": "Tool Use"
+  },
+  {
+    "id": "reader:agents:027",
+    "tag": "p",
+    "text": "Tool use adds new decisions. The model must choose whether to call a tool, which tool to call, how to format the arguments, how to interpret the returned observation, and when to stop. These decisions can be optimized with rewards based on task success, execution correctness, or intermediate progress [15][16][17]."
+  },
+  {
+    "id": "reader:agents:028",
+    "tag": "p",
+    "text": "The paper presents tool learning in three levels. Prompt-based tool use gives the model tool descriptions and demonstrations, so it learns an interaction pattern in context. Supervised tool-use data fine-tunes the model on trajectories containing thoughts, actions, observations, and final answers. RL then optimizes choices that imitation alone cannot directly judge, such as whether a tool call was necessary, whether the arguments were valid, whether the observation was used correctly, and whether the cost of using the tool was justified."
+  },
+  {
+    "id": "reader:agents:029",
+    "tag": "th",
+    "text": "Tool-use Stage"
+  },
+  {
+    "id": "reader:agents:030",
+    "tag": "th",
+    "text": "What It Teaches"
+  },
+  {
+    "id": "reader:agents:031",
+    "tag": "th",
+    "text": "Main Limitation"
+  },
+  {
+    "id": "reader:agents:032",
+    "tag": "td",
+    "text": "Prompt-based tool use"
+  },
+  {
+    "id": "reader:agents:033",
+    "tag": "td",
+    "text": "How to alternate reasoning, action, observation, and answer."
+  },
+  {
+    "id": "reader:agents:034",
+    "tag": "td",
+    "text": "Depends heavily on in-context ability."
+  },
+  {
+    "id": "reader:agents:035",
+    "tag": "td",
+    "text": "Supervised tool-use data"
+  },
+  {
+    "id": "reader:agents:036",
+    "tag": "td",
+    "text": "How to imitate demonstrated tool trajectories."
+  },
+  {
+    "id": "reader:agents:037",
+    "tag": "td",
+    "text": "Cannot directly optimize task success or tool cost."
+  },
+  {
+    "id": "reader:agents:038",
+    "tag": "td",
+    "text": "RL for tool use"
+  },
+  {
+    "id": "reader:agents:039",
+    "tag": "td",
+    "text": "How to choose and execute tools based on feedback."
+  },
+  {
+    "id": "reader:agents:040",
+    "tag": "td",
+    "text": "Requires reliable environments and rewards."
+  },
+  {
+    "id": "reader:agents:041",
+    "tag": "h3",
+    "text": "6.2 Environment Design and Scaling"
+  },
+  {
+    "id": "reader:agents:042",
+    "tag": "p",
+    "text": "After planning and tool use, the next dependency is the environment. Environments define what an agent can learn because they specify states, available actions, transition rules, observations, and success criteria. A useful environment should be challenging enough to teach real capabilities, but structured enough to provide reliable feedback."
+  },
+  {
+    "id": "reader:agents:043",
+    "tag": "p",
+    "text": "In Agentic RL, the environment is not just background context. It determines the action space, exposes observations after each action, and supplies the rewards or verifiers used for learning. For a tool-use task, this may include tool schemas, executable APIs, state changes, error messages, and task-success checks. Poorly designed environments can make the agent learn brittle shortcuts or receive misleading feedback."
+  },
+  {
+    "id": "reader:agents:044",
+    "tag": "p",
+    "text": "Manual environment construction is expensive. Therefore, recent work explores synthetic and programmatic environment generation. A typical pipeline defines the environment specification, builds executable components, generates scenarios, lets the agent interact, verifies outcomes, and uses the resulting trajectories for learning [18]."
+  },
+  {
+    "id": "reader:agents:045",
+    "tag": "figcaption",
+    "text": "Environment synthesis creates a loop of scenario generation, interaction, verification, and agent learning."
+  },
+  {
+    "id": "reader:agents:046",
+    "tag": "p",
+    "text": "This interaction-learning loop makes agent training different from ordinary dataset training. The agent can continually encounter new tasks, expose weaknesses in its current policy, and collect trajectories that support further improvement."
+  },
+  {
+    "id": "reader:agents:047",
+    "tag": "h3",
+    "text": "6.3 Credit Assignment"
+  },
+  {
+    "id": "reader:agents:048",
+    "tag": "p",
+    "text": "Once an environment returns a final outcome, the optimizer still needs to know what to learn from it. Agent trajectories often contain many decisions before a final reward is observed. A task may fail because of an early planning error, an incorrect tool argument, a misread observation, or a wrong final answer. Credit assignment determines which parts of the trajectory should receive positive or negative learning signal."
+  },
+  {
+    "id": "reader:agents:049",
+    "tag": "figcaption",
+    "text": "Credit assignment decomposes trajectory-level feedback into plan-level and step-level rewards."
+  },
+  {
+    "id": "reader:agents:050",
+    "tag": "p",
+    "text": "Trajectory-level rewards are often too coarse. More informative methods add intermediate rewards, process supervision, step verifiers, or models that evaluate subgoals. The goal is to connect delayed success or failure to the decisions that actually caused it [19]."
+  },
+  {
+    "id": "reader:agents:051",
+    "tag": "p",
+    "text": "The paper separates credit at different levels. Plan-level feedback evaluates whether the initial decomposition is useful. Step-level feedback evaluates individual actions such as tool calls or observation interpretation. Outcome-level feedback evaluates final task success. Combining these signals helps the agent learn not only that a trajectory failed, but which decision should be changed."
+  },
+  {
+    "id": "reader:agents:052",
+    "tag": "h3",
+    "text": "6.4 Learning from Agentic Experience"
+  },
+  {
+    "id": "reader:agents:053",
+    "tag": "p",
+    "text": "The last step is to avoid treating agent data as disposable. Agentic systems should learn not only from human demonstrations, but also from their own interaction experience. As agents operate in dynamic environments, they collect both successful and failed trajectories. These trajectories can reveal reusable knowledge, recurring solution patterns, and failure modes that are difficult to cover with static supervised data."
+  },
+  {
+    "id": "reader:agents:054",
+    "tag": "p",
+    "text": "The paper describes this shift as moving toward agent self-evolution: the agent improves future behavior by accumulating, organizing, and reusing experience. Three mechanisms are central to this discussion: memory management stores useful information, skill optimization abstracts repeated behaviors into reusable workflows, and trajectory refinement revises agent behavior from feedback."
+  },
+  {
+    "id": "reader:agents:055",
+    "tag": "th",
+    "text": "Mechanism"
+  },
+  {
+    "id": "reader:agents:056",
+    "tag": "th",
+    "text": "What It Keeps From Experience"
+  },
+  {
+    "id": "reader:agents:057",
+    "tag": "th",
+    "text": "How It Improves the Agent"
+  },
+  {
+    "id": "reader:agents:058",
+    "tag": "td",
+    "text": "Memory management"
+  },
+  {
+    "id": "reader:agents:059",
+    "tag": "td",
+    "text": "User preferences, task facts, successful or failed trajectories."
+  },
+  {
+    "id": "reader:agents:060",
+    "tag": "td",
+    "text": "Retrieves relevant past experience and learns which memories to add, update, delete, or ignore."
+  },
+  {
+    "id": "reader:agents:061",
+    "tag": "td",
+    "text": "Skill optimization"
+  },
+  {
+    "id": "reader:agents:062",
+    "tag": "td",
+    "text": "Reusable patterns across multiple trajectories."
+  },
+  {
+    "id": "reader:agents:063",
+    "tag": "td",
+    "text": "Turns low-level experience into high-level workflows that guide planning and tool use."
+  },
+  {
+    "id": "reader:agents:064",
+    "tag": "td",
+    "text": "Trajectory refinement"
+  },
+  {
+    "id": "reader:agents:065",
+    "tag": "td",
+    "text": "Feedback from the current attempt."
+  },
+  {
+    "id": "reader:agents:066",
+    "tag": "td",
+    "text": "Uses reflection or evaluator feedback to revise later attempts, sometimes as in-context policy improvement."
+  },
+  {
+    "id": "reader:agents:067",
+    "tag": "h3",
+    "text": "6.4.1 Memory Management"
+  },
+  {
+    "id": "reader:agents:068",
+    "tag": "p",
+    "text": "Memory systems store useful information from past interactions and retrieve it for future tasks. A memory manager must decide what to add, update, delete, or ignore. This is a learning problem because storing too much information can introduce noise, while storing too little prevents transfer from past experience."
+  },
+  {
+    "id": "reader:agents:069",
+    "tag": "figcaption",
+    "text": "A memory manager selects useful experience and updates the memory bank."
+  },
+  {
+    "id": "reader:agents:070",
+    "tag": "span",
+    "text": "Stage 1"
+  },
+  {
+    "id": "reader:agents:071",
+    "tag": "strong",
+    "text": "Memory Retrieval"
+  },
+  {
+    "id": "reader:agents:072",
+    "tag": "p",
+    "text": "Retrieve relevant memories from the memory bank to support the current interaction."
+  },
+  {
+    "id": "reader:agents:073",
+    "tag": "span",
+    "text": "Stage 2"
+  },
+  {
+    "id": "reader:agents:074",
+    "tag": "strong",
+    "text": "Memory Extraction"
+  },
+  {
+    "id": "reader:agents:075",
+    "tag": "p",
+    "text": "Extract useful information from the completed interaction for future use."
+  },
+  {
+    "id": "reader:agents:076",
+    "tag": "span",
+    "text": "Stage 3"
+  },
+  {
+    "id": "reader:agents:077",
+    "tag": "strong",
+    "text": "Memory Update"
+  },
+  {
+    "id": "reader:agents:078",
+    "tag": "p",
+    "text": "Integrate new information by adding, revising, deleting, or ignoring memories."
+  },
+  {
+    "id": "reader:agents:079",
+    "tag": "p",
+    "text": "A straightforward memory system can simply retrieve related content and store newly extracted facts. The paper emphasizes that this becomes difficult as experience accumulates: the memory bank may contain redundant, outdated, or contradictory information. A more selective system treats memory maintenance as an operation-selection problem:"
+  },
+  {
+    "id": "reader:agents:080",
+    "tag": "p",
+    "text": "These operations create a new memory, revise an existing one, remove an outdated or contradictory one, or leave the memory bank unchanged."
+  },
+  {
+    "id": "reader:agents:081",
+    "tag": "p",
+    "text": "Recent work such as Memory-R1 turns the memory manager itself into a policy optimized by RL [25]. Given an extracted memory and the old memory bank, the manager chooses both an operation and the updated memory content:"
+  },
+  {
+    "id": "reader:agents:082",
+    "tag": "p",
+    "text": "Here, \\(o\\) is the selected memory operation and \\(m'\\) is the updated memory content. The reward can be defined by downstream task performance, for example \\(R_{\\mathrm{answer}}=\\mathrm{EM}(y_{\\mathrm{pred}},y_{\\mathrm{gold}})\\)."
+  },
+  {
+    "id": "reader:agents:083",
+    "tag": "p",
+    "text": "This avoids manually labeling every memory operation. If the updated memory helps the agent answer a future task correctly, the memory manager receives positive feedback; if it hurts the downstream answer, the operation is discouraged. The paper also notes a longer-horizon challenge: some memories may not be useful immediately but can help future tasks, so memory construction itself can be formulated as a sequential decision problem [26]."
+  },
+  {
+    "id": "reader:agents:084",
+    "tag": "h3",
+    "text": "6.4.2 Skill Optimization"
+  },
+  {
+    "id": "reader:agents:085",
+    "tag": "p",
+    "text": "Skill optimization turns repeated successful behaviors into reusable skills. Compared with memory, which stores concrete information from past interactions, a skill is a higher-level instruction package: it can describe when to use a behavior, what workflow to follow, which tools are needed, and how to verify the final result."
+  },
+  {
+    "id": "reader:agents:086",
+    "tag": "strong",
+    "text": "Skill form."
+  },
+  {
+    "id": "reader:agents:087",
+    "tag": "p",
+    "text": "During execution, the agent can be given descriptions of available skills and then select the ones most relevant to the current task. The paper writes this retrieval step as:"
+  },
+  {
+    "id": "reader:agents:088",
+    "tag": "p",
+    "text": "\\(\\mathcal{S}\\) is the skill bank, \\(\\mathrm{Score}(x,s_i)\\) measures relevance between the task and a skill, and \\(\\mathcal{S}^{*}\\) is the selected skill set."
+  },
+  {
+    "id": "reader:agents:089",
+    "tag": "p",
+    "text": "Manually writing skills can work, but the paper points out that skill quality depends heavily on human design choices. A skill that looks well structured may still fail when another agent tries to use it. SkillRL addresses this by optimizing skill generation according to whether the resulting skills improve actual agent performance [27]."
+  },
+  {
+    "id": "reader:agents:090",
+    "tag": "figcaption",
+    "text": "Skill optimization converts collected trajectories into reusable skills for future RL training."
+  },
+  {
+    "id": "reader:agents:091",
+    "tag": "strong",
+    "text": "Collect"
+  },
+  {
+    "id": "reader:agents:092",
+    "tag": "p",
+    "text": "Gather successful and failed trajectories from environments."
+  },
+  {
+    "id": "reader:agents:093",
+    "tag": "strong",
+    "text": "Abstract"
+  },
+  {
+    "id": "reader:agents:094",
+    "tag": "p",
+    "text": "Extract reusable skills and initialize a skill bank."
+  },
+  {
+    "id": "reader:agents:095",
+    "tag": "strong",
+    "text": "Guide"
+  },
+  {
+    "id": "reader:agents:096",
+    "tag": "p",
+    "text": "Retrieve relevant skills to guide RL exploration and planning."
+  },
+  {
+    "id": "reader:agents:097",
+    "tag": "strong",
+    "text": "Refine"
+  },
+  {
+    "id": "reader:agents:098",
+    "tag": "p",
+    "text": "Use new trajectories to discover new skills or improve old ones."
+  },
+  {
+    "id": "reader:agents:099",
+    "tag": "p",
+    "text": "This creates a recursive loop. The skill bank gives the agent high-level behavioral priors for RL training, while the improved agent generates better trajectories that further refine the skill bank. In this sense, skill optimization compresses low-level interaction experience into reusable capabilities that can transfer across tasks."
+  },
+  {
+    "id": "reader:agents:100",
+    "tag": "h3",
+    "text": "6.4.3 Trajectory Refinement"
+  },
+  {
+    "id": "reader:agents:101",
+    "tag": "p",
+    "text": "Trajectory refinement uses feedback from an attempted solution to revise the agent's later behavior. Unlike memory management and skill optimization, which store or abstract experience for future tasks, refinement directly edits the current or next trajectory. This is especially natural for agents because tool execution results and environment states provide feedback during the interaction itself."
+  },
+  {
+    "id": "reader:agents:102",
+    "tag": "strong",
+    "text": "Task"
+  },
+  {
+    "id": "reader:agents:103",
+    "tag": "p",
+    "text": "Start from a problem or environment goal."
+  },
+  {
+    "id": "reader:agents:104",
+    "tag": "strong",
+    "text": "Initial Trajectory"
+  },
+  {
+    "id": "reader:agents:105",
+    "tag": "p",
+    "text": "Generate the first reasoning, planning, or tool-use attempt."
+  },
+  {
+    "id": "reader:agents:106",
+    "tag": "strong",
+    "text": "Feedback"
+  },
+  {
+    "id": "reader:agents:107",
+    "tag": "p",
+    "text": "Receive a verifier, evaluator, tool, or environment signal."
+  },
+  {
+    "id": "reader:agents:108",
+    "tag": "strong",
+    "text": "Reflection"
+  },
+  {
+    "id": "reader:agents:109",
+    "tag": "p",
+    "text": "Turn the feedback into an error analysis or improvement strategy."
+  },
+  {
+    "id": "reader:agents:110",
+    "tag": "strong",
+    "text": "Refined Trajectory"
+  },
+  {
+    "id": "reader:agents:111",
+    "tag": "p",
+    "text": "Use the reflection to produce a better subsequent attempt."
+  },
+  {
+    "id": "reader:agents:112",
+    "tag": "p",
+    "text": "Reflexion is a representative prompting-based approach: the agent produces an initial trajectory, receives evaluator feedback, writes a reflection, and uses that reflection in subsequent attempts [20]. The paper connects this to step-level feedback as well: outcome-level feedback may only say that the final answer failed, while step-level feedback can identify where the trajectory went wrong and how the agent should revise it."
+  },
+  {
+    "id": "reader:agents:113",
+    "tag": "p",
+    "text": "Prompt-based refinement is useful, but the paper notes two limitations. First, it depends on the pretrained model's native ability to interpret feedback and revise its behavior. Second, it often helps only the current interaction, without turning failed trajectories into transferable experience. Recent work therefore trains agents to acquire refinement ability more explicitly, either through refinement tuning or exploration-based trajectory optimization [28][29]."
+  },
+  {
+    "id": "reader:agents:114",
+    "tag": "strong",
+    "text": "In-context policy improvement."
+  },
+  {
+    "id": "reader:agents:115",
+    "tag": "h3",
+    "text": "Agentic Takeaway"
+  },
+  {
+    "id": "reader:agents:116",
+    "tag": "p",
+    "text": "Learning from agentic experience is not one mechanism. Memory keeps useful facts and episodes, skills compress repeated trajectories into workflows, and refinement turns feedback into improved attempts. Together, they let agents use experience as more than a static dataset."
+  },
+  {
+    "id": "reader:agents:117",
+    "tag": "text",
+    "text": "In the paper's example, a reasoning skill contains a name, a task description, an explicit workflow, tool choices, a verification checklist, and an output style. The point is not only remembering a past trajectory, but abstracting it into a reusable procedure."
+  },
+  {
+    "id": "reader:agents:118",
+    "tag": "text",
+    "text": "The paper frames trajectory refinement as close to in-context RL: the agent may not update model parameters, but it updates its context with feedback and reflection, which changes later decisions inside the same interaction."
+  }
+]

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "index:materials:000",
+    "tag": "h2",
+    "text": "Companion Materials"
+  },
+  {
+    "id": "index:materials:001",
+    "tag": "span",
+    "text": "Online Reader"
+  },
+  {
+    "id": "index:materials:002",
+    "tag": "p",
+    "text": "A structured HTML reading path aligned with the tutorial's current chapter order, with summaries, formulas, references, and selected figures."
+  },
+  {
+    "id": "index:materials:003",
+    "tag": "span",
+    "text": "Formula Cheat Sheet"
+  },
+  {
+    "id": "index:materials:004",
+    "tag": "p",
+    "text": "A one-page reference for the core objectives and estimators."
+  },
+  {
+    "id": "index:materials:005",
+    "tag": "span",
+    "text": "Glossary"
+  },
+  {
+    "id": "index:materials:006",
+    "tag": "p",
+    "text": "Unified abbreviations, notation, and short definitions for RL, reward modeling, reasoning, and agent terminology."
+  },
+  {
+    "id": "index:materials:007",
+    "tag": "span",
+    "text": "Systems & Datasets"
+  },
+  {
+    "id": "index:materials:008",
+    "tag": "p",
+    "text": "A compact starting point for frameworks, preference data, reasoning data, and agent environments."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:mcts:000",
+    "tag": "p",
+    "text": "Reasoning search"
+  },
+  {
+    "id": "cheatsheet:mcts:001",
+    "tag": "h2",
+    "text": "UCT Selection in MCTS"
+  },
+  {
+    "id": "cheatsheet:mcts:002",
+    "tag": "p",
+    "text": "Here, \\(\\bar{\\mathbf{y}}_k\\) is a candidate reasoning step, \\(N_p\\) is the parent-node visit count, \\(N_{\\bar{\\mathbf{y}}_k}\\) is the child-node visit count, and \\(c\\) balances exploitation and exploration."
+  },
+  {
+    "id": "cheatsheet:mcts:003",
+    "tag": "p",
+    "text": "MCTS balances exploiting promising reasoning steps and exploring under-visited alternatives. This is a useful mental model for verifier-guided reasoning."
+  }
+]

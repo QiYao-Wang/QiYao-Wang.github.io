@@ -1,0 +1,57 @@
+[
+  {
+    "id": "glossary:multimodal:000",
+    "tag": "h2",
+    "text": "Multimodal"
+  },
+  {
+    "id": "glossary:multimodal:001",
+    "tag": "p",
+    "text": "[1] Unified Reward Model for Multimodal Understanding and Generation arXiv 2025 paper, Yibin Wang, Yuhang Zang et al."
+  },
+  {
+    "id": "glossary:multimodal:002",
+    "tag": "p",
+    "text": "[2] RoVRM: A Robust Visual Reward Model Optimized via Auxiliary Textual Preference Data AAAI 2025 paper, Chenglong Wang, Yang Gan et al."
+  },
+  {
+    "id": "glossary:multimodal:003",
+    "tag": "p",
+    "text": "[1] DPOK: Reinforcement Learning for Fine-Tuning Text-to-Image Diffusion Models NeurIPS 2023 paper, Ying Fan, Olivia Watkins et al."
+  },
+  {
+    "id": "glossary:multimodal:004",
+    "tag": "p",
+    "text": "[1] Flow-GRPO: Training Flow Matching Models via Online RL NeurIPS 2025 paper, Jie Liu, Jiajun Wu et al."
+  },
+  {
+    "id": "glossary:multimodal:005",
+    "tag": "text",
+    "text": "Visual Reward Model"
+  },
+  {
+    "id": "glossary:multimodal:006",
+    "tag": "text",
+    "text": "A reward model that evaluates text responses or generated content with respect to visual inputs, prompts, or visual preferences. It extends RLHF-style feedback to settings where the model must understand images as well as language."
+  },
+  {
+    "id": "glossary:multimodal:007",
+    "tag": "text",
+    "text": "Diffusion RL"
+  },
+  {
+    "id": "glossary:multimodal:008",
+    "tag": "text",
+    "text": "Reward optimization for diffusion generators, where the denoising process is treated as a trajectory and the final sample receives reward. This lets image generators optimize criteria such as prompt satisfaction or human preference."
+  },
+  {
+    "id": "glossary:multimodal:009",
+    "tag": "text",
+    "text": "Flow Matching RL"
+  },
+  {
+    "id": "glossary:multimodal:010",
+    "tag": "text",
+    "text": "Reward optimization for flow matching models, often by discretizing the continuous generation path into decision steps. Stochastic sampling can be introduced so policy-gradient or GRPO-style methods can explore trajectories."
+  }
+]

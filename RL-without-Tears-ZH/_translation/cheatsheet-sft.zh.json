@@ -1,0 +1,6 @@
+{
+  "cheatsheet:sft:000": "基线",
+  "cheatsheet:sft:001": "监督微调（Supervised Fine-Tuning）",
+  "cheatsheet:sft:002": "这里，\\(\\mathbf{x}\\) 是输入序列，\\(\\mathbf{y}=y_1,\\ldots,y_T\\) 是目标输出序列，模型根据输入和此前的目标 token 预测 \\(y_t\\)。",
+  "cheatsheet:sft:003": "SFT 最大化示范输出的似然，为偏好学习或 RL 优化提供初始策略。"
+}

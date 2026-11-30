@@ -1,0 +1,6 @@
+{
+  "cheatsheet:reward-shaping:000": "更密集的反馈",
+  "cheatsheet:reward-shaping:001": "奖励塑形（Reward Shaping）",
+  "cheatsheet:reward-shaping:002": "这里，\\(r'_t\\) 是塑形后的奖励，\\(r_t\\) 是原始奖励，\\(\\Phi\\) 是用于构造额外反馈项的势函数。",
+  "cheatsheet:reward-shaping:003": "塑形加入中间奖励信号。基于势函数的塑形很有用，因为它可以在保持目标最优策略的同时提供更密集的反馈。"
+}

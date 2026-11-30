@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:pretraining:000",
+    "tag": "p",
+    "text": "LLM foundation"
+  },
+  {
+    "id": "cheatsheet:pretraining:001",
+    "tag": "h2",
+    "text": "Pre-training Objective"
+  },
+  {
+    "id": "cheatsheet:pretraining:002",
+    "tag": "p",
+    "text": "\\(\\mathcal{S}_{\\mathrm{pre}}\\) is the pre-training corpus and \\(\\hat{\\theta}\\) denotes the optimized pretrained parameters."
+  },
+  {
+    "id": "cheatsheet:pretraining:003",
+    "tag": "p",
+    "text": "Pre-training teaches general language modeling from unlabeled text. Later stages adapt this base model toward instruction following and reward-seeking behavior."
+  }
+]

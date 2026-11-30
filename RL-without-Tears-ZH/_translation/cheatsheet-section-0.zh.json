@@ -1,0 +1,5 @@
+{
+  "cheatsheet:section-0:000": "配套资料",
+  "cheatsheet:section-0:001": "RL 公式速查",
+  "cheatsheet:section-0:002": "本页汇集教程主线中出现的公式：LLM 下一 token 建模、LLM 与策略的映射、策略梯度更新、方差降低、PPO 式 RLHF、奖励建模、直接偏好学习，以及向推理、智能体和多模态生成的扩展。适合阅读对应章节后快速查阅；完整推导仍以论文为准。"
+}

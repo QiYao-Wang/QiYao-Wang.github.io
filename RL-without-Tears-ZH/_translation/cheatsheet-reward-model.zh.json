@@ -1,0 +1,6 @@
+{
+  "cheatsheet:reward-model:000": "偏好奖励",
+  "cheatsheet:reward-model:001": "成对奖励模型损失",
+  "cheatsheet:reward-model:002": "这里，\\(r_{\\phi}\\) 是奖励模型，\\(\\mathbf{x}\\) 是输入，\\(\\mathbf{y}_w\\) 是更受偏好的输出序列，\\(\\mathbf{y}_l\\) 是被拒绝的输出序列。",
+  "cheatsheet:reward-model:003": "奖励模型学习为更受偏好的回答赋予高于被拒绝回答的分数。"
+}

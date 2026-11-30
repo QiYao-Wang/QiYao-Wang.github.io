@@ -1,0 +1,8 @@
+{
+  "cheatsheet:multimodal:000": "超越文本",
+  "cheatsheet:multimodal:001": "多模态生成的 RL 目标",
+  "cheatsheet:multimodal:002": "这里，\\(\\mathbf{z}\\) 表示文本提示，\\(\\mathbf{x}_0\\) 是生成样本，\\(R_{\\mathrm{dm}}\\) 是用于评价该样本的奖励函数。",
+  "cheatsheet:multimodal:003": "对于图像生成，可以用对齐、审美、安全性或偏好奖励为最终样本评分，而去噪过程提供了需要优化的轨迹。",
+  "cheatsheet:multimodal:004": "这里遵循论文采用的 DPOK 式去噪轨迹表述；后续扩散 RL 变体可能修改正则化、参考模型或优势估计器。",
+  "cheatsheet:multimodal:005": "这里遵循 Flow-GRPO，将基于 ODE 的流匹配转化为适用于在线 RL 的随机 MDP；后续流匹配 RL 变体可能改变随机化转换或组相对更新。"
+}

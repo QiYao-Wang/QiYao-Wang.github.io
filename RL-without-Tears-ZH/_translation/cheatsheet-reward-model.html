@@ -1,0 +1,21 @@
+<section class="cheat-item" id="reward-model">
+          <p class="chapter-number" data-translation-key="cheatsheet:reward-model:000">Preference reward</p>
+          <h2 data-translation-key="cheatsheet:reward-model:001">Pairwise Reward Model Loss</h2>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{RM}}
+              =
+              -\log \sigma\left(r_{\phi}(\mathbf{x},\mathbf{y}_w)-r_{\phi}(\mathbf{x},\mathbf{y}_l)\right)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:reward-model:002">
+            Here, \(r_{\phi}\) is the reward model, \(\mathbf{x}\) is the input, \(\mathbf{y}_w\) is the preferred
+            output sequence, and \(\mathbf{y}_l\) is the rejected output sequence.
+          </p>
+          <p data-translation-key="cheatsheet:reward-model:003">
+            The reward model learns to assign a higher score to the preferred response than to the rejected
+            response.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,6 @@
+{
+  "cheatsheet:advantage:000": "降低方差",
+  "cheatsheet:advantage:001": "价值与优势（Value and Advantage）",
+  "cheatsheet:advantage:002": "这里，\\(Q(s,a)\\) 是在状态 \\(s\\) 执行动作 \\(a\\) 后的期望回报，\\(V(s)\\) 则是从该状态出发的基线期望回报。",
+  "cheatsheet:advantage:003": "优势衡量某个动作是否优于同一状态下的预期行为，能够降低奖励加权更新的方差。"
+}

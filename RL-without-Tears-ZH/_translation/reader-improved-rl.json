@@ -1,0 +1,677 @@
+[
+  {
+    "id": "reader:improved-rl:000",
+    "tag": "p",
+    "text": "Section 4"
+  },
+  {
+    "id": "reader:improved-rl:001",
+    "tag": "h2",
+    "text": "Improved RL for LLMs"
+  },
+  {
+    "id": "reader:improved-rl:002",
+    "tag": "p",
+    "text": "Section 3 builds the basic PPO-style RLHF workflow. Section 4 keeps the same workflow in view and asks what must be improved before it becomes practical at modern LLM scale. The discussion is organized around four pressure points: how to construct better rewards, how to estimate advantages without excessive variance or cost, how to spend less computation during online training, and when to replace the explicit reward-model-plus-RL pipeline with direct preference learning."
+  },
+  {
+    "id": "reader:improved-rl:003",
+    "tag": "th",
+    "text": "Problem"
+  },
+  {
+    "id": "reader:improved-rl:004",
+    "tag": "th",
+    "text": "Methods Discussed"
+  },
+  {
+    "id": "reader:improved-rl:005",
+    "tag": "th",
+    "text": "Main Benefit"
+  },
+  {
+    "id": "reader:improved-rl:006",
+    "tag": "td",
+    "text": "Sparse or weak rewards"
+  },
+  {
+    "id": "reader:improved-rl:007",
+    "tag": "td",
+    "text": "Reward shaping, rule-based rewards, process rewards."
+  },
+  {
+    "id": "reader:improved-rl:008",
+    "tag": "td",
+    "text": "Provides denser or more reliable feedback."
+  },
+  {
+    "id": "reader:improved-rl:009",
+    "tag": "td",
+    "text": "Reward model limitations"
+  },
+  {
+    "id": "reader:improved-rl:010",
+    "tag": "td",
+    "text": "Generative reward models, rubric-based rewards, reward evaluation."
+  },
+  {
+    "id": "reader:improved-rl:011",
+    "tag": "td",
+    "text": "Improves alignment and evaluation transparency."
+  },
+  {
+    "id": "reader:improved-rl:012",
+    "tag": "td",
+    "text": "Expensive or unstable critics"
+  },
+  {
+    "id": "reader:improved-rl:013",
+    "tag": "td",
+    "text": "TD, GAE, GRPO, value-free advantage estimation."
+  },
+  {
+    "id": "reader:improved-rl:014",
+    "tag": "td",
+    "text": "Improves the bias-variance and system-cost tradeoff."
+  },
+  {
+    "id": "reader:improved-rl:015",
+    "tag": "td",
+    "text": "Pipeline complexity"
+  },
+  {
+    "id": "reader:improved-rl:016",
+    "tag": "td",
+    "text": "DPO and related direct preference methods."
+  },
+  {
+    "id": "reader:improved-rl:017",
+    "tag": "td",
+    "text": "Optimizes from preference pairs without an explicit online RL loop."
+  },
+  {
+    "id": "reader:improved-rl:018",
+    "tag": "p",
+    "text": "The order of the chapter mirrors the training loop. It starts with the reward because the reward defines what the policy will learn. It then moves to advantage estimation because rewards must be converted into stable token-level updates. Efficiency comes next because sampling and scoring dominate practical cost. DPO is discussed last because it changes the pipeline itself."
+  },
+  {
+    "id": "reader:improved-rl:019",
+    "tag": "h3",
+    "text": "4.1 Advanced Reward Models"
+  },
+  {
+    "id": "reader:improved-rl:020",
+    "tag": "p",
+    "text": "Reward construction strongly determines what the policy learns. If the reward is sparse, noisy, biased, or vulnerable to exploitation, policy optimization may produce behavior that scores well without matching the true objective. Therefore, modern LLM RL places increasing emphasis on reward design."
+  },
+  {
+    "id": "reader:improved-rl:021",
+    "tag": "h3",
+    "text": "4.1.1 Automatic Preference Data Generation"
+  },
+  {
+    "id": "reader:improved-rl:022",
+    "tag": "p",
+    "text": "The first issue is data. Human preference labels are useful, but they are expensive and subjective. A scalable alternative is to ask a strong model or verifier to compare candidate outputs. In the homework-assistant example from the paper, the judge sees the input and two candidate answers, then selects the one that is more informative, accurate, clear, and helpful."
+  },
+  {
+    "id": "reader:improved-rl:023",
+    "tag": "p",
+    "text": "This makes preference data easier to scale because the system can generate both outputs and labels. However, the paper also stresses the risk: AI feedback can inherit position bias, judge-specific preferences, and mistakes in the judging prompt. In practice, prompt design, demonstrations, diverse candidate generation, and mixing human and AI feedback are used to improve the quality and diversity of generated preference data."
+  },
+  {
+    "id": "reader:improved-rl:024",
+    "tag": "h3",
+    "text": "4.1.2 Reward Shaping"
+  },
+  {
+    "id": "reader:improved-rl:025",
+    "tag": "p",
+    "text": "The second issue is sparsity. A standard reward model often gives only one score after the entire response is generated. This delayed reward is difficult to assign back to individual token decisions, especially for long reasoning traces or agent trajectories. Reward shaping addresses this by adding intermediate rewards that make the learning signal denser."
+  },
+  {
+    "id": "reader:improved-rl:026",
+    "tag": "p",
+    "text": "For example, an LLM can receive a delayed reward from a reward model at the end of the answer, while also receiving intermediate rewards for valid formatting, correct intermediate reasoning, or useful partial progress. The paper connects this idea to potential-based shaping:"
+  },
+  {
+    "id": "reader:improved-rl:027",
+    "tag": "p",
+    "text": "When the potential function is a value function, this form becomes closely related to advantage estimation. The important caveat is that shaping rewards must remain aligned with the final objective. Otherwise the model may optimize the intermediate signal instead of the behavior we actually want."
+  },
+  {
+    "id": "reader:improved-rl:028",
+    "tag": "h3",
+    "text": "4.1.3 Improved Reward Generalization"
+  },
+  {
+    "id": "reader:improved-rl:029",
+    "tag": "p",
+    "text": "The third issue is generalization. During RL, the policy changes and begins to generate outputs that may differ from the preference data used to train the reward model. A reward model that works well on a static validation set may still fail when the policy learns to exploit its weaknesses."
+  },
+  {
+    "id": "reader:improved-rl:030",
+    "tag": "p",
+    "text": "This failure mode is often called reward hacking or overoptimization: the reward model score improves, but the real quality of the model's behavior does not. The paper discusses several practical defenses. Ensembles combine multiple reward models to reduce single-model errors. Parameter freezing and regularization help preserve the general features of the underlying LLM. More diverse preference data reduces the chance that the reward model only works on a narrow distribution."
+  },
+  {
+    "id": "reader:improved-rl:031",
+    "tag": "strong",
+    "text": "Failure mode to watch."
+  },
+  {
+    "id": "reader:improved-rl:032",
+    "tag": "h3",
+    "text": "4.1.4 Generative Reward Models"
+  },
+  {
+    "id": "reader:improved-rl:033",
+    "tag": "p",
+    "text": "Conventional reward models usually assign scalar scores to outputs. Generative reward models instead formulate preference judgment as a language modeling task. The model receives the prompt, input, and candidate outputs, and generates a label or judgment token [6]."
+  },
+  {
+    "id": "reader:improved-rl:034",
+    "tag": "figcaption",
+    "text": "Generative reward models predict preference labels with an LLM-style generation objective."
+  },
+  {
+    "id": "reader:improved-rl:035",
+    "tag": "p",
+    "text": "This formulation can leverage the reasoning ability and instruction-following behavior of LLMs. It is especially useful when evaluation requires comparing responses with nuanced criteria rather than only assigning an independent scalar score."
+  },
+  {
+    "id": "reader:improved-rl:036",
+    "tag": "h3",
+    "text": "4.1.5 Rubric-based Reward Models"
+  },
+  {
+    "id": "reader:improved-rl:037",
+    "tag": "p",
+    "text": "Rubric-based reward models make evaluation criteria explicit. Instead of asking for a single opaque preference, a rubric specifies dimensions such as correctness, completeness, instruction following, safety, style, and evidence. The reward model then evaluates responses according to these criteria."
+  },
+  {
+    "id": "reader:improved-rl:038",
+    "tag": "p",
+    "text": "Rubrics can be holistic, criterion-wise, checklist-based, or hierarchical. A holistic rubric gives an overall judgment based on several criteria. A criterion-wise rubric scores each dimension separately. A checklist rubric decomposes evaluation into atomic conditions. A hierarchical rubric organizes criteria across multiple levels."
+  },
+  {
+    "id": "reader:improved-rl:039",
+    "tag": "figcaption",
+    "text": "Rubrics can be generated externally or self-generated by the reward model."
+  },
+  {
+    "id": "reader:improved-rl:040",
+    "tag": "p",
+    "text": "Rubric generation can be manual or automatic. Automatic rubric generation is attractive because it adapts evaluation criteria to each input. The paper also discusses rubric optimization, where rubrics are refined through preference data or RL so that they better distinguish high-quality responses [7]."
+  },
+  {
+    "id": "reader:improved-rl:041",
+    "tag": "h3",
+    "text": "4.1.6 Reward Model Evaluation"
+  },
+  {
+    "id": "reader:improved-rl:042",
+    "tag": "p",
+    "text": "Evaluating reward models is difficult because a reward model is not the final application. It is used to train or select policies. A reward model may perform well on static preference prediction but still fail when a policy learns to exploit it during optimization."
+  },
+  {
+    "id": "reader:improved-rl:043",
+    "tag": "p",
+    "text": "The paper summarizes three evaluation paradigms. RL-based evaluation uses each reward model to train a policy and compares the resulting policies on downstream benchmarks. Pairwise ranking evaluation checks whether the reward model assigns a higher score to the preferred response. Listwise ranking evaluation asks the reward model to select the best response from multiple candidates [8]."
+  },
+  {
+    "id": "reader:improved-rl:044",
+    "tag": "figcaption",
+    "text": "Reward model evaluation can measure downstream RL performance, pairwise ranking, or listwise selection."
+  },
+  {
+    "id": "reader:improved-rl:045",
+    "tag": "p",
+    "text": "These evaluations answer different questions. Pairwise and listwise ranking are more efficient to scale. RL-based evaluation is more expensive, but it measures the reward model in the setting where it will actually be used. In practice, both static and downstream evaluations are useful."
+  },
+  {
+    "id": "reader:improved-rl:046",
+    "tag": "h3",
+    "text": "4.2 Better Advantage Estimation"
+  },
+  {
+    "id": "reader:improved-rl:047",
+    "tag": "p",
+    "text": "After improving reward construction, the next question is how to turn those rewards into policy updates. Advantage estimation balances bias and variance in policy optimization. Monte Carlo estimates can be less biased because they use observed returns, but they often have high variance. Temporal-difference methods reduce variance by bootstrapping from value estimates, but they may introduce bias."
+  },
+  {
+    "id": "reader:improved-rl:048",
+    "tag": "h3",
+    "text": "4.2.1 Temporal Difference-based Advantage Estimation"
+  },
+  {
+    "id": "reader:improved-rl:049",
+    "tag": "p",
+    "text": "The basic Monte Carlo advantage in Section 3 uses the observed future return minus a value baseline. This is intuitive, but long LLM outputs make the observed return noisy. Temporal-difference estimation replaces a full future return with a one-step target: immediate reward plus the value of the next state. This makes the estimate less noisy because it bootstraps from the value model instead of waiting for the whole trajectory."
+  },
+  {
+    "id": "reader:improved-rl:050",
+    "tag": "p",
+    "text": "Here, \\(\\delta_t\\) is the temporal-difference residual. It measures whether the observed transition was better or worse than the value model expected."
+  },
+  {
+    "id": "reader:improved-rl:051",
+    "tag": "p",
+    "text": "The tradeoff is bias: if the value model is inaccurate, the bootstrapped target can be wrong. This is why advantage estimation is usually presented as a bias-variance problem rather than a single best formula."
+  },
+  {
+    "id": "reader:improved-rl:052",
+    "tag": "h3",
+    "text": "4.2.2 Generalized Advantage Estimation"
+  },
+  {
+    "id": "reader:improved-rl:053",
+    "tag": "p",
+    "text": "Generalized advantage estimation combines these ideas through a tunable tradeoff. In LLM training, the problem is complicated by long sequences and delayed rewards. A separate critic can estimate token-level values, but training a reliable critic for language can be expensive and unstable [9]."
+  },
+  {
+    "id": "reader:improved-rl:054",
+    "tag": "p",
+    "text": "\\(\\lambda\\) controls how much future temporal-difference information is mixed into the current advantage. Smaller values rely more on short-horizon bootstrapping; larger values behave more like Monte Carlo returns."
+  },
+  {
+    "id": "reader:improved-rl:055",
+    "tag": "h3",
+    "text": "4.2.3 Group Relative Policy Optimization"
+  },
+  {
+    "id": "reader:improved-rl:056",
+    "tag": "p",
+    "text": "GRPO addresses the cost and instability of a separate critic by estimating advantages from a group of responses sampled for the same prompt. Instead of relying on a learned value model, it normalizes rewards within the group. A response is considered good if it performs better than other sampled responses to the same input [10]."
+  },
+  {
+    "id": "reader:improved-rl:057",
+    "tag": "figcaption",
+    "text": "GRPO estimates relative advantages from a group of sampled responses."
+  },
+  {
+    "id": "reader:improved-rl:058",
+    "tag": "p",
+    "text": "Here, \\(G\\) is the number of sampled outputs in the group, and \\(A_{i,t}^{\\mathrm{GRPO}}\\) is the group-relative advantage used for the \\(i\\)-th output."
+  },
+  {
+    "id": "reader:improved-rl:059",
+    "tag": "p",
+    "text": "This method is well suited to reasoning tasks, where multiple candidate solutions can be generated and scored by a verifier. The group provides a natural baseline. Removing the critic can simplify training and reduce computational cost."
+  },
+  {
+    "id": "reader:improved-rl:060",
+    "tag": "th",
+    "text": "Estimator"
+  },
+  {
+    "id": "reader:improved-rl:061",
+    "tag": "th",
+    "text": "Uses"
+  },
+  {
+    "id": "reader:improved-rl:062",
+    "tag": "th",
+    "text": "Tradeoff"
+  },
+  {
+    "id": "reader:improved-rl:063",
+    "tag": "td",
+    "text": "Monte Carlo"
+  },
+  {
+    "id": "reader:improved-rl:064",
+    "tag": "td",
+    "text": "Observed complete returns."
+  },
+  {
+    "id": "reader:improved-rl:065",
+    "tag": "td",
+    "text": "Low bias, high variance."
+  },
+  {
+    "id": "reader:improved-rl:066",
+    "tag": "td",
+    "text": "Temporal Difference"
+  },
+  {
+    "id": "reader:improved-rl:067",
+    "tag": "td",
+    "text": "Immediate reward plus next value."
+  },
+  {
+    "id": "reader:improved-rl:068",
+    "tag": "td",
+    "text": "Lower variance, possible bias."
+  },
+  {
+    "id": "reader:improved-rl:069",
+    "tag": "td",
+    "text": "GAE"
+  },
+  {
+    "id": "reader:improved-rl:070",
+    "tag": "td",
+    "text": "Recursive TD errors with gamma and lambda."
+  },
+  {
+    "id": "reader:improved-rl:071",
+    "tag": "td",
+    "text": "Adjustable bias-variance balance."
+  },
+  {
+    "id": "reader:improved-rl:072",
+    "tag": "td",
+    "text": "GRPO"
+  },
+  {
+    "id": "reader:improved-rl:073",
+    "tag": "td",
+    "text": "Relative rewards within a sampled group."
+  },
+  {
+    "id": "reader:improved-rl:074",
+    "tag": "td",
+    "text": "Avoids a separate value model."
+  },
+  {
+    "id": "reader:improved-rl:075",
+    "tag": "h3",
+    "text": "4.3 Efficient RL Methods"
+  },
+  {
+    "id": "reader:improved-rl:076",
+    "tag": "p",
+    "text": "Even with better rewards and advantages, RL post-training remains expensive. The cost is not only the optimizer step. A training loop must repeatedly generate rollouts, score them, estimate advantages, update the policy, and often keep several models in memory at the same time. For LLMs, this becomes a time-efficiency problem and a space-efficiency problem: we want to reach the desired RL performance with less wall-clock time, fewer sampled tokens, fewer reward-model calls, and lower memory pressure."
+  },
+  {
+    "id": "reader:improved-rl:077",
+    "tag": "p",
+    "text": "This section focuses on two practical sources of waste. The first is sampling. Every prompt in the RL dataset may require autoregressive generation, and large-scale RL can repeat this process for many training steps. The second is reward computation. A reliable reward model may itself be a large LLM, so scoring every rollout can be expensive. Efficient RL methods therefore ask a simple question: which parts of the loop are truly needed for learning, and which parts can be skipped, approximated, or replaced with cheaper signals?"
+  },
+  {
+    "id": "reader:improved-rl:078",
+    "tag": "th",
+    "text": "Cost Source"
+  },
+  {
+    "id": "reader:improved-rl:079",
+    "tag": "th",
+    "text": "Why It Is Expensive"
+  },
+  {
+    "id": "reader:improved-rl:080",
+    "tag": "th",
+    "text": "Efficiency Strategy"
+  },
+  {
+    "id": "reader:improved-rl:081",
+    "tag": "td",
+    "text": "Rollout sampling"
+  },
+  {
+    "id": "reader:improved-rl:082",
+    "tag": "td",
+    "text": "The policy must generate tokens autoregressively before rewards are available."
+  },
+  {
+    "id": "reader:improved-rl:083",
+    "tag": "td",
+    "text": "Use inference acceleration or sample only prompts that need exploration."
+  },
+  {
+    "id": "reader:improved-rl:084",
+    "tag": "td",
+    "text": "Reward scoring"
+  },
+  {
+    "id": "reader:improved-rl:085",
+    "tag": "td",
+    "text": "Large reward models add extra forward passes for every sampled output."
+  },
+  {
+    "id": "reader:improved-rl:086",
+    "tag": "td",
+    "text": "Use rules, verifiers, smaller reward models, distillation, pruning, or mixture-of-experts designs."
+  },
+  {
+    "id": "reader:improved-rl:087",
+    "tag": "td",
+    "text": "Auxiliary models"
+  },
+  {
+    "id": "reader:improved-rl:088",
+    "tag": "td",
+    "text": "PPO-style training may keep policy, reference, reward, and value models active."
+  },
+  {
+    "id": "reader:improved-rl:089",
+    "tag": "td",
+    "text": "Remove or simplify components when possible, as in value-free advantage methods or direct preference methods."
+  },
+  {
+    "id": "reader:improved-rl:090",
+    "tag": "td",
+    "text": "Uninformative prompts"
+  },
+  {
+    "id": "reader:improved-rl:091",
+    "tag": "td",
+    "text": "Some prompts are already solved, while others are too hard at the current stage."
+  },
+  {
+    "id": "reader:improved-rl:092",
+    "tag": "td",
+    "text": "Prioritize prompts whose rewards indicate room for useful improvement."
+  },
+  {
+    "id": "reader:improved-rl:093",
+    "tag": "h3",
+    "text": "4.3.1 Dynamic Sampling"
+  },
+  {
+    "id": "reader:improved-rl:094",
+    "tag": "p",
+    "text": "Sampling is one of the main costs of RL for LLMs because the policy must autoregressively generate outputs before they can be scored. Dynamic sampling asks whether every prompt really needs the same amount of exploration. If the current policy already gives a high-reward answer to a prompt, further sampling may be wasteful. If a prompt is too difficult and consistently receives very low rewards, repeated exploration may also be inefficient."
+  },
+  {
+    "id": "reader:improved-rl:095",
+    "tag": "p",
+    "text": "From the inference side, many standard LLM acceleration techniques can reduce rollout time, such as KV caching, quantization, batching, and speculative decoding. Dynamic sampling is different: it reduces sampling from the RL training side by deciding which prompts deserve exploration in the first place. The motivation is that an SFT or pretrained policy is not a randomly initialized agent. For some prompts, it already produces a strong answer; for others, the current policy may be too weak to discover a useful trajectory without much more capability. Treating both cases equally wastes sampling budget."
+  },
+  {
+    "id": "reader:improved-rl:096",
+    "tag": "p",
+    "text": "A simple strategy is to first generate a greedy answer \\(\\hat{\\mathbf{y}}_k\\) for each prompt \\(\\mathbf{x}_k\\), then score that answer with a reward model:"
+  },
+  {
+    "id": "reader:improved-rl:097",
+    "tag": "p",
+    "text": "Here, \\(R_k\\) is the reward assigned to the current greedy output, \\(N\\) is the number of prompts in the input-only dataset \\(\\mathcal{S}_x\\), and \\(r_{\\mathrm{upper}}\\) is one possible upper threshold."
+  },
+  {
+    "id": "reader:improved-rl:098",
+    "tag": "p",
+    "text": "Prompts above the upper threshold can be skipped or sampled less often because the current policy is already doing well. A lower threshold \\(r_{\\mathrm{lower}}\\) can also be introduced. Prompts below this lower threshold may be deprioritized because the policy is unlikely to find a useful output at the current stage. The most valuable prompts often lie between the two thresholds:"
+  },
+  {
+    "id": "reader:improved-rl:099",
+    "tag": "p",
+    "text": "This middle region is where exploration is most likely to pay off. The model is not already perfect, but it is also not completely lost. Sampling multiple rollouts for these prompts can expose meaningful reward differences, which gives PPO, GRPO, or other RL optimizers a stronger learning signal per token generated."
+  },
+  {
+    "id": "reader:improved-rl:100",
+    "tag": "strong",
+    "text": "Exploration budget."
+  },
+  {
+    "id": "reader:improved-rl:101",
+    "tag": "p",
+    "text": "The tradeoff is that the thresholds become part of the training design. If \\(r_{\\mathrm{upper}}\\) is too low, the method may stop training on prompts that still have room to improve. If \\(r_{\\mathrm{lower}}\\) is too high, it may discard hard examples too aggressively and reduce robustness. In practice, dynamic sampling is often combined with periodic rescoring so that prompts can re-enter or leave the active set as the policy improves."
+  },
+  {
+    "id": "reader:improved-rl:102",
+    "tag": "h3",
+    "text": "4.3.2 Lightweight Reward Methods"
+  },
+  {
+    "id": "reader:improved-rl:103",
+    "tag": "p",
+    "text": "The second major cost is reward computation. In a standard RLHF loop, every sampled output must be passed to a reward model. If the reward model is large, this adds substantial inference cost on top of policy generation. Lightweight reward methods try to reduce that cost by replacing, complementing, or compressing the reward model."
+  },
+  {
+    "id": "reader:improved-rl:104",
+    "tag": "p",
+    "text": "Rule-based rewards are the clearest example. A math task can reward the correct final answer; a code task can reward passing tests; a formatting task can reward valid JSON with required fields. These rewards are fast, deterministic, and less vulnerable to reward-model miscalibration. They are especially useful in math, coding, formatting, and tool-use tasks, where correctness can sometimes be checked automatically."
+  },
+  {
+    "id": "reader:improved-rl:105",
+    "tag": "th",
+    "text": "Reward Type"
+  },
+  {
+    "id": "reader:improved-rl:106",
+    "tag": "th",
+    "text": "Example"
+  },
+  {
+    "id": "reader:improved-rl:107",
+    "tag": "th",
+    "text": "Strength"
+  },
+  {
+    "id": "reader:improved-rl:108",
+    "tag": "th",
+    "text": "Limitation"
+  },
+  {
+    "id": "reader:improved-rl:109",
+    "tag": "td",
+    "text": "Format rule"
+  },
+  {
+    "id": "reader:improved-rl:110",
+    "tag": "td",
+    "text": "Reward valid JSON containing required keys such as tip1, tip2, and tip3."
+  },
+  {
+    "id": "reader:improved-rl:111",
+    "tag": "td",
+    "text": "Cheap and exact."
+  },
+  {
+    "id": "reader:improved-rl:112",
+    "tag": "td",
+    "text": "Checks form, not necessarily substance."
+  },
+  {
+    "id": "reader:improved-rl:113",
+    "tag": "td",
+    "text": "Answer rule"
+  },
+  {
+    "id": "reader:improved-rl:114",
+    "tag": "td",
+    "text": "Reward a math response if the final answer matches the verified solution."
+  },
+  {
+    "id": "reader:improved-rl:115",
+    "tag": "td",
+    "text": "Reliable when answers are checkable."
+  },
+  {
+    "id": "reader:improved-rl:116",
+    "tag": "td",
+    "text": "Can be sparse and may miss reasoning quality."
+  },
+  {
+    "id": "reader:improved-rl:117",
+    "tag": "td",
+    "text": "Execution verifier"
+  },
+  {
+    "id": "reader:improved-rl:118",
+    "tag": "td",
+    "text": "Reward code that passes unit tests or a tool call that reaches the correct environment state."
+  },
+  {
+    "id": "reader:improved-rl:119",
+    "tag": "td",
+    "text": "Measures real task success."
+  },
+  {
+    "id": "reader:improved-rl:120",
+    "tag": "td",
+    "text": "Requires a trustworthy execution environment."
+  },
+  {
+    "id": "reader:improved-rl:121",
+    "tag": "td",
+    "text": "Small reward model"
+  },
+  {
+    "id": "reader:improved-rl:122",
+    "tag": "td",
+    "text": "Distill or prune a larger reward model for faster scoring."
+  },
+  {
+    "id": "reader:improved-rl:123",
+    "tag": "td",
+    "text": "Keeps some flexibility of learned preference judgment."
+  },
+  {
+    "id": "reader:improved-rl:124",
+    "tag": "td",
+    "text": "May inherit errors or lose nuance."
+  },
+  {
+    "id": "reader:improved-rl:125",
+    "tag": "p",
+    "text": "The main benefit of rules is stability. Because the reward is predefined, the policy cannot exploit hidden quirks of a learned reward model in the same way. However, rule-based rewards only work when the target behavior can be described by reliable checks. A JSON validity reward can enforce structure, but it cannot guarantee that the tips are actually useful. A final-answer reward can verify correctness, but it may not explain which reasoning step went wrong. This is why lightweight rewards are often strongest when combined with process rewards, verifiers, or occasional learned reward-model checks."
+  },
+  {
+    "id": "reader:improved-rl:126",
+    "tag": "p",
+    "text": "For broader preference alignment, learned reward models are still useful because the desired behavior is often too nuanced for simple rules. In that case, efficiency can come from making the reward model cheaper rather than removing it. Distillation can train a smaller reward model to imitate a larger one. Pruning and quantization can reduce inference cost. Mixture-of-experts reward models can activate only part of the model for each example. These approaches preserve more flexibility than hand-written rules, but they still require evaluation because a cheaper reward model may be less calibrated or less robust."
+  },
+  {
+    "id": "reader:improved-rl:127",
+    "tag": "h3",
+    "text": "Efficiency Takeaway"
+  },
+  {
+    "id": "reader:improved-rl:128",
+    "tag": "p",
+    "text": "Efficient RL is about spending the training budget where it produces learning signal. Dynamic sampling reduces unnecessary rollouts; lightweight rewards reduce unnecessary reward-model computation; and value-free or direct preference methods simplify expensive parts of the training loop."
+  },
+  {
+    "id": "reader:improved-rl:129",
+    "tag": "h3",
+    "text": "4.4 Direct Preference Optimization"
+  },
+  {
+    "id": "reader:improved-rl:130",
+    "tag": "p",
+    "text": "The chapter ends with a method that changes the workflow more fundamentally. DPO offers a different approach to preference learning: instead of training a reward model and then applying RL, it optimizes the policy directly from preference pairs. This makes training closer to supervised learning and removes the need for an explicit online RL loop in the basic formulation [11]."
+  },
+  {
+    "id": "reader:improved-rl:131",
+    "tag": "figcaption",
+    "text": "PPO uses preference data to train a reward model; DPO trains the policy directly from preference data."
+  },
+  {
+    "id": "reader:improved-rl:132",
+    "tag": "p",
+    "text": "DPO simplifies the pipeline and is often more straightforward to implement. However, it is usually based on fixed preference data, while RL methods can continue sampling from the current policy and learning from newly generated behavior. PPO-style RL and DPO-style preference optimization therefore represent different tradeoffs between exploration, simplicity, and system cost."
+  },
+  {
+    "id": "reader:improved-rl:133",
+    "tag": "text",
+    "text": "If the reward is more easily exploited than the intended behavior is learned, policy optimization can improve reward model scores while degrading actual usefulness."
+  },
+  {
+    "id": "reader:improved-rl:134",
+    "tag": "text",
+    "text": "Dynamic sampling does not make generation free. It changes where the generation budget is spent: fewer rollouts on prompts with little expected learning value, and more rollouts on prompts where sampled outputs can meaningfully differ in reward."
+  }
+]

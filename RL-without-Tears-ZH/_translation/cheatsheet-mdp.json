@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:mdp:000",
+    "tag": "p",
+    "text": "RL foundation"
+  },
+  {
+    "id": "cheatsheet:mdp:001",
+    "tag": "h2",
+    "text": "MDP Policy Objective"
+  },
+  {
+    "id": "cheatsheet:mdp:002",
+    "tag": "p",
+    "text": "A trajectory is \\(\\tau=(s_0,a_0,s_1,a_1,\\ldots,s_{H-1},a_{H-1})\\), and \\(H\\) is the trajectory length."
+  },
+  {
+    "id": "cheatsheet:mdp:003",
+    "tag": "p",
+    "text": "In LLM RL, a trajectory may be a completion, reasoning trace, tool-use interaction, or multimodal generation path."
+  }
+]

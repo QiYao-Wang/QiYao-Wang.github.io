@@ -1,0 +1,7 @@
+{
+  "cheatsheet:policy-gradient:000": "策略优化",
+  "cheatsheet:policy-gradient:001": "策略梯度（Policy Gradient）",
+  "cheatsheet:policy-gradient:002": "这里，\\(J(\\theta)\\) 是策略目标，\\(\\tau\\) 是采样轨迹，\\(R(\\tau)\\) 是其累积奖励。",
+  "cheatsheet:policy-gradient:003": "论文中的 LLM 形式",
+  "cheatsheet:policy-gradient:004": "提高获得高奖励的采样轨迹的概率。奖励本身不必可微。"
+}

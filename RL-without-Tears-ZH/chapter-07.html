@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>多模态 RL · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="reader-en.html#multimodal">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="active" href="chapter-07.html" aria-current="page">7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">多模态强化学习（Multimodal RL）</a><a class="toc-h3" href="#multimodal-understanding">7.1 多模态理解模型</a><a class="toc-h3" href="#multimodal-generation">7.2 多模态生成模型</a><a class="toc-h3" href="#diffusion-models">7.2.1 扩散模型（Diffusion Models）</a><a class="toc-h3" href="#flow-matching">7.2.2 流匹配模型（Flow Matching Models）</a><a class="toc-h3" href="#section-5">核心要点</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="active" href="chapter-07.html" aria-current="page">7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">多模态强化学习（Multimodal RL）</a><a class="toc-h3" href="#multimodal-understanding">7.1 多模态理解模型</a><a class="toc-h3" href="#multimodal-generation">7.2 多模态生成模型</a><a class="toc-h3" href="#diffusion-models">7.2.1 扩散模型（Diffusion Models）</a><a class="toc-h3" href="#flow-matching">7.2.2 流匹配模型（Flow Matching Models）</a><a class="toc-h3" href="#section-5">核心要点</a></details><section class="chapter" id="multimodal">
+          <p class="chapter-number">第 7 章</p>
+          <h2 id="section-0">多模态强化学习（Multimodal RL）</h2>
+          <p>第 7 章将 RL 扩展到纯文本 LLM 之外。之所以把本章放在推理与智能体之后，是因为同一种抽象现在必须适应模态的变化。多模态模型处理和生成文本、图像、视频与音频等信息。本章区分两种情况：多模态理解，即模型通常仍以非文本输入为条件生成文本；多模态生成，即模型合成图像或其他媒体。</p>
+          <p>尽管架构不同，核心 RL 模式相似：采样输出或生成轨迹，用奖励评价它们，再将模型更新到更受偏好的行为。变化的是评分对象以及轨迹的含义。对于视觉理解，轨迹仍可以是文本答案；对于图像生成，轨迹可能是去噪路径或离散化的流。</p>
+          <table class="concept-table">
+            <thead>
+              <tr>
+                <th>场景</th>
+                <th>策略视角</th>
+                <th>奖励关注点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>多模态理解</td><td>生成以视觉或多模态输入为依据的回答。</td><td>指令遵循、视觉忠实性、事实性、有用性与避免幻觉。</td></tr>
+              <tr><td>扩散生成</td><td>将去噪过程视为多步轨迹。</td><td>文图对齐、人类偏好、安全性或审美质量。</td></tr>
+              <tr><td>流匹配生成</td><td>将连续生成路径离散为决策步骤。</td><td>奖励最终生成样本，并优化生成过程。</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="multimodal-understanding">7.1 多模态理解模型</h3>
+          <p>多模态理解更接近 LLM 强化学习：模型需要基于非文本输入回答问题或遵循指令，但输出往往仍是文本。奖励可以评价指令遵循、视觉忠实性、事实正确性、有用性与避免幻觉。这要求奖励模型同时理解语言和视觉内容 <a class="citation" href="references.html#ref-21">[21]</a>。</p>
+          <p>从 RL 角度看，视觉语言模型与普通 LLM 很接近，因为输出通常仍是文本。状态现在同时包含文本指令和编码器生成的视觉表示，而动作仍然是下一个生成 token。因此，只要奖励模型能够评价文本是否以图像为依据，经过较小修改就可以复用 PPO 或 GRPO 式训练。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-visual-rm.gif" alt="Diagram showing visual reward model training">
+            <figcaption>视觉奖励模型可以通过连接文本偏好数据与视觉偏好数据的多个阶段进行训练。</figcaption>
+          </figure>
+          <p>论文将视觉奖励建模视为 RLHF 的自然延伸。偏好学习仍是核心，但评价输出时必须同时考虑指令和图像。这给数据收集、模型的视觉依据以及奖励泛化带来新的挑战。</p>
+          <p>由于视觉偏好数据成本较高，论文介绍了一种多阶段策略。首先，用大规模文本偏好数据预训练通用偏好判断能力；其次，用图像—描述偏好数据微调，缩小通用文本偏好与视觉指令遵循之间的任务差距；最后，用规模较小的视觉偏好数据微调，让奖励模型学会基于图像评价所需的实际模态依据。</p>
+          <p>这也解释了为什么多模态 RL 不只是算法问题。策略优化器可能已经很熟悉，但瓶颈往往在于构建能够可靠判断视觉事实、模态特有错误和人类偏好的奖励模型。</p>
+
+          <h3 id="multimodal-generation">7.2 多模态生成模型</h3>
+          <p>多模态生成更困难，因为输出不再是 token 序列。这些模型通常通过扩散或连续变换过程合成图像、视频等非文本内容。最大似然或重建式训练可以学习高质量的数据分布，却未必直接优化高层用户偏好，例如物体数量、颜色、布局、视觉质量或提示满足程度。</p>
+          <p>RL 在这里很有价值，因为可以用来自人类、学习式奖励模型、视觉语言评价器或自动规则的灵活奖励信号评价生成样本。主要技术问题是，如何将生成过程重新解释为轨迹，使策略梯度式优化能够把最终样本奖励联系到模型的中间生成决策。</p>
+          <p>因此，本节分别讨论扩散模型与流匹配模型。两者都生成非文本内容，但轨迹不同：扩散自然提供一系列去噪状态，而流匹配往往是确定性、连续的，因此在应用在线 RL 之前需要额外的随机化表述。</p>
+
+          <h3 id="diffusion-models">7.2.1 扩散模型（Diffusion Models）</h3>
+          <p>扩散模型通过逐步的逆向去噪过程生成样本。从随机噪声开始，模型反复预测更干净的潜变量，直到得到最终图像。标准扩散训练主要教会模型恢复数据分布，却不一定保证最终样本满足人类的细粒度要求。</p>
+          <p>例如，模型可能生成逼真的图像，却遗漏了指定的物体数量、颜色或布局。RL 在最终样本上增加偏好模型或视觉语言检查器等评价器，再优化生成过程，使其产生更高奖励的样本。</p>
+          <div class="equation">
+            \[
+              \max_{\theta}
+              \mathbb{E}_{\mathbf{z}\sim p(\mathbf{z}),\,\mathbf{x}_0\sim p_{\theta}(\mathbf{x}_0\mid \mathbf{z})}
+              \left[
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{z}\) 表示文本提示，\(\mathbf{x}_0\) 是最终生成图像，\(R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})\) 是评价图像是否满足提示或偏好标准的奖励函数。</p>
+          <p>难点在于，扩散生成并不是自回归 token 生成。按照论文中的表述，逆向去噪过程可以被视为一个多步 MDP。在每一步，当前含噪潜变量与提示组成状态，下一个去噪潜变量则是动作：</p>
+          <div class="equation">
+            \[
+              s_t=(\mathbf{z},\mathbf{x}_{T-t}),\qquad
+              a_t=\mathbf{x}_{T-t-1},\qquad
+              \mathrm{Pr}_{\theta}(a_t\mid s_t)
+              =
+              U_{\theta}(\mathbf{x}_{T-t-1}\mid \mathbf{x}_{T-t},\mathbf{z})
+            \]
+          </div>
+          <p class="notation-note">这里，\(U_{\theta}\) 表示学习得到的逆向去噪转移。去噪轨迹 \(\tau_{\mathrm{dm}}=\{\mathbf{x}_T,\mathbf{x}_{T-1},\ldots,\mathbf{x}_0\}\) 被视为 RL 优化的轨迹。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{dmrl}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{dm}}\sim \mathrm{Pr}_{\theta}(\cdot)}
+              \left[
+                \sum_{t=0}^{T-1}
+                \log U_{\theta}(\mathbf{x}_{T-t-1}\mid\mathbf{x}_{T-t},\mathbf{z})
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这遵循论文中的 DPOK 式表述：将逆向去噪过程视为轨迹，并用最终图像的奖励优化各去噪步骤的对数概率 <a class="citation" href="references.html#ref-22">[22]</a>。</p>
+          <aside class="callout">
+            <strong>基础说明。</strong><span>此处展示的扩散 RL 目标基于 DPOK 的去噪轨迹视角。后续扩散 RL 变体会修改 KL 正则化、参考模型采样或组相对更新等组件。</span></aside>
+          <p>在这一视角下，可以将最终图像的奖励用于去噪轨迹上的策略梯度损失 <a class="citation" href="references.html#ref-22">[22]</a>。这也让 LLM 对齐中的技术自然迁移过来：KL 正则化可以约束模型，参考扩散模型可以支持重要性采样，组相对方法可以比较同一提示生成的多个样本。</p>
+
+          <h3 id="flow-matching">7.2.2 流匹配模型（Flow Matching Models）</h3>
+          <p>流匹配模型通过学习简单先验分布与目标数据分布之间的连续时间流来生成内容。它不像扩散模型那样逐渐添加和去除噪声，而是学习一个速度场，沿连续轨迹输运样本。</p>
+          <p>这带来了不同的 RL 问题。扩散具有随机去噪转移，可以视为策略动作；标准流匹配则往往在初始噪声固定后沿确定性的 ODE 路径演化，这限制了探索，也让转移概率更难用于策略梯度更新。</p>
+          <div class="equation">
+            \[
+              \mathbf{x}_t=(1-t)\mathbf{x}_0+t\mathbf{x}_1,\qquad
+              \frac{d\mathbf{x}_t}{dt}=\mathbf{v}_{\theta}(\mathbf{x}_t,t)
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{x}_0\) 表示数据样本，\(\mathbf{x}_1\) 表示噪声样本，\(t\in[0,1]\) 是连续时间变量，\(\mathbf{v}_{\theta}\) 是学习得到的速度场。</p>
+          <p>为了应用 RL，可以把连续生成路径离散为决策步骤。状态包括提示、时间和当前样本，动作则是流模型预测的下一个状态：</p>
+          <div class="equation">
+            \[
+              s_t=(\mathbf{z},t,\mathbf{x}_t),\qquad
+              a_t=\mathbf{x}_{t-\Delta t}
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{z}\) 是文本条件，\(\Delta t\) 是离散化步长，\(a_t\) 表示生成器产生的下一个样本状态。</p>
+          <p>直接的 ODE 表述是确定性的，这给在线 RL 带来问题：策略梯度方法需要随机采样，以探索不同轨迹并计算转移概率。Flow-GRPO 将确定性流转化为等价的随机微分方程，在保持边缘分布的同时注入采样多样性，从而处理这个问题 <a class="citation" href="references.html#ref-23">[23]</a>。</p>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(a_t\mid s_t)
+              =
+              \mathcal{N}
+              \left(
+                a_t;\mu_{\theta}(\mathbf{x}_t,t,\mathbf{z}),\sigma_t^2\mathbf{I}
+              \right),
+              \qquad
+              \hat{A}_i=
+              \frac{R_{\mathrm{fm}}(\mathbf{x}_0^i,\mathbf{z})-\mathrm{mean}(\mathbf{R}_{\mathrm{fm}})}
+                   {\mathrm{std}(\mathbf{R}_{\mathrm{fm}})}
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mu_{\theta}\) 由学习到的速度场确定，\(\sigma_t\) 控制采样随机性，\(R_{\mathrm{fm}}\) 评价最终生成样本，\(\hat{A}_i\) 则由采样组内某条轨迹的相对奖励计算得到。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{fmgrpo}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{fm}}\sim \mathrm{Pr}(\cdot)}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \frac{1}{T}
+                \sum_t
+                \min
+                \left(
+                  \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                       {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)}
+                  \hat{A}_i,
+                  \mathrm{clip}
+                  \left(
+                    \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                         {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)},
+                    1-\epsilon,
+                    1+\epsilon
+                  \right)
+                  \hat{A}_i
+                \right)
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里展示的是 Flow-GRPO 的目标：将确定性流转化为随机 MDP，使在线 RL 可以采样轨迹并计算转移概率 <a class="citation" href="references.html#ref-23">[23]</a>。</p>
+          <aside class="callout">
+            <strong>基础说明。</strong><span>此处展示的流匹配 RL 目标基于 Flow-GRPO。后续变体可以改变随机化转换、奖励归一化或 PPO／GRPO 式更新规则。</span></aside>
+          <p>这使流匹配能够使用 GRPO 式优化。模型针对同一个条件采样多条生成轨迹，评价每个最终样本，在组内对奖励归一化，再根据所得相对优势更新生成器。</p>
+          <p>更广泛的启示是，RL 正在成为基础模型共享的优化接口。只要系统能够产生候选输出并获得评价反馈，许多相同的设计问题就会再次出现：如何定义奖励、如何高效采样、如何分配信用，以及如何避免奖励被利用。</p>
+          <aside class="recap-card">
+            <h3 id="section-5">核心要点</h3>
+            <p>从文本到推理、智能体和多模态生成，同一种抽象不断出现：产生候选行为，用反馈评价它，再在控制成本、不稳定性和奖励利用的同时改进策略。</p>
+          </aside>
+        </section>
+
+        <nav class="chapter-pager" aria-label="章节翻页"><a href="chapter-06.html">← 上一章：智能体 RL</a><a href="chapter-08.html">下一章：结论与未来方向 →</a></nav><footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

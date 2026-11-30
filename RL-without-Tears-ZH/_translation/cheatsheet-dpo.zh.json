@@ -1,0 +1,6 @@
+{
+  "cheatsheet:dpo:000": "直接偏好学习",
+  "cheatsheet:dpo:001": "DPO 偏好目标",
+  "cheatsheet:dpo:002": "这里，\\(\\mathbf{y}_w\\) 和 \\(\\mathbf{y}_l\\) 分别表示更受偏好和较不受偏好的输出序列，\\(\\theta_{\\mathrm{ref}}\\) 是参考模型，\\(\\beta\\) 控制隐式奖励比率的强度。",
+  "cheatsheet:dpo:003": "DPO 直接从偏好对优化策略，在其基本形式中，无需显式地先训练奖励模型再进行 RL。"
+}

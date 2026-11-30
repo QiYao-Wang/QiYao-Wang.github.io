@@ -1,0 +1,37 @@
+[
+  {
+    "id": "cheatsheet:inference:000",
+    "tag": "p",
+    "text": "Autoregressive generation"
+  },
+  {
+    "id": "cheatsheet:inference:001",
+    "tag": "h2",
+    "text": "Common Decoding Rules"
+  },
+  {
+    "id": "cheatsheet:inference:002",
+    "tag": "p",
+    "text": "Greedy decoding"
+  },
+  {
+    "id": "cheatsheet:inference:003",
+    "tag": "p",
+    "text": "Beam search"
+  },
+  {
+    "id": "cheatsheet:inference:004",
+    "tag": "p",
+    "text": "Sampling"
+  },
+  {
+    "id": "cheatsheet:inference:005",
+    "tag": "p",
+    "text": "Greedy decoding takes the most likely token. Beam search keeps the top \\(B\\) candidate prefixes under the accumulated sequence score. Sampling draws from the next-token distribution, often adjusted by temperature \\(T\\), top-\\(k\\), or top-\\(p\\) filtering."
+  },
+  {
+    "id": "cheatsheet:inference:006",
+    "tag": "p",
+    "text": "Sampling is especially important for RL because it mirrors stochastic policy sampling and produces trajectories that can be scored by rewards."
+  }
+]

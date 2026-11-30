@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:dpo:000",
+    "tag": "p",
+    "text": "Direct preference learning"
+  },
+  {
+    "id": "cheatsheet:dpo:001",
+    "tag": "h2",
+    "text": "DPO Preference Objective"
+  },
+  {
+    "id": "cheatsheet:dpo:002",
+    "tag": "p",
+    "text": "Here, \\(\\mathbf{y}_w\\) and \\(\\mathbf{y}_l\\) denote the preferred and dispreferred output sequences, \\(\\theta_{\\mathrm{ref}}\\) is the reference model, and \\(\\beta\\) controls the strength of the implicit reward ratio."
+  },
+  {
+    "id": "cheatsheet:dpo:003",
+    "tag": "p",
+    "text": "DPO optimizes the policy directly from preference pairs, avoiding an explicit pipeline that trains a reward model and then applies RL in its basic form."
+  }
+]

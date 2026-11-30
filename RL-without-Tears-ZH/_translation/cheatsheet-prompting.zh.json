@@ -1,0 +1,6 @@
+{
+  "cheatsheet:prompting:000": "条件生成",
+  "cheatsheet:prompting:001": "提示（Prompting）",
+  "cheatsheet:prompting:002": "提示通过改变生成所用的上下文来适配 LLM，而不更新模型参数。提示可以包含指令、用户提供的内容、输出要求或示范。",
+  "cheatsheet:prompting:003": "提示质量会显著影响模型表现。即使意图几乎相同，不同提示也可能产生不同输出，因此通常通过试错或自动提示搜索来改进提示。"
+}

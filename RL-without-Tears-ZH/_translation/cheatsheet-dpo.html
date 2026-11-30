@@ -1,0 +1,26 @@
+<section class="cheat-item" id="dpo">
+          <p class="chapter-number" data-translation-key="cheatsheet:dpo:000">Direct preference learning</p>
+          <h2 data-translation-key="cheatsheet:dpo:001">DPO Preference Objective</h2>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{DPO}}
+              =
+              -\log \sigma\left(
+                \beta \log \frac{\mathrm{Pr}_{\theta}(\mathbf{y}_w\mid \mathbf{x})}{\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\mathbf{y}_w\mid \mathbf{x})}
+                -
+                \beta \log \frac{\mathrm{Pr}_{\theta}(\mathbf{y}_l\mid \mathbf{x})}{\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\mathbf{y}_l\mid \mathbf{x})}
+              \right)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:dpo:002">
+            Here, \(\mathbf{y}_w\) and \(\mathbf{y}_l\) denote the preferred and dispreferred output sequences,
+            \(\theta_{\mathrm{ref}}\) is the reference model, and \(\beta\) controls the strength of the implicit
+            reward ratio.
+          </p>
+          <p data-translation-key="cheatsheet:dpo:003">
+            DPO optimizes the policy directly from preference pairs, avoiding an explicit pipeline that trains a
+            reward model and then applies RL in its basic form.
+          </p>
+        </section>
+
+        

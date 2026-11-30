@@ -1,0 +1,23 @@
+<section class="cheat-item" id="value-return">
+          <p class="chapter-number" data-translation-key="cheatsheet:value-return:000">Expected future reward</p>
+          <h2 data-translation-key="cheatsheet:value-return:001">Value and Discounted Return</h2>
+          <div class="equation">
+            \[
+              V(s)=
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,\pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:value-return:002">
+            Here, \(V(s)\) is the expected discounted return from state \(s\), \(r_t\) is the reward at timestep
+            \(t\), and \(\gamma\) is the discount factor.
+          </p>
+          <p data-translation-key="cheatsheet:value-return:003">
+            The value function estimates future return under a policy. The discount factor controls how much future
+            rewards matter relative to near-term rewards.
+          </p>
+        </section>
+
+        

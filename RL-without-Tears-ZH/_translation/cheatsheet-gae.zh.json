@@ -1,0 +1,6 @@
+{
+  "cheatsheet:gae:000": "偏差—方差权衡",
+  "cheatsheet:gae:001": "广义优势估计（Generalized Advantage Estimation）",
+  "cheatsheet:gae:002": "这里，\\(\\delta_t\\) 是时序差分残差，\\(V_t\\) 是时间步 \\(t\\) 的价值估计，\\(\\lambda\\) 控制 GAE 的偏差—方差权衡。",
+  "cheatsheet:gae:003": "GAE 递归地混合未来多个步骤的时序差分信号，在高噪声的蒙特卡洛回报与有偏的单步估计之间提供实用折中。"
+}

@@ -1,0 +1,13 @@
+{
+  "glossary:multimodal:000": "多模态",
+  "glossary:multimodal:001": "[1] Unified Reward Model for Multimodal Understanding and Generation arXiv 2025 paper, Yibin Wang, Yuhang Zang et al.",
+  "glossary:multimodal:002": "[2] RoVRM: A Robust Visual Reward Model Optimized via Auxiliary Textual Preference Data AAAI 2025 paper, Chenglong Wang, Yang Gan et al.",
+  "glossary:multimodal:003": "[1] DPOK: Reinforcement Learning for Fine-Tuning Text-to-Image Diffusion Models NeurIPS 2023 paper, Ying Fan, Olivia Watkins et al.",
+  "glossary:multimodal:004": "[1] Flow-GRPO: Training Flow Matching Models via Online RL NeurIPS 2025 paper, Jie Liu, Jiajun Wu et al.",
+  "glossary:multimodal:005": "视觉奖励模型（Visual Reward Model）",
+  "glossary:multimodal:006": "依据视觉输入、提示或视觉偏好评价文本回答或生成内容的奖励模型，将 RLHF 式反馈扩展到需要同时理解图像和语言的场景。",
+  "glossary:multimodal:007": "扩散强化学习（Diffusion RL）",
+  "glossary:multimodal:008": "针对扩散生成器的奖励优化，将去噪过程视为轨迹，并为最终样本赋予奖励。这让图像生成器能够优化提示满足程度或人类偏好等标准。",
+  "glossary:multimodal:009": "流匹配强化学习（Flow Matching RL）",
+  "glossary:multimodal:010": "针对流匹配模型的奖励优化，通常将连续生成路径离散成决策步骤。可以引入随机采样，让策略梯度或 GRPO 式方法探索不同轨迹。"
+}

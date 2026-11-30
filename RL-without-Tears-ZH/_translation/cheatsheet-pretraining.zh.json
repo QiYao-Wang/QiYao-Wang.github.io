@@ -1,0 +1,6 @@
+{
+  "cheatsheet:pretraining:000": "LLM 基础",
+  "cheatsheet:pretraining:001": "预训练目标",
+  "cheatsheet:pretraining:002": "\\(\\mathcal{S}_{\\mathrm{pre}}\\) 是预训练语料，\\(\\hat{\\theta}\\) 表示优化后的预训练参数。",
+  "cheatsheet:pretraining:003": "预训练从无标注文本中学习通用语言建模能力，后续阶段则将基础模型适配到指令遵循与追求奖励的行为。"
+}

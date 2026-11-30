@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:sft:000",
+    "tag": "p",
+    "text": "Baseline"
+  },
+  {
+    "id": "cheatsheet:sft:001",
+    "tag": "h2",
+    "text": "Supervised Fine-Tuning"
+  },
+  {
+    "id": "cheatsheet:sft:002",
+    "tag": "p",
+    "text": "Here, \\(\\mathbf{x}\\) is the input sequence, \\(\\mathbf{y}=y_1,\\ldots,y_T\\) is the target output sequence, and \\(y_t\\) is predicted from the input and previous target tokens."
+  },
+  {
+    "id": "cheatsheet:sft:003",
+    "tag": "p",
+    "text": "SFT maximizes the likelihood of demonstrated outputs. It provides the initial policy before preference learning or RL optimization."
+  }
+]

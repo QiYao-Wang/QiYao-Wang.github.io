@@ -1,0 +1,6 @@
+{
+  "cheatsheet:llm-policy:000": "LLM 与 RL 的映射",
+  "cheatsheet:llm-policy:001": "将 LLM 视为策略",
+  "cheatsheet:llm-policy:002": "这里，\\(s_t\\) 是提示加上已生成的前缀，\\(a_t\\) 是 LLM 选择的下一 token 动作。",
+  "cheatsheet:llm-policy:003": "这是 token 生成与 RL 之间的桥梁：策略以提示和已生成前缀为条件，选择下一个 token。"
+}

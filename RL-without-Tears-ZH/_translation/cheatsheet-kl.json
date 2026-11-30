@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:kl:000",
+    "tag": "p",
+    "text": "Policy drift control"
+  },
+  {
+    "id": "cheatsheet:kl:001",
+    "tag": "h2",
+    "text": "KL Penalty"
+  },
+  {
+    "id": "cheatsheet:kl:002",
+    "tag": "p",
+    "text": "Here, \\(\\theta_{\\mathrm{ref}}\\) denotes the reference model parameters, and the two log probabilities compare the trained policy with the reference policy on the same token."
+  },
+  {
+    "id": "cheatsheet:kl:003",
+    "tag": "p",
+    "text": "The penalty discourages the trained policy from moving too far away from the reference model. In RLHF, this is central for preserving language quality while optimizing reward. In PPO-style objectives, \\(\\beta\\) is the weight controlling the strength of this penalty."
+  }
+]

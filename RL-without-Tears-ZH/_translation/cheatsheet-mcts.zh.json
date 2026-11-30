@@ -1,0 +1,6 @@
+{
+  "cheatsheet:mcts:000": "推理搜索",
+  "cheatsheet:mcts:001": "MCTS 中的 UCT 选择",
+  "cheatsheet:mcts:002": "这里，\\(\\bar{\\mathbf{y}}_k\\) 是候选推理步骤，\\(N_p\\) 是父节点访问次数，\\(N_{\\bar{\\mathbf{y}}_k}\\) 是子节点访问次数，\\(c\\) 用来平衡利用与探索。",
+  "cheatsheet:mcts:003": "MCTS 在利用有希望的推理步骤和探索访问较少的替代路径之间取得平衡，为理解验证器指导的推理提供了有用的思维模型。"
+}

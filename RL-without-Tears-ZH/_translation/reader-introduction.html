@@ -1,0 +1,78 @@
+<section class="chapter" id="introduction">
+          <p class="chapter-number" data-translation-key="reader:introduction:000">Section 1</p>
+          <h2 data-translation-key="reader:introduction:001">Introduction</h2>
+          <p data-translation-key="reader:introduction:002">
+            Reinforcement learning is a framework for improving behavior from feedback. An agent makes decisions,
+            receives signals from an environment, and adjusts its policy so that future decisions collect higher
+            reward. Traditional introductions often begin with games, robotics, or control. This tutorial begins
+            instead with LLMs: a model receives a prompt, generates a response token by token, and can be evaluated
+            after the response or interaction is complete <a class="citation" href="#ref-1">[1]</a>.
+          </p>
+
+          <h3 id="intro-motivation" data-translation-key="reader:introduction:003">Why RL for LLMs?</h3>
+          <p data-translation-key="reader:introduction:004">
+            The paper begins from a simple mismatch. Pre-training and supervised fine-tuning teach an LLM by showing
+            it text to imitate, but many things we want from an assistant are easier to judge than to demonstrate
+            exhaustively. Helpfulness, preference alignment, safety, reasoning correctness, and task success are
+            often properties of a complete behavior, not properties of one isolated token. RLHF uses feedback over
+            generated responses to align pretrained models with human preferences, while recent reasoning and agent
+            systems extend the same idea toward learning from verifiers, tools, environments, and accumulated
+            experience <a class="citation" href="#ref-3">[3]</a><a class="citation" href="#ref-2">[2]</a><a class="citation" href="#ref-12">[12]</a>.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:introduction:005">Motivation.</strong><span data-translation-key="reader:introduction:030">
+            LLM post-training increasingly depends on behavior-level feedback: the model generates candidate
+            behavior, the behavior is evaluated, and optimization makes better behavior more likely.
+          </span></aside>
+          <figure class="quote-block">
+            <blockquote data-translation-key="reader:introduction:006">
+              Intelligence, and its associated abilities, can be understood as subserving the maximisation of reward
+              by an agent acting in its environment.
+            </blockquote>
+            <figcaption data-translation-key="reader:introduction:007">
+              - Silver, Singh, Precup, and Sutton <a class="citation" href="#ref-24">[24]</a>
+            </figcaption>
+          </figure>
+
+          <h3 id="intro-gap" data-translation-key="reader:introduction:008">The Gap This Paper Fills</h3>
+          <p data-translation-key="reader:introduction:009">
+            For NLP researchers, the difficulty is rarely the motivation. The difficulty is the translation layer.
+            RL papers talk about states, actions, policies, trajectories, returns, critics, and advantages; LLM
+            papers talk about prompts, tokens, log probabilities, completions, preference data, reward models, and
+            KL penalties. The two vocabularies describe compatible objects, but they are often introduced from
+            different examples. This tutorial fills that gap by keeping the mathematical language of RL while
+            grounding each concept in an LLM training situation.
+          </p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th data-translation-key="reader:introduction:010">Reader Question</th>
+                <th data-translation-key="reader:introduction:011">How the Paper Answers It</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-translation-key="reader:introduction:012">How is an LLM a policy?</td><td data-translation-key="reader:introduction:013">Map the prompt and generated prefix to a state, and the next token to an action.</td></tr>
+              <tr><td data-translation-key="reader:introduction:014">Why use rewards instead of only demonstrations?</td><td data-translation-key="reader:introduction:015">Rewards evaluate generated behavior when exact target outputs are hard to specify.</td></tr>
+              <tr><td data-translation-key="reader:introduction:016">Why are value functions and advantages needed?</td><td data-translation-key="reader:introduction:017">They reduce gradient variance and make policy optimization more stable.</td></tr>
+              <tr><td data-translation-key="reader:introduction:018">Why do PPO, GRPO, and DPO matter?</td><td data-translation-key="reader:introduction:019">They represent different ways to optimize policies from reward or preference feedback.</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="intro-roadmap" data-translation-key="reader:introduction:020">Roadmap</h3>
+          <p data-translation-key="reader:introduction:021">
+            The introduction then sets the scope of the paper. The tutorial proceeds in the order a reader needs the
+            concepts. Section 2 first builds the shared notation: LLM generation is a sequence of decisions, and RL
+            gives names to the decision process and feedback. Section 3 then turns that notation into a complete
+            PPO-style RLHF workflow. Section 4 revisits the workflow and asks where it breaks or becomes expensive.
+            Sections 5 to 7 apply the same lens to reasoning, agents, and multimodal models, where trajectories
+            become longer, rewards become more varied, and credit assignment becomes more important.
+          </p>
+          <div class="step-flow compact-flow" aria-label="Paper roadmap">
+            <div><span>2</span><strong data-translation-key="reader:introduction:022">Foundations</strong><p data-translation-key="reader:introduction:023">Translate prompts, prefixes, tokens, and completions into states, actions, policies, and trajectories.</p></div>
+            <div><span>3</span><strong data-translation-key="reader:introduction:024">Core RLHF</strong><p data-translation-key="reader:introduction:025">Use one LLM training example to derive the reward-scoring and policy-update loop.</p></div>
+            <div><span>4</span><strong data-translation-key="reader:introduction:026">Improvements</strong><p data-translation-key="reader:introduction:027">Strengthen rewards, advantages, efficiency, and preference optimization after the basic loop is clear.</p></div>
+            <div><span>5-7</span><strong data-translation-key="reader:introduction:028">Extensions</strong><p data-translation-key="reader:introduction:029">Follow the same feedback logic into reasoning, agents, and multimodal models.</p></div>
+          </div>
+        </section>
+
+        

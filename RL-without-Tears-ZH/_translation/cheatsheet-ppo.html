@@ -1,0 +1,43 @@
+<section class="cheat-item" id="ppo">
+          <p class="chapter-number" data-translation-key="cheatsheet:ppo:000">Stable RLHF</p>
+          <h2 data-translation-key="cheatsheet:ppo:001">PPO Clipped Objective</h2>
+          <div class="equation">
+            \[
+              \min\left(
+                \rho_t A_t,
+                \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)A_t
+              \right)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:ppo:002">
+            Here, \(A_t\) is the advantage at timestep \(t\), \(\rho_t\) is the policy probability ratio, and
+            \(\epsilon\) sets the clipping range.
+          </p>
+          <p data-translation-key="cheatsheet:ppo:003">
+            PPO limits policy updates by clipping the probability ratio. This helps prevent reward over-optimization
+            and unstable policy drift.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+              \mathbb{E}_{\mathbf{y}\sim\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\cdot\mid\mathbf{x})}
+              \left[
+                \sum_{t=1}^{T}
+                \left(
+                  \mathrm{Clip}\left(
+                    \frac{\mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}
+                         {\mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}
+                    A_t
+                  \right)
+                  -
+                  \beta \mathrm{Penalty}_t
+                \right)
+              \right]
+            \]
+          </div>
+        </section>
+
+        

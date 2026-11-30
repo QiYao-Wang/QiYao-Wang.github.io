@@ -1,0 +1,24 @@
+<section class="cheat-item" id="kl">
+          <p class="chapter-number" data-translation-key="cheatsheet:kl:000">Policy drift control</p>
+          <h2 data-translation-key="cheatsheet:kl:001">KL Penalty</h2>
+          <div class="equation">
+            \[
+              \mathrm{Penalty}_t
+              =
+              \log \mathrm{Pr}_{\theta}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+              -
+              \log \mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:kl:002">
+            Here, \(\theta_{\mathrm{ref}}\) denotes the reference model parameters, and the two log probabilities
+            compare the trained policy with the reference policy on the same token.
+          </p>
+          <p data-translation-key="cheatsheet:kl:003">
+            The penalty discourages the trained policy from moving too far away from the reference model. In RLHF,
+            this is central for preserving language quality while optimizing reward. In PPO-style objectives,
+            \(\beta\) is the weight controlling the strength of this penalty.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:importance:000",
+    "tag": "p",
+    "text": "Off-policy correction"
+  },
+  {
+    "id": "cheatsheet:importance:001",
+    "tag": "h2",
+    "text": "Importance Sampling Ratio"
+  },
+  {
+    "id": "cheatsheet:importance:002",
+    "tag": "p",
+    "text": "Here, \\(\\pi_{\\theta}\\) is the current policy and \\(\\pi_{\\theta_{\\mathrm{old}}}\\) is the old policy that generated the sampled action \\(a_t\\)."
+  },
+  {
+    "id": "cheatsheet:importance:003",
+    "tag": "p",
+    "text": "The ratio corrects the mismatch between the policy used to generate samples and the policy currently being optimized."
+  }
+]

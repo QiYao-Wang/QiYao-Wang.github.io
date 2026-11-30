@@ -1,0 +1,112 @@
+[
+  {
+    "id": "glossary:reasoning:000",
+    "tag": "h2",
+    "text": "Reasoning"
+  },
+  {
+    "id": "glossary:reasoning:001",
+    "tag": "p",
+    "text": "[1] Let's Verify Step by Step ICLR 2024 paper, Hunter Lightman, Vineet Kosaraju et al."
+  },
+  {
+    "id": "glossary:reasoning:002",
+    "tag": "p",
+    "text": "[2] Solving Math Word Problems with Process- and Outcome-Based Feedback arXiv 2022 paper, Jonathan Uesato, Nate Kushman et al."
+  },
+  {
+    "id": "glossary:reasoning:003",
+    "tag": "p",
+    "text": "[1] Solving Math Word Problems with Process- and Outcome-Based Feedback arXiv 2022 paper, Jonathan Uesato, Nate Kushman et al."
+  },
+  {
+    "id": "glossary:reasoning:004",
+    "tag": "p",
+    "text": "[1] Monte Carlo Tree Search Wiki wiki"
+  },
+  {
+    "id": "glossary:reasoning:005",
+    "tag": "p",
+    "text": "[1] On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes ICLR 2024 paper, Rishabh Agarwal, Nino Vieillard et al."
+  },
+  {
+    "id": "glossary:reasoning:006",
+    "tag": "text",
+    "text": "Verifier"
+  },
+  {
+    "id": "glossary:reasoning:007",
+    "tag": "text",
+    "text": "A system that checks whether an answer, program, proof, or intermediate step is correct. In Reasoning RL, verifiers provide more objective feedback than open-ended preference judgments when correctness can be checked."
+  },
+  {
+    "id": "glossary:reasoning:008",
+    "tag": "text",
+    "text": "Best-of-N"
+  },
+  {
+    "id": "glossary:reasoning:009",
+    "tag": "text",
+    "text": "A test-time method that samples N candidate outputs and selects the best according to a reward model or verifier. It can also motivate rejection sampling, where selected outputs are reused for training."
+  },
+  {
+    "id": "glossary:reasoning:010",
+    "tag": "text",
+    "text": "Test-time Scaling"
+  },
+  {
+    "id": "glossary:reasoning:011",
+    "tag": "text",
+    "text": "Improving inference by spending more computation on sampling, search, verification, or selection rather than changing model weights. In reasoning tasks, this can help uncover stronger reasoning paths at inference time."
+  },
+  {
+    "id": "glossary:reasoning:012",
+    "tag": "text",
+    "text": "Process Reward Model"
+  },
+  {
+    "id": "glossary:reasoning:013",
+    "tag": "text",
+    "text": "A reward model that evaluates intermediate steps rather than only the final answer. It is useful when final-answer rewards are too sparse to show where a reasoning path begins to fail."
+  },
+  {
+    "id": "glossary:reasoning:014",
+    "tag": "text",
+    "text": "Outcome Reward Model"
+  },
+  {
+    "id": "glossary:reasoning:015",
+    "tag": "text",
+    "text": "A model or rule that evaluates only the final answer or final task outcome. It is often cheaper to define, but may provide limited guidance for long reasoning or agent trajectories."
+  },
+  {
+    "id": "glossary:reasoning:016",
+    "tag": "text",
+    "text": "Monte Carlo Tree Search (MCTS)"
+  },
+  {
+    "id": "glossary:reasoning:017",
+    "tag": "text",
+    "text": "Monte Carlo Tree Search. A search method that explores possible reasoning paths through selection, expansion, simulation, and backpropagation, using verifier or reward feedback to guide exploration."
+  },
+  {
+    "id": "glossary:reasoning:018",
+    "tag": "text",
+    "text": "Upper Confidence Bounds Applied to Trees (UCT)"
+  },
+  {
+    "id": "glossary:reasoning:019",
+    "tag": "text",
+    "text": "Upper Confidence bounds applied to Trees. A selection rule in MCTS that balances exploiting high-reward paths with exploring under-visited reasoning steps."
+  },
+  {
+    "id": "glossary:reasoning:020",
+    "tag": "text",
+    "text": "On-policy Distillation"
+  },
+  {
+    "id": "glossary:reasoning:021",
+    "tag": "text",
+    "text": "A method where the student samples from its current policy and receives teacher distributional supervision at the states it actually visits. This reduces mismatch compared with offline distillation from teacher-generated trajectories."
+  }
+]

@@ -1,93 +1,481 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>公式速查 · RL without Tears 中文版</title><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <span>中文版</span></a><nav class="topnav"><a href="reader.html">中文阅读</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">中英术语</a><a href="/blogs/?category=tutorial">返回学习教程</a></nav></header><main class="layout"><aside class="sidebar"><nav><a href="reader.html#introduction">1. 为什么大语言模型需要强化学习？</a><a href="reader.html#preliminaries">2. 从 token 生成到序贯决策</a><a href="reader.html#rl-training">3. 一步步搭起 PPO 式 RLHF</a><a href="reader.html#improved-rl">4. 改进奖励、优势和训练效率</a><a href="reader.html#reasoning">5. 面向推理的 RL：找到答案，还是学会找到答案？</a><a href="reader.html#agents">6. Agentic RL：从生成回答到改变环境</a><a href="reader.html#multimodal">7. 多模态 RL：反馈接口相似，动作空间不同</a><a href="reader.html#conclusion">8. 未来方向与学习检查</a><a href="reader.html#appendix">附录：怎样使用原项目的数据与系统清单</a><a href="reader.html#references">来源与中文版说明</a></nav></aside><article class="content reader-content"><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><h1>公式速查与适用条件</h1><p>以下公式与中文阅读页一致。先辨认采样分布、优化方向与停止梯度的位置，再比较不同算法。</p><h3>2.1 大模型的概率视角</h3><p><span class="math display">\[\pi_\theta(y\mid
-x)=\prod_{t=1}^{T}\pi_\theta(y_t\mid x,y_{&lt;t}),\qquad
-\log\pi_\theta(y\mid x)=\sum_{t=1}^{T}\log\pi_\theta(y_t\mid
-x,y_{&lt;t}).\]</span></p><p>这不是单纯的语言建模背景：它说明，提高一整条回答的概率，可以分解成对其中每一步
-token 概率的调整。后面的策略梯度正依赖这一点。</p>
-<h3>2.1 大模型的概率视角</h3><p><span class="math display">\[\mathcal
-L_{\mathrm{SFT}}(\theta)=-\mathbb E_{(x,y)\sim\mathcal
-D}\sum_t\log\pi_\theta(y_t\mid x,y_{&lt;t}).\]</span></p><p>提示 token 通常作为条件，损失主要计算在目标回答部分。SFT 模型常作为
-RL
-的起点：它已经知道怎样遵循指令，后续反馈再帮助它区分多个形式上合理的回答。</p>
-<h3>2.2 RL 的对象如何对应 LLM？</h3><p><span class="math display">\[G_t=\sum_{k=t}^{T}\gamma^{k-t}r_k,\qquad
-J(\theta)=\mathbb E_{\tau\sim\pi_\theta}[G_1].\]</span></p><p><span class="math inline">\(\gamma\)</span>
-是折扣因子。有限长度回答常取 <span
-class="math inline">\(\gamma=1\)</span>；若只在回答结束时给分，前面各步的未来回报都含有这份终局评分。</p>
-<h3>2.2 RL 的对象如何对应 LLM？</h3><p><span
-class="math display">\[A^\pi(s,a)=Q^\pi(s,a)-V^\pi(s).\]</span></p><p>优势表达“这个选择比当前状态下通常的选择好多少”。它是相对比较，不是绝对质量评分。</p>
-<h3>3.1 奖励不可微，怎样训练策略？</h3><p><span class="math display">\[\begin{aligned}
-\nabla_\theta J(\theta)
-&amp;=\sum_y R(x,y)\nabla_\theta\pi_\theta(y\mid x)\\
-&amp;=\mathbb
-E_{y\sim\pi_\theta}\left[R(x,y)\nabla_\theta\log\pi_\theta(y\mid
-x)\right].
-\end{aligned}\]</span></p><p>对若干条采样回答求平均，就得到 REINFORCE
-类型的估计器。高奖励回答推动对应 token
-更常出现，低奖励回答的相对权重较小。若奖励包含依赖当前参数的 KL
-项，其梯度处理需要与目标一致，不能机械套用“奖励恒定”的推导。</p>
-<h3>3.2 序列奖励怎样传到 token？</h3><p><span class="math display">\[\nabla_\theta J=\mathbb
-E\left[R(x,y)\sum_t\nabla_\theta\log\pi_\theta(y_t\mid
-x,y_{&lt;t})\right].\]</span></p><p>在一般序贯任务中，可以用从当前动作起的未来回报 <span
-class="math inline">\(G_t\)</span>，避免把动作发生前已经获得的奖励也算作该动作的贡献。这利用了因果顺序，但不意味着已经定位了推理错误：一条失败回答可能只在早期某一步出错，给所有
-token 同一个负面信号仍很粗糙。长程推理和 Agent
-任务会进一步放大信用分配问题。</p>
-<h3>3.3 基线、价值模型与优势</h3><p><span class="math display">\[\mathbb E_{a\sim\pi_\theta(\cdot\mid
-s)}\left[b(s)\nabla_\theta\log\pi_\theta(a\mid s)\right]
-=b(s)\nabla_\theta\sum_a\pi_\theta(a\mid s)=0.\]</span></p><p>训练中常用价值模型估计 <span
-class="math inline">\(V(s_t)\)</span>，构造 <span
-class="math inline">\(\widehat
-A_t=G_t-V(s_t)\)</span>。把优势作为策略更新权重时通常停止其梯度；价值模型通过自己的回归损失更新。基线的意义是让模型学习“比预期更好”的动作，合适的基线可以降低方差，但任意一个估计器并不保证一定降方差。</p>
-<h3>3.4 旧数据与重要性采样</h3><p><span class="math display">\[\rho_t(\theta)=\frac{\pi_\theta(a_t\mid
-s_t)}{\pi_{\mathrm{old}}(a_t\mid s_t)}.\]</span></p><p>比值大于
-1，表示当前策略比采样策略更偏好这个动作。严格的序列分布变换涉及整条轨迹的概率比及支持集条件；PPO
-使用的是旧策略状态上的局部 surrogate objective（替代目标），不能把一个
-token 的比值当作已经精确校正所有历史状态分布。</p>
-<h3>3.5 PPO：限制更新的激励，而不是硬锁住参数</h3><p><span class="math display">\[L_{\mathrm{clip}}(\theta)=\mathbb
-E_t\left[\min\left(\rho_t\widehat
-A_t,\operatorname{clip}(\rho_t,1-\epsilon,1+\epsilon)\widehat
-A_t\right)\right].\]</span></p><p>这里最大化 <span
-class="math inline">\(L_{\mathrm{clip}}\)</span>；写成训练损失时取负号。正优势动作的概率提高到上边界以后，该样本不再因为继续提高比值而获得更多收益；负优势动作的概率降低到下边界以后，也不再奖励进一步降低。剪裁作用在目标上，并非把参数或最终概率比强制投影回区间，其他样本的更新仍可能使它越界。</p>
-<h3>3.5 PPO：限制更新的激励，而不是硬锁住参数</h3><p><span class="math display">\[J_{\mathrm{reg}}=\mathbb
-E_{y\sim\pi_\theta}[R(x,y)]-\beta
-D_{\mathrm{KL}}\bigl(\pi_\theta(\cdot\mid
-x)\Vert\pi_{\mathrm{ref}}(\cdot\mid x)\bigr).\]</span></p><p>剪裁主要面向一次更新相对采样策略的变化；KL
-正则主要面向参考策略的长期偏移，两者不应混为一谈。一个采样 token
-的对数比 <span
-class="math inline">\(\log\pi_\theta-\log\pi_{\mathrm{ref}}\)</span>
-可以为负；在正确采样分布下取期望才对应非负的 KL，不能要求每个样本的“KL
-估计”都非负。</p>
-<h3>3.6 奖励模型怎样从偏好中学习？</h3><p><span class="math display">\[P(y_w\succ y_l\mid
-x)=\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)),\qquad
-\mathcal L_{\mathrm{RM}}=-\mathbb
-E\log\sigma(r_\phi(x,y_w)-r_\phi(x,y_l)).\]</span></p><p><span class="math inline">\(\sigma\)</span> 为
-sigmoid。训练鼓励优选回答分数更高，但该目标主要识别相对分数，不自动赋予绝对分值统一语义。训练好的
-RM
-能给大量新回答评分，因而把昂贵的人类标注扩展成可反复调用的反馈服务。</p>
-<h3>4.1 更好的奖励并不只是更大的 RM</h3><p><span
-class="math display">\[r&#39;_t=r_t+\gamma\Phi(s_{t+1})-\Phi(s_t).\]</span></p><p>中文版采用状态势函数的标准记号。在满足终止与边界条件时，新增项沿轨迹相消，可保留原问题的策略排序；任意加入“格式好”“步骤长”等分数却没有这样的保证。中间奖励可能帮助学习，也可能诱导模型优化替代目标。</p>
-<h3>4.2 从 Monte Carlo、TD 到 GAE</h3><p><span class="math display">\[\delta_t=r_t+\gamma
-V(s_{t+1})-V(s_t).\]</span></p><p>这样不必完全依赖遥远的终局观测，却会受到价值估计误差影响。广义优势估计（Generalized
-Advantage Estimation，GAE）把多个时间尺度的 TD 残差混合：</p>
-<h3>4.2 从 Monte Carlo、TD 到 GAE</h3><p><span class="math display">\[\widehat
-A_t^{\mathrm{GAE}}=\sum_{l=0}^{T-t}(\gamma\lambda)^l\delta_{t+l}
-=\delta_t+\gamma\lambda\widehat A_{t+1}^{\mathrm{GAE}}.\]</span></p><p>较小 <span class="math inline">\(\lambda\)</span>
-更依赖短期自举，较大 <span class="math inline">\(\lambda\)</span>
-更接近完整回报。终止状态通常设置零价值；长度截断是否应当自举，要根据任务语义处理，不能把所有截断都当成自然结束。</p>
-<h3>4.3 GRPO：让同题回答互相比较</h3><p><span class="math display">\[\bar R=\frac1G\sum_iR_i,\qquad
-\widehat A_i=\frac{R_i-\bar
-R}{\operatorname{std}(R_1,\ldots,R_G)+\varepsilon}.\]</span></p><p>再把这份相对优势用于回答中各生成 token 的 PPO
-式剪裁更新，并按具体实现加入正则和归一化。这里 <span
-class="math inline">\(\varepsilon\)</span> 是数值稳定项，与 PPO
-剪裁范围的 <span class="math inline">\(\epsilon\)</span> 含义不同。</p>
-<h3>4.5 DPO：直接从偏好优化策略</h3><p><span class="math display">\[\mathcal L_{\mathrm{DPO}}=-\mathbb
-E\log\sigma\left[\beta\left(
-\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}-
-\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid
-x)}\right)\right].\]</span></p><p>目标要求优选回答相对参考模型的提升，大于较差回答相对参考模型的提升。不是只提高
-winner 概率，也不是把 RM 的评分直接作为标签。DPO
-的实现接近监督学习，工程链路较短，但静态偏好数据的覆盖仍是限制；当任务需要在新状态下不断探索，在线
-RL 的优势不会因为公式变简洁而消失。</p>
-<h3>7.2 扩散模型与流匹配</h3><p><span class="math display">\[p_\theta(x_{0:T}\mid
-c)=p(x_T)\prod_{t=1}^{T}p_\theta(x_{t-1}\mid x_t,c).\]</span></p><p>把模型当作策略以后，参考约束、采样复用和组相对奖励等问题再次出现。奖励可能衡量文本一致性、美感或偏好，但高美感评分不保证遵守所有指令，生成模型也可能利用评分器的视觉漏洞。</p>
-<h3>7.2 扩散模型与流匹配</h3><p><span class="math display">\[p_\theta(a_t\mid s_t)=\mathcal
-N\bigl(a_t;\mu_\theta(x_t,t,c),\sigma_t^2I\bigr).\]</span></p><p>这里均值与速度场相关，噪声尺度控制随机性。对同一条件产生多条生成轨迹，以最终样本奖励形成组内优势。保持边际分布的随机转换有特定推导条件，不是任意向
-ODE 加噪声都等价；具体公式应对照原文与对应方法。</p><footer><hr><p class="edition">非官方中文选译与改编 · 原作者：Chenglong Wang 等 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="index-en.html">英文原版</a></p><p><a href="https://github.com/NiuTrans/RL-without-Tears">原项目与作者信息</a> · <a href="TRANSLATION.md">译本说明</a></p></footer></article></main></body></html>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>公式速查 · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="cheatsheet-en.html">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">语言建模（Language Modeling）</a><a class="toc-h2" href="#section-0">预训练目标</a><a class="toc-h2" href="#section-0">提示（Prompting）</a><a class="toc-h2" href="#section-0">监督微调（Supervised Fine-Tuning）</a><a class="toc-h2" href="#section-0">常用解码规则</a><a class="toc-h2" href="#section-0">将 LLM 视为策略</a><a class="toc-h2" href="#section-0">MDP 策略目标</a><a class="toc-h2" href="#section-0">策略梯度（Policy Gradient）</a><a class="toc-h2" href="#section-0">价值与折扣回报</a><a class="toc-h2" href="#section-0">价值与优势（Value and Advantage）</a><a class="toc-h2" href="#section-0">广义优势估计（Generalized Advantage Estimation）</a><a class="toc-h2" href="#section-0">重要性采样比率</a><a class="toc-h2" href="#section-0">KL 惩罚</a><a class="toc-h2" href="#section-0">PPO 裁剪目标</a><a class="toc-h2" href="#section-0">成对奖励模型损失</a><a class="toc-h2" href="#section-0">奖励塑形（Reward Shaping）</a><a class="toc-h2" href="#section-0">GRPO 优势</a><a class="toc-h2" href="#section-0">DPO 偏好目标</a><a class="toc-h2" href="#section-0">MCTS 中的 UCT 选择</a><a class="toc-h2" href="#section-0">智能体轨迹目标</a><a class="toc-h2" href="#section-0">多模态生成的 RL 目标</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="" href="chapter-02.html" >2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">语言建模（Language Modeling）</a><a class="toc-h2" href="#section-0">预训练目标</a><a class="toc-h2" href="#section-0">提示（Prompting）</a><a class="toc-h2" href="#section-0">监督微调（Supervised Fine-Tuning）</a><a class="toc-h2" href="#section-0">常用解码规则</a><a class="toc-h2" href="#section-0">将 LLM 视为策略</a><a class="toc-h2" href="#section-0">MDP 策略目标</a><a class="toc-h2" href="#section-0">策略梯度（Policy Gradient）</a><a class="toc-h2" href="#section-0">价值与折扣回报</a><a class="toc-h2" href="#section-0">价值与优势（Value and Advantage）</a><a class="toc-h2" href="#section-0">广义优势估计（Generalized Advantage Estimation）</a><a class="toc-h2" href="#section-0">重要性采样比率</a><a class="toc-h2" href="#section-0">KL 惩罚</a><a class="toc-h2" href="#section-0">PPO 裁剪目标</a><a class="toc-h2" href="#section-0">成对奖励模型损失</a><a class="toc-h2" href="#section-0">奖励塑形（Reward Shaping）</a><a class="toc-h2" href="#section-0">GRPO 优势</a><a class="toc-h2" href="#section-0">DPO 偏好目标</a><a class="toc-h2" href="#section-0">MCTS 中的 UCT 选择</a><a class="toc-h2" href="#section-0">智能体轨迹目标</a><a class="toc-h2" href="#section-0">多模态生成的 RL 目标</a></details><section class="reader-title">
+          <p class="kicker">配套资料</p>
+          <h1>RL 公式速查</h1>
+          <p>本页汇集教程主线中出现的公式：LLM 下一 token 建模、LLM 与策略的映射、策略梯度更新、方差降低、PPO 式 RLHF、奖励建模、直接偏好学习，以及向推理、智能体和多模态生成的扩展。适合阅读对应章节后快速查阅；完整推导仍以论文为准。</p>
+        </section>
+
+        <section class="cheat-item" id="lm-factorization">
+          <p class="chapter-number">LLM 基础</p>
+          <h2 id="section-0">语言建模（Language Modeling）</h2>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \prod_{i=1}^{N}\mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i}),
+              \qquad
+              \log \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \sum_{i=1}^{N}\log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{z}=z_1,\ldots,z_N\) 是 token 序列，\(\mathbf{z}_{&lt;i}=z_1,\ldots,z_{i-1}\)。这种从左到右预测下一 token 的视角，是训练、提示、推断和 RL 优化共同使用的接口。</p>
+        </section>
+
+        <section class="cheat-item" id="pretraining">
+          <p class="chapter-number">LLM 基础</p>
+          <h2 id="section-0">预训练目标</h2>
+          <div class="equation">
+            \[
+              \hat{\theta}
+              =
+              \arg\max_{\theta}
+              \sum_{\mathbf{z}\in\mathcal{S}_{\mathrm{pre}}}
+              \sum_{i=1}^{N}
+              \log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note">\(\mathcal{S}_{\mathrm{pre}}\) 是预训练语料，\(\hat{\theta}\) 表示优化后的预训练参数。</p>
+          <p>预训练从无标注文本中学习通用语言建模能力，后续阶段则将基础模型适配到指令遵循与追求奖励的行为。</p>
+        </section>
+
+        <section class="cheat-item" id="prompting">
+          <p class="chapter-number">条件生成</p>
+          <h2 id="section-0">提示（Prompting）</h2>
+          <p>提示通过改变生成所用的上下文来适配 LLM，而不更新模型参数。提示可以包含指令、用户提供的内容、输出要求或示范。</p>
+          <p>提示质量会显著影响模型表现。即使意图几乎相同，不同提示也可能产生不同输出，因此通常通过试错或自动提示搜索来改进提示。</p>
+        </section>
+
+        <section class="cheat-item" id="sft">
+          <p class="chapter-number">基线</p>
+          <h2 id="section-0">监督微调（Supervised Fine-Tuning）</h2>
+          <div class="equation">
+            \[
+              \tilde{\theta}
+              =
+              \arg\max_{\hat{\theta}^{+}}
+              \sum_{(\mathbf{x},\mathbf{y})\in\mathcal{S}}
+              \log \mathrm{Pr}_{\hat{\theta}^{+}}(\mathbf{y}\mid\mathbf{x})
+            \]
+          </div>
+          <div class="equation">
+            \[
+              \log \mathrm{Pr}_{\theta}(\mathbf{y}\mid \mathbf{x})
+              =
+              \sum_{t=1}^{T}\log \mathrm{Pr}_{\theta}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{x}\) 是输入序列，\(\mathbf{y}=y_1,\ldots,y_T\) 是目标输出序列，模型根据输入和此前的目标 token 预测 \(y_t\)。</p>
+          <p>SFT 最大化示范输出的似然，为偏好学习或 RL 优化提供初始策略。</p>
+        </section>
+
+        <section class="cheat-item" id="inference">
+          <p class="chapter-number">自回归生成</p>
+          <h2 id="section-0">常用解码规则</h2>
+          <p class="derivation-label">贪心解码（Greedy Decoding）</p>
+          <div class="equation">
+            \[
+              y_t^{\mathrm{greedy}}
+              =
+              \arg\max_{w\in\mathcal{V}}
+              \mathrm{Pr}_{\theta}(w\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="derivation-label">束搜索（Beam Search）</p>
+          <div class="equation">
+            \[
+              s(\mathbf{y}_{\leq t})
+              =
+              s(\mathbf{y}_{&lt;t})
+              +
+              \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <div class="equation">
+            \[
+              \mathcal{B}_t
+              =
+              \operatorname{TopB}
+              \left\{
+                (\mathbf{y}_{&lt;t},w):
+                \mathbf{y}_{&lt;t}\in\mathcal{B}_{t-1},
+                w\in\mathcal{V}
+              \right\}
+            \]
+          </div>
+          <p class="derivation-label">采样（Sampling）</p>
+          <div class="equation">
+            \[
+              y_t
+              \sim
+              \mathrm{Pr}_{\theta}(\cdot\mid\mathbf{x},\mathbf{y}_{&lt;t}),
+              \qquad
+              \mathrm{Pr}_{\theta}^{(T)}(w\mid\mathbf{x},\mathbf{y}_{&lt;t})
+              =
+              \frac{\exp(l_w/T)}{\sum_{v\in\mathcal{V}}\exp(l_v/T)}
+            \]
+          </div>
+          <p class="notation-note">贪心解码选择概率最高的 token；束搜索按照累积序列分数保留前 \(B\) 个候选前缀；采样则从下一 token 分布中抽取，通常结合温度 \(T\)、top-\(k\) 或 top-\(p\) 过滤调整分布。</p>
+          <p>采样对 RL 尤其重要，因为它对应随机策略采样，并产生能够通过奖励评分的轨迹。</p>
+        </section>
+
+        <section class="cheat-item" id="llm-policy">
+          <p class="chapter-number">LLM 与 RL 的映射</p>
+          <h2 id="section-0">将 LLM 视为策略</h2>
+          <div class="equation">
+            \[
+              \pi_{\theta}(a_t\mid s_t)
+              =
+              \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t}),
+              \qquad
+              a_t=y_t,\quad s_t=(\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note">这里，\(s_t\) 是提示加上已生成的前缀，\(a_t\) 是 LLM 选择的下一 token 动作。</p>
+          <p>这是 token 生成与 RL 之间的桥梁：策略以提示和已生成前缀为条件，选择下一个 token。</p>
+        </section>
+
+        <section class="cheat-item" id="mdp">
+          <p class="chapter-number">RL 基础</p>
+          <h2 id="section-0">MDP 策略目标</h2>
+          <div class="equation">
+            \[
+              \pi^{*}
+              =
+              \arg\max_{\pi}
+              \mathbb{E}
+              \left[
+                \sum_{t=0}^{H-1}r_t
+                \mid \pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note">轨迹为 \(\tau=(s_0,a_0,s_1,a_1,\ldots,s_{H-1},a_{H-1})\)，其中 \(H\) 是轨迹长度。</p>
+          <p>在 LLM 强化学习中，轨迹可以是一段补全、一条推理过程、一次工具交互或一条多模态生成路径。</p>
+        </section>
+
+        <section class="cheat-item" id="policy-gradient">
+          <p class="chapter-number">策略优化</p>
+          <h2 id="section-0">策略梯度（Policy Gradient）</h2>
+          <div class="equation">
+            \[
+              \nabla J(\theta)
+              =
+              \mathbb{E}_{\tau\sim \pi_{\theta}}
+              \left[
+                R(\tau)\nabla_{\theta}\log \pi_{\theta}(\tau)
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(J(\theta)\) 是策略目标，\(\tau\) 是采样轨迹，\(R(\tau)\) 是其累积奖励。</p>
+          <div class="derivation compact-derivation">
+            <p class="derivation-label">论文中的 LLM 形式</p>
+            <div class="equation">
+              \[
+                \begin{aligned}
+                  \frac{\partial J(\theta)}{\partial\theta}
+                  &amp;=
+                  \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+                  \left[
+                    \frac{1}{d}
+                    \sum_{\mathbf{y}\in\mathcal{D}}
+                    \frac{\partial \log\mathrm{Pr}_{\theta}(\mathbf{y}\mid\mathbf{x})}{\partial\theta}
+                    R(\mathbf{y})
+                  \right] \\
+                  \frac{\partial J(\theta)}{\partial\theta}
+                  &amp;=
+                  \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+                  \left[
+                    \frac{1}{d}
+                    \sum_{\mathbf{y}\in\mathcal{D}}
+                    \sum_{t=1}^{T}
+                    \frac{\partial \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}{\partial\theta}
+                    \sum_{k=t}^{T}r_k
+                  \right]
+                \end{aligned}
+              \]
+            </div>
+          </div>
+          <p>提高获得高奖励的采样轨迹的概率。奖励本身不必可微。</p>
+        </section>
+
+        <section class="cheat-item" id="value-return">
+          <p class="chapter-number">未来奖励的期望</p>
+          <h2 id="section-0">价值与折扣回报</h2>
+          <div class="equation">
+            \[
+              V(s)=
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,\pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(V(s)\) 是从状态 \(s\) 出发的期望折扣回报，\(r_t\) 是时间步 \(t\) 的奖励，\(\gamma\) 是折扣因子。</p>
+          <p>价值函数估计策略下的未来回报；折扣因子控制未来奖励相对于近期奖励的重要程度。</p>
+        </section>
+
+        <section class="cheat-item" id="advantage">
+          <p class="chapter-number">降低方差</p>
+          <h2 id="section-0">价值与优势（Value and Advantage）</h2>
+          <div class="equation">
+            \[
+              A(s,a)=Q(s,a)-V(s)
+            \]
+          </div>
+          <p class="notation-note">这里，\(Q(s,a)\) 是在状态 \(s\) 执行动作 \(a\) 后的期望回报，\(V(s)\) 则是从该状态出发的基线期望回报。</p>
+          <p>优势衡量某个动作是否优于同一状态下的预期行为，能够降低奖励加权更新的方差。</p>
+        </section>
+
+        <section class="cheat-item" id="gae">
+          <p class="chapter-number">偏差—方差权衡</p>
+          <h2 id="section-0">广义优势估计（Generalized Advantage Estimation）</h2>
+          <div class="equation">
+            \[
+              \delta_t=r_t+\gamma V_{t+1}-V_t,\qquad
+              A_t^{\mathrm{GAE}}=\delta_t+\gamma\lambda A_{t+1}^{\mathrm{GAE}}
+            \]
+          </div>
+          <p class="notation-note">这里，\(\delta_t\) 是时序差分残差，\(V_t\) 是时间步 \(t\) 的价值估计，\(\lambda\) 控制 GAE 的偏差—方差权衡。</p>
+          <p>GAE 递归地混合未来多个步骤的时序差分信号，在高噪声的蒙特卡洛回报与有偏的单步估计之间提供实用折中。</p>
+        </section>
+
+        <section class="cheat-item" id="importance">
+          <p class="chapter-number">离策略修正</p>
+          <h2 id="section-0">重要性采样比率</h2>
+          <div class="equation">
+            \[
+              \rho_t(\theta)=
+              \frac{\pi_{\theta}(a_t\mid s_t)}
+                   {\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}
+            \]
+          </div>
+          <p class="notation-note">这里，\(\pi_{\theta}\) 是当前策略，\(\pi_{\theta_{\mathrm{old}}}\) 是生成采样动作 \(a_t\) 的旧策略。</p>
+          <p>该比率修正生成样本所用策略与当前正在优化的策略之间的不匹配。</p>
+        </section>
+
+        <section class="cheat-item" id="kl">
+          <p class="chapter-number">控制策略偏移</p>
+          <h2 id="section-0">KL 惩罚</h2>
+          <div class="equation">
+            \[
+              \mathrm{Penalty}_t
+              =
+              \log \mathrm{Pr}_{\theta}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+              -
+              \log \mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note">这里，\(\theta_{\mathrm{ref}}\) 表示参考模型参数，两个对数概率比较训练策略和参考策略在同一个 token 上的预测。</p>
+          <p>该惩罚抑制训练策略过度偏离参考模型。在 RLHF 中，这是在优化奖励时保持语言质量的核心机制。在 PPO 式目标中，\(\beta\) 控制此惩罚的权重。</p>
+        </section>
+
+        <section class="cheat-item" id="ppo">
+          <p class="chapter-number">稳定的 RLHF</p>
+          <h2 id="section-0">PPO 裁剪目标</h2>
+          <div class="equation">
+            \[
+              \min\left(
+                \rho_t A_t,
+                \mathrm{clip}(\rho_t,1-\epsilon,1+\epsilon)A_t
+              \right)
+            \]
+          </div>
+          <p class="notation-note">这里，\(A_t\) 是时间步 \(t\) 的优势，\(\rho_t\) 是策略概率比，\(\epsilon\) 规定裁剪范围。</p>
+          <p>PPO 通过裁剪概率比限制策略更新，有助于防止奖励过度优化与不稳定的策略偏移。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+              \mathbb{E}_{\mathbf{y}\sim\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\cdot\mid\mathbf{x})}
+              \left[
+                \sum_{t=1}^{T}
+                \left(
+                  \mathrm{Clip}\left(
+                    \frac{\mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}
+                         {\mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}
+                    A_t
+                  \right)
+                  -
+                  \beta \mathrm{Penalty}_t
+                \right)
+              \right]
+            \]
+          </div>
+        </section>
+
+        <section class="cheat-item" id="reward-model">
+          <p class="chapter-number">偏好奖励</p>
+          <h2 id="section-0">成对奖励模型损失</h2>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{RM}}
+              =
+              -\log \sigma\left(r_{\phi}(\mathbf{x},\mathbf{y}_w)-r_{\phi}(\mathbf{x},\mathbf{y}_l)\right)
+            \]
+          </div>
+          <p class="notation-note">这里，\(r_{\phi}\) 是奖励模型，\(\mathbf{x}\) 是输入，\(\mathbf{y}_w\) 是更受偏好的输出序列，\(\mathbf{y}_l\) 是被拒绝的输出序列。</p>
+          <p>奖励模型学习为更受偏好的回答赋予高于被拒绝回答的分数。</p>
+        </section>
+
+        <section class="cheat-item" id="reward-shaping">
+          <p class="chapter-number">更密集的反馈</p>
+          <h2 id="section-0">奖励塑形（Reward Shaping）</h2>
+          <div class="equation">
+            \[
+              r'_t=r_t+f(\mathbf{x},\mathbf{y}_{&lt;t},y_t),\qquad
+              f=\gamma\Phi(\mathbf{x},\mathbf{y}_{&lt;t+1},y_{t+1})-\Phi(\mathbf{x},\mathbf{y}_{&lt;t},y_t)
+            \]
+          </div>
+          <p class="notation-note">这里，\(r'_t\) 是塑形后的奖励，\(r_t\) 是原始奖励，\(\Phi\) 是用于构造额外反馈项的势函数。</p>
+          <p>塑形加入中间奖励信号。基于势函数的塑形很有用，因为它可以在保持目标最优策略的同时提供更密集的反馈。</p>
+        </section>
+
+        <section class="cheat-item" id="grpo">
+          <p class="chapter-number">组相对强化学习</p>
+          <h2 id="section-0">GRPO 优势</h2>
+          <div class="equation">
+            \[
+              A^{\mathrm{GRPO}}_{i,t}
+              =
+              \frac{R(\mathbf{x},\mathbf{y}_i)-\mathrm{Mean}(\mathbf{R})}
+                   {\mathrm{Std}(\mathbf{R})}
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{y}_i\) 是针对同一输入 \(\mathbf{x}\) 采样的一组回答中的一个，\(\mathbf{R}\) 是该组的奖励集合。</p>
+          <p>GRPO 通过比较同一提示下的采样回答来估计优势，可以省去独立的价值模型。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{g}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \sum_{t=1}^{T}
+                \mathrm{Clip}\left(
+                  \frac{\mathrm{Pr}_{\theta}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                       {\mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                  A_{i,t}^{\mathrm{GRPO}}
+                \right)
+                -
+                \beta \mathrm{Penalty}
+              \right]
+            \]
+          </div>
+        </section>
+
+        <section class="cheat-item" id="dpo">
+          <p class="chapter-number">直接偏好学习</p>
+          <h2 id="section-0">DPO 偏好目标</h2>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{DPO}}
+              =
+              -\log \sigma\left(
+                \beta \log \frac{\mathrm{Pr}_{\theta}(\mathbf{y}_w\mid \mathbf{x})}{\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\mathbf{y}_w\mid \mathbf{x})}
+                -
+                \beta \log \frac{\mathrm{Pr}_{\theta}(\mathbf{y}_l\mid \mathbf{x})}{\mathrm{Pr}_{\theta_{\mathrm{ref}}}(\mathbf{y}_l\mid \mathbf{x})}
+              \right)
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{y}_w\) 和 \(\mathbf{y}_l\) 分别表示更受偏好和较不受偏好的输出序列，\(\theta_{\mathrm{ref}}\) 是参考模型，\(\beta\) 控制隐式奖励比率的强度。</p>
+          <p>DPO 直接从偏好对优化策略，在其基本形式中，无需显式地先训练奖励模型再进行 RL。</p>
+        </section>
+
+        <section class="cheat-item" id="mcts">
+          <p class="chapter-number">推理搜索</p>
+          <h2 id="section-0">MCTS 中的 UCT 选择</h2>
+          <div class="equation">
+            \[
+              \bar{\mathbf{y}}_k^*
+              =
+              \arg\max_{\bar{\mathbf{y}}_k}
+              \left(
+                \bar{R}(\bar{\mathbf{y}}_k)
+                +
+                c\sqrt{\frac{\ln N_p}{N_{\bar{\mathbf{y}}_k}}}
+              \right)
+            \]
+          </div>
+          <p class="notation-note">这里，\(\bar{\mathbf{y}}_k\) 是候选推理步骤，\(N_p\) 是父节点访问次数，\(N_{\bar{\mathbf{y}}_k}\) 是子节点访问次数，\(c\) 用来平衡利用与探索。</p>
+          <p>MCTS 在利用有希望的推理步骤和探索访问较少的替代路径之间取得平衡，为理解验证器指导的推理提供了有用的思维模型。</p>
+        </section>
+
+        <section class="cheat-item" id="agent-rl">
+          <p class="chapter-number">交互式智能体</p>
+          <h2 id="section-0">智能体轨迹目标</h2>
+          <div class="equation">
+            \[
+              \tau=[p,u_1,o_1,\ldots,u_T,o_T],\qquad
+              \theta^*=\arg\max_{\theta}
+              \mathbb{E}_{\tau\sim\pi_{\theta}(\cdot\mid e,q)}
+              \left[R(\tau)\right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(e\) 是环境信息，\(q\) 是用户任务，\(p\) 是生成的计划，\(u_t,o_t\) 分别是第 \(t\) 步的智能体行为与环境观察。</p>
+          <p>Agentic RL 优化的是计划和动作—观察轨迹，而不只是单次补全。因此，延迟奖励与信用分配尤为重要。</p>
+        </section>
+
+        <section class="cheat-item" id="multimodal">
+          <p class="chapter-number">超越文本</p>
+          <h2 id="section-0">多模态生成的 RL 目标</h2>
+          <div class="equation">
+            \[
+              \max_{\theta}
+              \mathbb{E}_{\mathbf{z}\sim p(\mathbf{z}),\,\mathbf{x}_0\sim p_{\theta}(\mathbf{x}_0\mid \mathbf{z})}
+              \left[
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里，\(\mathbf{z}\) 表示文本提示，\(\mathbf{x}_0\) 是生成样本，\(R_{\mathrm{dm}}\) 是用于评价该样本的奖励函数。</p>
+          <p>对于图像生成，可以用对齐、审美、安全性或偏好奖励为最终样本评分，而去噪过程提供了需要优化的轨迹。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{dmrl}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{dm}}\sim \mathrm{Pr}_{\theta}(\cdot)}
+              \left[
+                \sum_{t=0}^{T-1}
+                \log U_{\theta}(\mathbf{x}_{T-t-1}\mid\mathbf{x}_{T-t},\mathbf{z})
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里遵循论文采用的 DPOK 式去噪轨迹表述；后续扩散 RL 变体可能修改正则化、参考模型或优势估计器。</p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{fmgrpo}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{fm}}\sim \mathrm{Pr}(\cdot)}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \frac{1}{T}
+                \sum_t
+                \min
+                \left(
+                  \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                       {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)}
+                  \hat{A}_i,
+                  \mathrm{clip}
+                  \left(
+                    \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                         {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)},
+                    1-\epsilon,
+                    1+\epsilon
+                  \right)
+                  \hat{A}_i
+                \right)
+              \right]
+            \]
+          </div>
+          <p class="notation-note">这里遵循 Flow-GRPO，将基于 ODE 的流匹配转化为适用于在线 RL 的随机 MDP；后续流匹配 RL 变体可能改变随机化转换或组相对更新。</p>
+        </section>
+
+        <footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

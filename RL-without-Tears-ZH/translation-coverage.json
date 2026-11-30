@@ -1,0 +1,288 @@
+{
+  "upstream_commit": "8a21b5e8004647fb8ef8775bd39d8584d9fec3ab",
+  "scope": "Full upstream HTML website, English PDFs and in-image English labels retained",
+  "sections": {
+    "glossary-reward": {
+      "units": 35,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-agent-rl": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-kl": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-rl-training": {
+      "units": 74,
+      "figures": 5,
+      "images": 5,
+      "tables": 1
+    },
+    "glossary-rl-core": {
+      "units": 55,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-dpo": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-multimodal": {
+      "units": 6,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-references": {
+      "units": 31,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-agents": {
+      "units": 119,
+      "figures": 5,
+      "images": 5,
+      "tables": 3
+    },
+    "glossary-abbreviations-symbols": {
+      "units": 35,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-systems": {
+      "units": 343,
+      "figures": 0,
+      "images": 0,
+      "tables": 2
+    },
+    "reader-reasoning": {
+      "units": 50,
+      "figures": 5,
+      "images": 5,
+      "tables": 1
+    },
+    "reader-preliminaries": {
+      "units": 102,
+      "figures": 2,
+      "images": 2,
+      "tables": 3
+    },
+    "glossary-llm-foundations": {
+      "units": 48,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-ppo": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-gae": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-reward-shaping": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "glossary-llm-rl": {
+      "units": 45,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "index-materials": {
+      "units": 9,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "index-chapters": {
+      "units": 28,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-preamble": {
+      "units": 11,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-section-0": {
+      "units": 3,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "index-abstract": {
+      "units": 3,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-sft": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "index-section-0": {
+      "units": 15,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-lm-factorization": {
+      "units": 3,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-llm-policy": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-inference": {
+      "units": 7,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-advantage": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-mcts": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-grpo": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-conclusion": {
+      "units": 12,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-introduction": {
+      "units": 31,
+      "figures": 1,
+      "images": 0,
+      "tables": 1
+    },
+    "glossary-agents": {
+      "units": 24,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-multimodal": {
+      "units": 52,
+      "figures": 1,
+      "images": 1,
+      "tables": 1
+    },
+    "cheatsheet-reward-model": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "glossary-multimodal": {
+      "units": 11,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "glossary-section-0": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "index-cite": {
+      "units": 2,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-mdp": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-importance": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "reader-improved-rl": {
+      "units": 135,
+      "figures": 5,
+      "images": 5,
+      "tables": 4
+    },
+    "cheatsheet-policy-gradient": {
+      "units": 5,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-prompting": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-value-return": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "cheatsheet-pretraining": {
+      "units": 4,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    },
+    "glossary-reasoning": {
+      "units": 22,
+      "figures": 0,
+      "images": 0,
+      "tables": 0
+    }
+  }
+}

@@ -1,0 +1,26 @@
+<section class="cheat-item" id="mcts">
+          <p class="chapter-number" data-translation-key="cheatsheet:mcts:000">Reasoning search</p>
+          <h2 data-translation-key="cheatsheet:mcts:001">UCT Selection in MCTS</h2>
+          <div class="equation">
+            \[
+              \bar{\mathbf{y}}_k^*
+              =
+              \arg\max_{\bar{\mathbf{y}}_k}
+              \left(
+                \bar{R}(\bar{\mathbf{y}}_k)
+                +
+                c\sqrt{\frac{\ln N_p}{N_{\bar{\mathbf{y}}_k}}}
+              \right)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:mcts:002">
+            Here, \(\bar{\mathbf{y}}_k\) is a candidate reasoning step, \(N_p\) is the parent-node visit count,
+            \(N_{\bar{\mathbf{y}}_k}\) is the child-node visit count, and \(c\) balances exploitation and exploration.
+          </p>
+          <p data-translation-key="cheatsheet:mcts:003">
+            MCTS balances exploiting promising reasoning steps and exploring under-visited alternatives. This is a
+            useful mental model for verifier-guided reasoning.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "glossary:reward:000",
+    "tag": "h2",
+    "text": "Rewards"
+  },
+  {
+    "id": "glossary:reward:001",
+    "tag": "p",
+    "text": "[1] Learning to Summarize from Human Feedback NeurIPS 2020 paper, Nisan Stiennon, Long Ouyang et al."
+  },
+  {
+    "id": "glossary:reward:002",
+    "tag": "p",
+    "text": "[2] Training a Helpful and Harmless Assistant with Reinforcement Learning from Human Feedback arXiv 2022 paper, Yuntao Bai, Andy Jones et al."
+  },
+  {
+    "id": "glossary:reward:003",
+    "tag": "p",
+    "text": "[1] Let's Verify Step by Step ICLR 2024 paper, Hunter Lightman, Vineet Kosaraju et al."
+  },
+  {
+    "id": "glossary:reward:004",
+    "tag": "p",
+    "text": "[1] Generative Reward Models arXiv 2024 paper, Dakota Mahan, Duy Van Phung et al."
+  },
+  {
+    "id": "glossary:reward:005",
+    "tag": "p",
+    "text": "[2] GRAM-R2: Self-Training Generative Foundation Reward Models for Reward Reasoning arXiv 2025 paper, Chenglong Wang, Yongyu Mu et al."
+  },
+  {
+    "id": "glossary:reward:006",
+    "tag": "p",
+    "text": "[1] Regularizing Hidden States Enables Learning Generalizable Reward Model for LLMs NeurIPS 2024 paper, Rui Yang, Ruomeng Ding et al."
+  },
+  {
+    "id": "glossary:reward:007",
+    "tag": "p",
+    "text": "[2] GRAM: A Generative Foundation Reward Model for Reward Generalization ICML 2025 paper, Chenglong Wang, Yang Gan et al."
+  },
+  {
+    "id": "glossary:reward:008",
+    "tag": "p",
+    "text": "[1] Policy Invariance under Reward Transformations: Theory and Application to Reward Shaping ICML 1999 paper, Andrew Y. Ng, Daishi Harada, Stuart Russell."
+  },
+  {
+    "id": "glossary:reward:009",
+    "tag": "p",
+    "text": "[1] Reward Hacking Wiki wiki"
+  },
+  {
+    "id": "glossary:reward:010",
+    "tag": "p",
+    "text": "[1] Scaling Laws for Reward Model Overoptimization ICML 2023 paper, Leo Gao, John Schulman, Jacob Hilton."
+  },
+  {
+    "id": "glossary:reward:011",
+    "tag": "text",
+    "text": "Reward Model"
+  },
+  {
+    "id": "glossary:reward:012",
+    "tag": "text",
+    "text": "A model that maps an input-output pair to a scalar score. It can be used to rank responses, select the best candidate, or provide reward signals for policy optimization."
+  },
+  {
+    "id": "glossary:reward:013",
+    "tag": "text",
+    "text": "Preference Pair"
+  },
+  {
+    "id": "glossary:reward:014",
+    "tag": "text",
+    "text": "A pair of candidate responses where one is labeled preferred over the other. Pairwise preference data is often more reliable to collect than absolute numerical scores."
+  },
+  {
+    "id": "glossary:reward:015",
+    "tag": "text",
+    "text": "Outcome Reward"
+  },
+  {
+    "id": "glossary:reward:016",
+    "tag": "text",
+    "text": "A reward assigned to the final output or final task result. It is useful when correctness can be verified at the end, but can be sparse for long reasoning chains."
+  },
+  {
+    "id": "glossary:reward:017",
+    "tag": "text",
+    "text": "Process Reward"
+  },
+  {
+    "id": "glossary:reward:018",
+    "tag": "text",
+    "text": "A reward assigned to intermediate reasoning steps or subgoals. It provides denser feedback than an outcome reward and can help with credit assignment in long trajectories."
+  },
+  {
+    "id": "glossary:reward:019",
+    "tag": "text",
+    "text": "Rule-based Reward"
+  },
+  {
+    "id": "glossary:reward:020",
+    "tag": "text",
+    "text": "A reward computed by deterministic checks such as exact answer matching, unit tests, formatting rules, or program execution. These rewards can be especially stable when the desired behavior is verifiable."
+  },
+  {
+    "id": "glossary:reward:021",
+    "tag": "text",
+    "text": "Rubric Reward"
+  },
+  {
+    "id": "glossary:reward:022",
+    "tag": "text",
+    "text": "A reward produced by evaluating responses against explicit criteria such as correctness, clarity, safety, or completeness. Rubrics make the evaluation dimensions more transparent than a single opaque preference label."
+  },
+  {
+    "id": "glossary:reward:023",
+    "tag": "text",
+    "text": "Generative Reward Model"
+  },
+  {
+    "id": "glossary:reward:024",
+    "tag": "text",
+    "text": "A reward model that frames judgment as generation, such as predicting a preference label or explanation token with an LLM. This lets the reward model reuse instruction-following and reasoning abilities."
+  },
+  {
+    "id": "glossary:reward:025",
+    "tag": "text",
+    "text": "Reward Generalization"
+  },
+  {
+    "id": "glossary:reward:026",
+    "tag": "text",
+    "text": "The ability of a reward model or reward rule to remain reliable when the policy generates outputs outside the original training distribution. It matters because policy optimization can move into new behavior regions during training."
+  },
+  {
+    "id": "glossary:reward:027",
+    "tag": "text",
+    "text": "Reward Shaping"
+  },
+  {
+    "id": "glossary:reward:028",
+    "tag": "text",
+    "text": "The practice of adding intermediate or auxiliary rewards to provide denser learning signals. In LLM reasoning or agent tasks, shaping can provide feedback before the final answer or task outcome is known."
+  },
+  {
+    "id": "glossary:reward:029",
+    "tag": "text",
+    "text": "Potential-based Shaping"
+  },
+  {
+    "id": "glossary:reward:030",
+    "tag": "text",
+    "text": "A form of reward shaping that adds differences of a potential function. Its appeal is that it can provide intermediate feedback while preserving the intended optimal policy under suitable conditions."
+  },
+  {
+    "id": "glossary:reward:031",
+    "tag": "text",
+    "text": "Reward Hacking"
+  },
+  {
+    "id": "glossary:reward:032",
+    "tag": "text",
+    "text": "A failure mode where the policy exploits flaws in the reward instead of improving the intended behavior. It is especially concerning when the reward model can be optimized in ways that diverge from the true task objective."
+  },
+  {
+    "id": "glossary:reward:033",
+    "tag": "text",
+    "text": "Overoptimization"
+  },
+  {
+    "id": "glossary:reward:034",
+    "tag": "text",
+    "text": "A failure mode where continued optimization improves reward model score but degrades the true intended quality. In preference learning, this can happen when the policy learns artifacts of the reward model or dataset."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "glossary:section-0:000",
+    "tag": "p",
+    "text": "Companion material"
+  },
+  {
+    "id": "glossary:section-0:001",
+    "tag": "h1",
+    "text": "Glossary"
+  },
+  {
+    "id": "glossary:section-0:002",
+    "tag": "p",
+    "text": "This glossary follows the same progression as the tutorial. It opens with a shared abbreviation and notation guide, then moves through LLM foundations, core RL terms, RLHF, Reward Modeling, Reasoning RL, Agentic RL, and Multimodal RL. The emphasis is on how each RL concept should be interpreted when the policy is an LLM or a related foundation model."
+  },
+  {
+    "id": "glossary:section-0:003",
+    "tag": "p",
+    "text": "Selected entries include references to representative papers or standard background resources. These references are intended as targeted entry points rather than an exhaustive bibliography, and should be read as supplementary material for the main tutorial."
+  }
+]

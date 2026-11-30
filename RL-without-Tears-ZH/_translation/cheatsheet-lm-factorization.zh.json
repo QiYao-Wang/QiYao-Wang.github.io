@@ -1,0 +1,5 @@
+{
+  "cheatsheet:lm-factorization:000": "LLM 基础",
+  "cheatsheet:lm-factorization:001": "语言建模（Language Modeling）",
+  "cheatsheet:lm-factorization:002": "这里，\\(\\mathbf{z}=z_1,\\ldots,z_N\\) 是 token 序列，\\(\\mathbf{z}_{<i}=z_1,\\ldots,z_{i-1}\\)。这种从左到右预测下一 token 的视角，是训练、提示、推断和 RL 优化共同使用的接口。"
+}

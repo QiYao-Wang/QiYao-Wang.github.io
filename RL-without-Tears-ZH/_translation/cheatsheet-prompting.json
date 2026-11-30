@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:prompting:000",
+    "tag": "p",
+    "text": "Conditioned generation"
+  },
+  {
+    "id": "cheatsheet:prompting:001",
+    "tag": "h2",
+    "text": "Prompting"
+  },
+  {
+    "id": "cheatsheet:prompting:002",
+    "tag": "p",
+    "text": "Prompting adapts an LLM by changing the context used for generation, without updating model parameters. A prompt may contain instructions, user-provided content, output requirements, or demonstrations."
+  },
+  {
+    "id": "cheatsheet:prompting:003",
+    "tag": "p",
+    "text": "Prompt quality can strongly affect model performance. Even prompts with nearly the same intent may lead to different outputs, so prompts are often refined through trial and error or automated prompt search."
+  }
+]

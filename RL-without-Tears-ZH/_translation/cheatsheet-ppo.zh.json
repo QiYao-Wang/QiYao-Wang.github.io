@@ -1,0 +1,6 @@
+{
+  "cheatsheet:ppo:000": "稳定的 RLHF",
+  "cheatsheet:ppo:001": "PPO 裁剪目标",
+  "cheatsheet:ppo:002": "这里，\\(A_t\\) 是时间步 \\(t\\) 的优势，\\(\\rho_t\\) 是策略概率比，\\(\\epsilon\\) 规定裁剪范围。",
+  "cheatsheet:ppo:003": "PPO 通过裁剪概率比限制策略更新，有助于防止奖励过度优化与不稳定的策略偏移。"
+}

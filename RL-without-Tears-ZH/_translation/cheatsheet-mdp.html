@@ -1,0 +1,25 @@
+<section class="cheat-item" id="mdp">
+          <p class="chapter-number" data-translation-key="cheatsheet:mdp:000">RL foundation</p>
+          <h2 data-translation-key="cheatsheet:mdp:001">MDP Policy Objective</h2>
+          <div class="equation">
+            \[
+              \pi^{*}
+              =
+              \arg\max_{\pi}
+              \mathbb{E}
+              \left[
+                \sum_{t=0}^{H-1}r_t
+                \mid \pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:mdp:002">
+            A trajectory is \(\tau=(s_0,a_0,s_1,a_1,\ldots,s_{H-1},a_{H-1})\), and \(H\) is the trajectory length.
+          </p>
+          <p data-translation-key="cheatsheet:mdp:003">
+            In LLM RL, a trajectory may be a completion, reasoning trace, tool-use interaction, or multimodal
+            generation path.
+          </p>
+        </section>
+
+        

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:reward-model:000",
+    "tag": "p",
+    "text": "Preference reward"
+  },
+  {
+    "id": "cheatsheet:reward-model:001",
+    "tag": "h2",
+    "text": "Pairwise Reward Model Loss"
+  },
+  {
+    "id": "cheatsheet:reward-model:002",
+    "tag": "p",
+    "text": "Here, \\(r_{\\phi}\\) is the reward model, \\(\\mathbf{x}\\) is the input, \\(\\mathbf{y}_w\\) is the preferred output sequence, and \\(\\mathbf{y}_l\\) is the rejected output sequence."
+  },
+  {
+    "id": "cheatsheet:reward-model:003",
+    "tag": "p",
+    "text": "The reward model learns to assign a higher score to the preferred response than to the rejected response."
+  }
+]

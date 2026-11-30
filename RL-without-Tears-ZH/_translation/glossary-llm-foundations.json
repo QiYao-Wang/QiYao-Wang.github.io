@@ -1,0 +1,242 @@
+[
+  {
+    "id": "glossary:llm-foundations:000",
+    "tag": "h2",
+    "text": "LLM Foundations"
+  },
+  {
+    "id": "glossary:llm-foundations:001",
+    "tag": "span",
+    "text": "z = z1...zN"
+  },
+  {
+    "id": "glossary:llm-foundations:002",
+    "tag": "span",
+    "text": "z"
+  },
+  {
+    "id": "glossary:llm-foundations:003",
+    "tag": "p",
+    "text": "[1] Improving Language Understanding by Generative Pre-Training OpenAI 2018 paper, Alec Radford, Karthik Narasimhan et al."
+  },
+  {
+    "id": "glossary:llm-foundations:004",
+    "tag": "span",
+    "text": "x"
+  },
+  {
+    "id": "glossary:llm-foundations:005",
+    "tag": "span",
+    "text": "x"
+  },
+  {
+    "id": "glossary:llm-foundations:006",
+    "tag": "span",
+    "text": "Prθ(y|x)=∏t=1TPrθ(yt|x,y<t)"
+  },
+  {
+    "id": "glossary:llm-foundations:007",
+    "tag": "span",
+    "text": "Pr"
+  },
+  {
+    "id": "glossary:llm-foundations:008",
+    "tag": "span",
+    "text": "y"
+  },
+  {
+    "id": "glossary:llm-foundations:009",
+    "tag": "span",
+    "text": "x"
+  },
+  {
+    "id": "glossary:llm-foundations:010",
+    "tag": "span",
+    "text": "Pr"
+  },
+  {
+    "id": "glossary:llm-foundations:011",
+    "tag": "span",
+    "text": "x"
+  },
+  {
+    "id": "glossary:llm-foundations:012",
+    "tag": "span",
+    "text": "y"
+  },
+  {
+    "id": "glossary:llm-foundations:013",
+    "tag": "p",
+    "text": "[1] Attention Is All You Need NeurIPS 2017 paper, Ashish Vaswani, Noam Shazeer et al."
+  },
+  {
+    "id": "glossary:llm-foundations:014",
+    "tag": "p",
+    "text": "[1] Improving Language Understanding by Generative Pre-Training OpenAI 2018 paper, Alec Radford, Karthik Narasimhan et al."
+  },
+  {
+    "id": "glossary:llm-foundations:015",
+    "tag": "p",
+    "text": "[2] Language Models are Unsupervised Multitask Learners OpenAI 2019 paper, Alec Radford, Jeffrey Wu et al."
+  },
+  {
+    "id": "glossary:llm-foundations:016",
+    "tag": "span",
+    "text": "x=x1...xm"
+  },
+  {
+    "id": "glossary:llm-foundations:017",
+    "tag": "span",
+    "text": "x"
+  },
+  {
+    "id": "glossary:llm-foundations:018",
+    "tag": "span",
+    "text": "y"
+  },
+  {
+    "id": "glossary:llm-foundations:019",
+    "tag": "span",
+    "text": "y"
+  },
+  {
+    "id": "glossary:llm-foundations:020",
+    "tag": "p",
+    "text": "[1] Hierarchical Neural Story Generation ACL 2018 paper, Angela Fan, Mike Lewis, Yann Dauphin."
+  },
+  {
+    "id": "glossary:llm-foundations:021",
+    "tag": "p",
+    "text": "[2] The Curious Case of Neural Text Degeneration ICLR 2020 paper, Ari Holtzman, Jan Buys et al."
+  },
+  {
+    "id": "glossary:llm-foundations:022",
+    "tag": "text",
+    "text": "Token"
+  },
+  {
+    "id": "glossary:llm-foundations:023",
+    "tag": "text",
+    "text": "The basic unit processed by an LLM. A token may be a word, subword, punctuation mark, whitespace fragment, or another piece produced by the tokenizer. In the tutorial notation, inputs and outputs are represented as token sequences such as"
+  },
+  {
+    "id": "glossary:llm-foundations:024",
+    "tag": "text",
+    "text": "Vocabulary"
+  },
+  {
+    "id": "glossary:llm-foundations:025",
+    "tag": "text",
+    "text": "The finite set of tokens an LLM can read and generate, usually written as \\(\\mathcal{V}\\). At each generation step, the model outputs a probability distribution over this vocabulary."
+  },
+  {
+    "id": "glossary:llm-foundations:026",
+    "tag": "text",
+    "text": "Decoder-only Transformer"
+  },
+  {
+    "id": "glossary:llm-foundations:027",
+    "tag": "text",
+    "text": "A Transformer language model that generates text from left to right using causal self-attention. The prediction at each position can attend only to previous tokens, which matches the autoregressive factorization used throughout the tutorial."
+  },
+  {
+    "id": "glossary:llm-foundations:028",
+    "tag": "text",
+    "text": "Autoregressive Generation"
+  },
+  {
+    "id": "glossary:llm-foundations:029",
+    "tag": "text",
+    "text": "The process of generating an output sequence one token at a time, appending each selected token to the context before predicting the next. Given an input sequence"
+  },
+  {
+    "id": "glossary:llm-foundations:030",
+    "tag": "text",
+    "text": ", the output probability is factorized as"
+  },
+  {
+    "id": "glossary:llm-foundations:031",
+    "tag": "text",
+    "text": ". This is the foundation for mapping LLM generation to sequential decision-making."
+  },
+  {
+    "id": "glossary:llm-foundations:032",
+    "tag": "text",
+    "text": "Pre-training"
+  },
+  {
+    "id": "glossary:llm-foundations:033",
+    "tag": "text",
+    "text": "The first stage of building most LLMs, where the model learns general language capabilities from large-scale text using next-token prediction. Pre-training gives the model broad linguistic and factual knowledge, but it does not by itself teach the model to follow a user's instruction or produce a task-specific response format."
+  },
+  {
+    "id": "glossary:llm-foundations:034",
+    "tag": "text",
+    "text": "Prompt"
+  },
+  {
+    "id": "glossary:llm-foundations:035",
+    "tag": "text",
+    "text": "The input text given to an LLM to guide its output. A prompt may contain an instruction, user-provided content, output requirements, demonstrations, or formatting constraints. In the tutorial, the prompt sequence is written as"
+  },
+  {
+    "id": "glossary:llm-foundations:036",
+    "tag": "text",
+    "text": ", and the model generates an output sequence"
+  },
+  {
+    "id": "glossary:llm-foundations:037",
+    "tag": "text",
+    "text": "conditioned on it."
+  },
+  {
+    "id": "glossary:llm-foundations:038",
+    "tag": "text",
+    "text": "Prompt Template"
+  },
+  {
+    "id": "glossary:llm-foundations:039",
+    "tag": "text",
+    "text": "A reusable prompt pattern with placeholders that are filled before the prompt is sent to the model. Templates make it possible to keep the task framing fixed while varying the concrete input content."
+  },
+  {
+    "id": "glossary:llm-foundations:040",
+    "tag": "text",
+    "text": "In-context Learning"
+  },
+  {
+    "id": "glossary:llm-foundations:041",
+    "tag": "text",
+    "text": "A prompting technique where examples are placed in the context so the model can infer the desired input-output pattern without parameter updates. In-context learning changes the conditioning context, not the model weights."
+  },
+  {
+    "id": "glossary:llm-foundations:042",
+    "tag": "text",
+    "text": "Supervised Fine-Tuning (SFT)"
+  },
+  {
+    "id": "glossary:llm-foundations:043",
+    "tag": "text",
+    "text": "A post-training stage that adapts a pretrained LLM using labeled input-output pairs. The loss is usually computed on output tokens while the input tokens provide context. SFT teaches the model to follow instructions and often serves as the initial policy for RL training."
+  },
+  {
+    "id": "glossary:llm-foundations:044",
+    "tag": "text",
+    "text": "Inference"
+  },
+  {
+    "id": "glossary:llm-foundations:045",
+    "tag": "text",
+    "text": "The process of applying a trained LLM to generate outputs for new inputs. At each step, the model predicts a next-token distribution, a decoding strategy selects a token, and generation continues until an end condition is reached."
+  },
+  {
+    "id": "glossary:llm-foundations:046",
+    "tag": "text",
+    "text": "Decoding Strategy"
+  },
+  {
+    "id": "glossary:llm-foundations:047",
+    "tag": "text",
+    "text": "The rule used to select the next token from the model's predicted distribution. Greedy decoding selects the highest-probability token; beam search keeps multiple candidate prefixes; sampling draws from the distribution, often with temperature, top-k, or top-p filtering. Sampling is especially close to policy sampling in RL."
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "cheatsheet:agent-rl:000",
+    "tag": "p",
+    "text": "Interactive agents"
+  },
+  {
+    "id": "cheatsheet:agent-rl:001",
+    "tag": "h2",
+    "text": "Agent Trajectory Objective"
+  },
+  {
+    "id": "cheatsheet:agent-rl:002",
+    "tag": "p",
+    "text": "Here, \\(e\\) is environment information, \\(q\\) is the user task, \\(p\\) is the generated plan, and \\(u_t,o_t\\) are the agent behavior and environment observation at step \\(t\\)."
+  },
+  {
+    "id": "cheatsheet:agent-rl:003",
+    "tag": "p",
+    "text": "Agentic RL optimizes plans and action-observation trajectories rather than only single completions. This makes delayed rewards and credit assignment especially important."
+  }
+]

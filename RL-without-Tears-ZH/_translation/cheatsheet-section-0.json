@@ -1,0 +1,17 @@
+[
+  {
+    "id": "cheatsheet:section-0:000",
+    "tag": "p",
+    "text": "Companion material"
+  },
+  {
+    "id": "cheatsheet:section-0:001",
+    "tag": "h1",
+    "text": "RL Formula Cheat Sheet"
+  },
+  {
+    "id": "cheatsheet:section-0:002",
+    "tag": "p",
+    "text": "A compact reference for the formulas that appear along the tutorial's main path: LLM next-token modeling, the LLM-as-policy mapping, policy-gradient updates, variance reduction, PPO-style RLHF, reward modeling, direct preference learning, and the extensions to reasoning, agents, and multimodal generation. It is meant for quick lookup after reading the corresponding sections, while the paper remains the source for full derivations."
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cheatsheet:multimodal:000",
+    "tag": "p",
+    "text": "Beyond text"
+  },
+  {
+    "id": "cheatsheet:multimodal:001",
+    "tag": "h2",
+    "text": "Multimodal Generation RL Objectives"
+  },
+  {
+    "id": "cheatsheet:multimodal:002",
+    "tag": "p",
+    "text": "Here, \\(\\mathbf{z}\\) denotes the text prompt, \\(\\mathbf{x}_0\\) is the generated sample, and \\(R_{\\mathrm{dm}}\\) is the reward function used to evaluate that sample."
+  },
+  {
+    "id": "cheatsheet:multimodal:003",
+    "tag": "p",
+    "text": "For image generation, the final sample can be scored by alignment, aesthetics, safety, or preference rewards, while the denoising process supplies the trajectory to optimize."
+  },
+  {
+    "id": "cheatsheet:multimodal:004",
+    "tag": "p",
+    "text": "This follows the DPOK-style denoising-trajectory formulation used in the paper; later diffusion RL variants may modify the regularization, reference model, or advantage estimator."
+  },
+  {
+    "id": "cheatsheet:multimodal:005",
+    "tag": "p",
+    "text": "This follows Flow-GRPO, where ODE-based flow matching is converted into a stochastic MDP for online RL; later flow-matching RL variants may alter the stochastic conversion or the group-relative update."
+  }
+]

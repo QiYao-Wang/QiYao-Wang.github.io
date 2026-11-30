@@ -1,0 +1,122 @@
+[
+  {
+    "id": "glossary:agents:000",
+    "tag": "h2",
+    "text": "Agents"
+  },
+  {
+    "id": "glossary:agents:001",
+    "tag": "p",
+    "text": "[1] Toolformer: Language Models Can Teach Themselves to Use Tools NeurIPS 2023 paper, Timo Schick, Jane Dwivedi-Yu et al."
+  },
+  {
+    "id": "glossary:agents:002",
+    "tag": "p",
+    "text": "[1] Memory-R1: Enhancing Large Language Model Agents to Manage and Utilize Memories via Reinforcement Learning ACL 2026 paper, Sikuan Yan, Xiufeng Yang et al."
+  },
+  {
+    "id": "glossary:agents:003",
+    "tag": "p",
+    "text": "[1] SkillRL: Evolving Agents via Recursive Skill-Augmented Reinforcement Learning arXiv 2026 paper, Peng Xia, Jianwen Chen et al."
+  },
+  {
+    "id": "glossary:agents:004",
+    "tag": "text",
+    "text": "Agentic RL"
+  },
+  {
+    "id": "glossary:agents:005",
+    "tag": "text",
+    "text": "RL for models that learn through multi-step interaction with tools, environments, memory, and observations. The focus shifts from optimizing a single response to optimizing long-horizon decisions and task outcomes."
+  },
+  {
+    "id": "glossary:agents:006",
+    "tag": "text",
+    "text": "Tool Use"
+  },
+  {
+    "id": "glossary:agents:007",
+    "tag": "text",
+    "text": "The ability to call external systems such as search, APIs, code interpreters, or databases. In Agentic RL, the model can be rewarded for using tools correctly, efficiently, and only when they help the task."
+  },
+  {
+    "id": "glossary:agents:008",
+    "tag": "text",
+    "text": "Credit Assignment"
+  },
+  {
+    "id": "glossary:agents:009",
+    "tag": "text",
+    "text": "The problem of deciding which earlier decisions caused a delayed success or failure. It becomes harder in agent tasks because planning choices, tool calls, and observations may affect the final outcome many steps later."
+  },
+  {
+    "id": "glossary:agents:010",
+    "tag": "text",
+    "text": "Memory Management"
+  },
+  {
+    "id": "glossary:agents:011",
+    "tag": "text",
+    "text": "The process of storing, updating, deleting, and retrieving useful information from past interactions. RL can train memory operations by rewarding future task success after a memory is used."
+  },
+  {
+    "id": "glossary:agents:012",
+    "tag": "text",
+    "text": "Skill Optimization"
+  },
+  {
+    "id": "glossary:agents:013",
+    "tag": "text",
+    "text": "The process of converting repeated successful behavior into reusable skills for future tasks. Skills can serve as high-level behavioral priors that guide later planning and RL exploration."
+  },
+  {
+    "id": "glossary:agents:014",
+    "tag": "text",
+    "text": "Environment Synthesis"
+  },
+  {
+    "id": "glossary:agents:015",
+    "tag": "text",
+    "text": "The construction or generation of interactive tasks that provide observations, actions, and rewards for agent training. Good environments expose weaknesses in the current policy and create useful interaction data."
+  },
+  {
+    "id": "glossary:agents:016",
+    "tag": "text",
+    "text": "Trajectory-level Reward"
+  },
+  {
+    "id": "glossary:agents:017",
+    "tag": "text",
+    "text": "A reward assigned to the whole interaction trajectory, often based on final task success. It is natural for agent tasks, but can be too coarse to explain which intermediate decision mattered."
+  },
+  {
+    "id": "glossary:agents:018",
+    "tag": "text",
+    "text": "Step-level Reward"
+  },
+  {
+    "id": "glossary:agents:019",
+    "tag": "text",
+    "text": "A reward assigned to an intermediate plan, tool call, observation response, or subgoal. It supports finer credit assignment when the final trajectory contains many decisions."
+  },
+  {
+    "id": "glossary:agents:020",
+    "tag": "text",
+    "text": "State-based Reward"
+  },
+  {
+    "id": "glossary:agents:021",
+    "tag": "text",
+    "text": "A reward computed by checking the final environment state against a task goal, such as whether a database or file system changed correctly. This can be more reliable than judging only the text of the final answer."
+  },
+  {
+    "id": "glossary:agents:022",
+    "tag": "text",
+    "text": "Tool Cost"
+  },
+  {
+    "id": "glossary:agents:023",
+    "tag": "text",
+    "text": "A penalty for unnecessary or expensive tool use, such as latency, API cost, extra calls, or computation. It encourages agents to balance tool benefit against interaction cost."
+  }
+]

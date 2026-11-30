@@ -1,0 +1,372 @@
+[
+  {
+    "id": "reader:rl-training:000",
+    "tag": "p",
+    "text": "Section 3"
+  },
+  {
+    "id": "reader:rl-training:001",
+    "tag": "h2",
+    "text": "Understanding RL in LLM Training"
+  },
+  {
+    "id": "reader:rl-training:002",
+    "tag": "p",
+    "text": "After Section 2 maps LLM generation into RL notation, Section 3 shows how the machinery works in an actual LLM training setting. The running example is a homework assistant whose SFT response is correct but too short. This is a useful example because the desired improvement is easy to judge but awkward to specify as a single gold answer. Rather than writing many new demonstrations, the tutorial defines feedback over generated outputs and uses RL to make preferred behavior more likely."
+  },
+  {
+    "id": "reader:rl-training:003",
+    "tag": "p",
+    "text": "The section develops the workflow in dependency order. Policy gradient explains how a scalar reward can update a stochastic language model. Temporal decomposition explains how a response-level reward touches token-level decisions. Baselines and advantages reduce noisy updates. Importance sampling and PPO make repeated updates from sampled data more stable. Reward modeling then replaces hand-written feedback with learned preference scores, and the pieces finally assemble into the standard PPO-based RLHF loop."
+  },
+  {
+    "id": "reader:rl-training:004",
+    "tag": "strong",
+    "text": "Sample"
+  },
+  {
+    "id": "reader:rl-training:005",
+    "tag": "p",
+    "text": "Generate outputs from the policy."
+  },
+  {
+    "id": "reader:rl-training:006",
+    "tag": "strong",
+    "text": "Score"
+  },
+  {
+    "id": "reader:rl-training:007",
+    "tag": "p",
+    "text": "Evaluate outputs with rewards."
+  },
+  {
+    "id": "reader:rl-training:008",
+    "tag": "strong",
+    "text": "Estimate"
+  },
+  {
+    "id": "reader:rl-training:009",
+    "tag": "p",
+    "text": "Compute values or advantages."
+  },
+  {
+    "id": "reader:rl-training:010",
+    "tag": "strong",
+    "text": "Update"
+  },
+  {
+    "id": "reader:rl-training:011",
+    "tag": "p",
+    "text": "Optimize the policy with PPO-style constraints."
+  },
+  {
+    "id": "reader:rl-training:012",
+    "tag": "h3",
+    "text": "3.1 Policy Gradient"
+  },
+  {
+    "id": "reader:rl-training:013",
+    "tag": "p",
+    "text": "Policy gradient methods answer the first training question: if we can only score completed samples, how can we update the model that produced them? In LLM training, the policy is the conditional distribution over generated tokens. Since it is impossible to enumerate all possible outputs, the expected reward is estimated with sampled responses."
+  },
+  {
+    "id": "reader:rl-training:014",
+    "tag": "p",
+    "text": "From the paper's LLM notation"
+  },
+  {
+    "id": "reader:rl-training:015",
+    "tag": "p",
+    "text": "Because the hypothesis space \\(\\Omega\\) is too large to enumerate, the paper approximates it with sampled outputs \\(\\mathcal{D}=\\{\\mathbf{y}_1,\\ldots,\\mathbf{y}_d\\}\\)."
+  },
+  {
+    "id": "reader:rl-training:016",
+    "tag": "p",
+    "text": "Here, \\(J(\\theta)\\) denotes the policy objective, \\(\\pi_{\\theta}\\) is the policy model parameterized by \\(\\theta\\), and \\(\\tau\\) denotes a sampled trajectory. \\(R(\\tau)\\) is the cumulative reward assigned to the trajectory, while \\(\\nabla_{\\theta}\\log \\pi_{\\theta}(\\tau)\\) gives the gradient of the trajectory log probability under the current policy."
+  },
+  {
+    "id": "reader:rl-training:017",
+    "tag": "p",
+    "text": "The policy-gradient form is useful because the reward itself does not need to be differentiable. The reward may be provided by a human annotator, a learned reward model, a rule-based checker, or an external environment. The model update only requires the log probability of the sampled trajectory under the current policy [1]."
+  },
+  {
+    "id": "reader:rl-training:018",
+    "tag": "strong",
+    "text": "Key point."
+  },
+  {
+    "id": "reader:rl-training:019",
+    "tag": "figcaption",
+    "text": "Policy gradient increases the probability of sampled outputs that receive higher reward."
+  },
+  {
+    "id": "reader:rl-training:020",
+    "tag": "p",
+    "text": "Thus, sampled responses with higher rewards are assigned higher probability, while responses with lower rewards are assigned lower probability. The following subsections refine this basic policy-gradient principle to handle long sequences, noisy rewards, and unstable updates."
+  },
+  {
+    "id": "reader:rl-training:021",
+    "tag": "h3",
+    "text": "3.2 Temporal Decomposition"
+  },
+  {
+    "id": "reader:rl-training:022",
+    "tag": "p",
+    "text": "The basic policy-gradient expression scores a whole response, but an LLM is updated through token probabilities. Temporal decomposition connects these levels. Because a generated response is composed of tokens, the probability of the full response can be decomposed into token-level probabilities, allowing a sequence-level reward to affect the individual decisions that produced the sequence."
+  },
+  {
+    "id": "reader:rl-training:023",
+    "tag": "p",
+    "text": "Time-step decomposition from the paper"
+  },
+  {
+    "id": "reader:rl-training:024",
+    "tag": "p",
+    "text": "At the \\(t\\)-th generation step, \\(y_t\\) does not affect the past-reward term \\(\\sum_{k=1}^{t-1}r_k\\). The paper therefore removes that term and keeps the future return from \\(t\\) onward."
+  },
+  {
+    "id": "reader:rl-training:025",
+    "tag": "p",
+    "text": "The difficulty is that sequence-level rewards do not directly tell us which token caused success or failure. A correct answer may contain many ordinary tokens that are not responsible for the reward. An incorrect answer may be wrong because of one early reasoning error. Thus, temporal decomposition gives a mathematical path for training, but it does not fully solve credit assignment."
+  },
+  {
+    "id": "reader:rl-training:026",
+    "tag": "p",
+    "text": "This issue becomes more important as outputs become longer. In short answers, assigning the same reward to all tokens may be acceptable. In reasoning traces and agent trajectories, a single final reward is too coarse. Later sections therefore discuss process rewards, verifiers, and agentic credit assignment."
+  },
+  {
+    "id": "reader:rl-training:027",
+    "tag": "h3",
+    "text": "3.3 Reducing Gradient Variance"
+  },
+  {
+    "id": "reader:rl-training:028",
+    "tag": "p",
+    "text": "Temporal decomposition gives every token a learning signal, but that signal can be very noisy. Directly using raw rewards may increase the probability of actions simply because they appeared in a generally good trajectory, even if those actions were not better than usual for the current state. To reduce this variance, policy-gradient methods introduce baselines and advantages."
+  },
+  {
+    "id": "reader:rl-training:029",
+    "tag": "p",
+    "text": "Here, \\(A(s,a)\\) denotes the advantage of taking action \\(a\\) at state \\(s\\). \\(Q(s,a)\\) denotes the expected return after first taking action \\(a\\) at state \\(s\\), and \\(V(s)\\) denotes the expected return from state \\(s\\) under the policy."
+  },
+  {
+    "id": "reader:rl-training:030",
+    "tag": "p",
+    "text": "The advantage measures whether an action is better than the expected behavior at the same state. A value model estimates the expected future reward. Subtracting this baseline keeps the expected gradient correct while making the update more stable."
+  },
+  {
+    "id": "reader:rl-training:031",
+    "tag": "p",
+    "text": "In LLMs, value models are often implemented by reusing a pretrained backbone and adding a scalar head. They resemble reward models architecturally, but their function is different. A reward model evaluates an output. A value model estimates the expected return of a state under the current policy."
+  },
+  {
+    "id": "reader:rl-training:032",
+    "tag": "th",
+    "text": "Model"
+  },
+  {
+    "id": "reader:rl-training:033",
+    "tag": "th",
+    "text": "Role in PPO-style RLHF"
+  },
+  {
+    "id": "reader:rl-training:034",
+    "tag": "th",
+    "text": "Updated?"
+  },
+  {
+    "id": "reader:rl-training:035",
+    "tag": "td",
+    "text": "Policy model"
+  },
+  {
+    "id": "reader:rl-training:036",
+    "tag": "td",
+    "text": "Generates outputs and receives policy-gradient updates."
+  },
+  {
+    "id": "reader:rl-training:037",
+    "tag": "td",
+    "text": "Yes."
+  },
+  {
+    "id": "reader:rl-training:038",
+    "tag": "td",
+    "text": "Reward model"
+  },
+  {
+    "id": "reader:rl-training:039",
+    "tag": "td",
+    "text": "Scores generated outputs using learned preference signals."
+  },
+  {
+    "id": "reader:rl-training:040",
+    "tag": "td",
+    "text": "Usually fixed during policy optimization."
+  },
+  {
+    "id": "reader:rl-training:041",
+    "tag": "td",
+    "text": "Value model"
+  },
+  {
+    "id": "reader:rl-training:042",
+    "tag": "td",
+    "text": "Predicts expected return to estimate advantages."
+  },
+  {
+    "id": "reader:rl-training:043",
+    "tag": "td",
+    "text": "Yes."
+  },
+  {
+    "id": "reader:rl-training:044",
+    "tag": "td",
+    "text": "Reference model"
+  },
+  {
+    "id": "reader:rl-training:045",
+    "tag": "td",
+    "text": "Regularizes the policy and limits excessive drift."
+  },
+  {
+    "id": "reader:rl-training:046",
+    "tag": "td",
+    "text": "No."
+  },
+  {
+    "id": "reader:rl-training:047",
+    "tag": "h3",
+    "text": "3.4 Importance Sampling"
+  },
+  {
+    "id": "reader:rl-training:048",
+    "tag": "p",
+    "text": "Once advantages make the update less noisy, another practical issue appears: the data may already be a little stale. Sampled outputs are often generated by an older version of the policy, while optimization happens after one or more parameter updates. Importance sampling corrects this mismatch by using the probability ratio between the current policy and the old policy."
+  },
+  {
+    "id": "reader:rl-training:049",
+    "tag": "p",
+    "text": "Here, \\(\\rho_t(\\theta)\\) denotes the importance sampling ratio at timestep \\(t\\). \\(\\pi_{\\theta}\\) is the current policy, \\(\\pi_{\\theta_{\\mathrm{old}}}\\) is the old policy that generated the sampled action, \\(s_t\\) is the state, and \\(a_t\\) is the action taken at that state."
+  },
+  {
+    "id": "reader:rl-training:050",
+    "tag": "p",
+    "text": "This ratio is necessary because data freshness matters. If the learner updates too far from the policy that produced the samples, the samples become less reliable. The paper illustrates this with a poor sampling step that can make subsequent generations worse if the reference policy is not controlled."
+  },
+  {
+    "id": "reader:rl-training:051",
+    "tag": "figcaption",
+    "text": "A bad update can affect later sampling; reference policy control limits this drift."
+  },
+  {
+    "id": "reader:rl-training:052",
+    "tag": "h3",
+    "text": "3.5 Proximal Policy Optimization"
+  },
+  {
+    "id": "reader:rl-training:053",
+    "tag": "p",
+    "text": "Importance sampling tells the optimizer how much the current policy differs from the policy that produced the sample. PPO adds a guardrail around that difference. Its main idea is to prevent the policy from changing too much in a single update by clipping the importance ratio in the objective function [4]."
+  },
+  {
+    "id": "reader:rl-training:054",
+    "tag": "figcaption",
+    "text": "PPO clips the update for both positive and negative advantages."
+  },
+  {
+    "id": "reader:rl-training:055",
+    "tag": "p",
+    "text": "Here, \\(\\rho_t\\) is the probability ratio between the current and old policies, and \\(A_t\\) is the advantage estimated at timestep \\(t\\). The clipping range \\([1-\\epsilon,1+\\epsilon]\\) limits how much the policy can change in one update."
+  },
+  {
+    "id": "reader:rl-training:056",
+    "tag": "p",
+    "text": "If the advantage is positive, the model is encouraged to increase the probability of the action, but only within a bounded range. If the advantage is negative, the model is encouraged to reduce the probability, again with a limit. This makes PPO suitable for RLHF, where excessive reward optimization can damage language quality or exploit weaknesses in the reward model."
+  },
+  {
+    "id": "reader:rl-training:057",
+    "tag": "p",
+    "text": "This is the paper's PPO loss: the clipped advantage term updates the policy, while \\(\\beta \\mathrm{Penalty}_t\\) constrains drift from the reference model."
+  },
+  {
+    "id": "reader:rl-training:058",
+    "tag": "strong",
+    "text": "Penalty term."
+  },
+  {
+    "id": "reader:rl-training:059",
+    "tag": "h3",
+    "text": "3.6 Training Reward Models"
+  },
+  {
+    "id": "reader:rl-training:060",
+    "tag": "p",
+    "text": "Up to this point, the reward can be imagined as a simple score. RLHF needs a scalable way to produce that score for many sampled responses, so it usually trains a reward model before policy optimization. A reward model maps an input-output pair to a scalar score and is commonly trained from pairwise preference data, where a human or AI judge chooses the better response among two candidates [5]."
+  },
+  {
+    "id": "reader:rl-training:061",
+    "tag": "p",
+    "text": "The paper first describes several ways to collect feedback. Rating asks annotators to assign numerical scores. Listwise ranking asks them to order a set of candidate outputs. Pairwise comparison asks them to choose the better of two outputs for the same input. Pairwise comparison is widely used because it is usually easier and more reliable than assigning absolute scores."
+  },
+  {
+    "id": "reader:rl-training:062",
+    "tag": "p",
+    "text": "Here, \\(\\mathcal{L}_{\\mathrm{RM}}\\) denotes the reward model loss, \\(r_{\\phi}\\) is the reward model parameterized by \\(\\phi\\), \\(\\mathbf{x}\\) is the input, \\(\\mathbf{y}_w\\) is the preferred output sequence, and \\(\\mathbf{y}_l\\) is the rejected output sequence. The sigmoid function turns the reward difference into a preference probability."
+  },
+  {
+    "id": "reader:rl-training:063",
+    "tag": "p",
+    "text": "Pairwise comparison is commonly used because it is often more reliable to annotate than absolute numerical scores. Once trained, the reward model can score many newly generated responses, providing a scalable signal for policy optimization."
+  },
+  {
+    "id": "reader:rl-training:064",
+    "tag": "figcaption",
+    "text": "Reward models learn to assign higher scores to preferred responses."
+  },
+  {
+    "id": "reader:rl-training:065",
+    "tag": "p",
+    "text": "During policy optimization, the reward model usually scores a complete input-output pair independently. This means the reward is often sparse: intermediate tokens receive no direct reward, and the final token receives the reward model score. This limitation is one reason later sections discuss reward shaping, process reward models, and step-level verification."
+  },
+  {
+    "id": "reader:rl-training:066",
+    "tag": "h3",
+    "text": "3.7 A Complete Workflow"
+  },
+  {
+    "id": "reader:rl-training:067",
+    "tag": "p",
+    "text": "The section concludes by combining the components into a standard PPO-based RLHF workflow. First, a reward model is trained from preference data. Then the policy samples outputs. The reward model scores these outputs, a value model estimates advantages, and PPO updates the policy under a reference policy constraint."
+  },
+  {
+    "id": "reader:rl-training:068",
+    "tag": "figcaption",
+    "text": "The PPO-based RLHF loop combines sampling, reward scoring, value estimation, and policy update."
+  },
+  {
+    "id": "reader:rl-training:069",
+    "tag": "p",
+    "text": "This workflow explains why RLHF is not only an algorithmic objective. It is a training system involving data generation, reward inference, KL regularization, advantage estimation, optimization, and evaluation. Once the system view is clear, the next chapter becomes natural: many modern methods can be understood as attempts to make one component of this loop more reliable, cheaper, or easier to optimize [2]."
+  },
+  {
+    "id": "reader:rl-training:070",
+    "tag": "h3",
+    "text": "Section Recap"
+  },
+  {
+    "id": "reader:rl-training:071",
+    "tag": "p",
+    "text": "PPO-style RLHF is best understood as a system: the policy samples, the reward model scores, the value model estimates advantages, and the reference model keeps optimization from drifting too far."
+  },
+  {
+    "id": "reader:rl-training:072",
+    "tag": "text",
+    "text": "Policy gradient does not backpropagate through the reward source. It changes the probability of sampled behavior according to the reward assigned to that behavior."
+  },
+  {
+    "id": "reader:rl-training:073",
+    "tag": "text",
+    "text": "In the paper, the time-step penalty is \\[ \\mathrm{Penalty}_t = \\log \\mathrm{Pr}_{\\theta}(y_t\\mid\\mathbf{x},\\mathbf{y}_{<t}) - \\log \\mathrm{Pr}_{\\theta_{\\mathrm{ref}}}(y_t\\mid\\mathbf{x},\\mathbf{y}_{<t}). \\] It measures how far the current policy moves from the reference policy on the same sampled token. The coefficient \\(\\beta\\) is the weight of this penalty."
+  }
+]

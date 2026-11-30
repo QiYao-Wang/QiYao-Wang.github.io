@@ -1,0 +1,52 @@
+<section class="cheat-item" id="policy-gradient">
+          <p class="chapter-number" data-translation-key="cheatsheet:policy-gradient:000">Policy optimization</p>
+          <h2 data-translation-key="cheatsheet:policy-gradient:001">Policy Gradient</h2>
+          <div class="equation">
+            \[
+              \nabla J(\theta)
+              =
+              \mathbb{E}_{\tau\sim \pi_{\theta}}
+              \left[
+                R(\tau)\nabla_{\theta}\log \pi_{\theta}(\tau)
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:policy-gradient:002">
+            Here, \(J(\theta)\) is the policy objective, \(\tau\) is a sampled trajectory, and \(R(\tau)\) is its
+            cumulative reward.
+          </p>
+          <div class="derivation compact-derivation">
+            <p class="derivation-label" data-translation-key="cheatsheet:policy-gradient:003">LLM form in the paper</p>
+            <div class="equation">
+              \[
+                \begin{aligned}
+                  \frac{\partial J(\theta)}{\partial\theta}
+                  &amp;=
+                  \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+                  \left[
+                    \frac{1}{d}
+                    \sum_{\mathbf{y}\in\mathcal{D}}
+                    \frac{\partial \log\mathrm{Pr}_{\theta}(\mathbf{y}\mid\mathbf{x})}{\partial\theta}
+                    R(\mathbf{y})
+                  \right] \\
+                  \frac{\partial J(\theta)}{\partial\theta}
+                  &amp;=
+                  \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+                  \left[
+                    \frac{1}{d}
+                    \sum_{\mathbf{y}\in\mathcal{D}}
+                    \sum_{t=1}^{T}
+                    \frac{\partial \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})}{\partial\theta}
+                    \sum_{k=t}^{T}r_k
+                  \right]
+                \end{aligned}
+              \]
+            </div>
+          </div>
+          <p data-translation-key="cheatsheet:policy-gradient:004">
+            Increase the probability of sampled trajectories that receive high reward. The reward does not need to
+            be differentiable.
+          </p>
+        </section>
+
+        

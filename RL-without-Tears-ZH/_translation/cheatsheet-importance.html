@@ -1,0 +1,21 @@
+<section class="cheat-item" id="importance">
+          <p class="chapter-number" data-translation-key="cheatsheet:importance:000">Off-policy correction</p>
+          <h2 data-translation-key="cheatsheet:importance:001">Importance Sampling Ratio</h2>
+          <div class="equation">
+            \[
+              \rho_t(\theta)=
+              \frac{\pi_{\theta}(a_t\mid s_t)}
+                   {\pi_{\theta_{\mathrm{old}}}(a_t\mid s_t)}
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:importance:002">
+            Here, \(\pi_{\theta}\) is the current policy and \(\pi_{\theta_{\mathrm{old}}}\) is the old policy that
+            generated the sampled action \(a_t\).
+          </p>
+          <p data-translation-key="cheatsheet:importance:003">
+            The ratio corrects the mismatch between the policy used to generate samples and the policy currently
+            being optimized.
+          </p>
+        </section>
+
+        

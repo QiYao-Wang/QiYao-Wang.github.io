@@ -1,0 +1,77 @@
+[
+  {
+    "id": "index:section-0:000",
+    "tag": "p",
+    "text": "Companion site · September 2026"
+  },
+  {
+    "id": "index:section-0:001",
+    "tag": "h1",
+    "text": "RL without Tears"
+  },
+  {
+    "id": "index:section-0:002",
+    "tag": "p",
+    "text": "An Introduction in the Era of LLMs"
+  },
+  {
+    "id": "index:section-0:003",
+    "tag": "p",
+    "text": "Chenglong Wang1 · Hang Zhou1 · Tongran Liu2 · Jingbo Zhu1 · Tong Xiao1"
+  },
+  {
+    "id": "index:section-0:004",
+    "tag": "a",
+    "text": "Read online"
+  },
+  {
+    "id": "index:section-0:005",
+    "tag": "a",
+    "text": "Download PDF"
+  },
+  {
+    "id": "index:section-0:006",
+    "tag": "a",
+    "text": "GitHub"
+  },
+  {
+    "id": "index:section-0:007",
+    "tag": "a",
+    "text": "BibTeX"
+  },
+  {
+    "id": "index:section-0:008",
+    "tag": "span",
+    "text": "RLHF"
+  },
+  {
+    "id": "index:section-0:009",
+    "tag": "span",
+    "text": "Reward Modeling"
+  },
+  {
+    "id": "index:section-0:010",
+    "tag": "span",
+    "text": "Reasoning RL"
+  },
+  {
+    "id": "index:section-0:011",
+    "tag": "span",
+    "text": "Agentic RL"
+  },
+  {
+    "id": "index:section-0:012",
+    "tag": "span",
+    "text": "Multimodal RL"
+  },
+  {
+    "id": "index:section-0:013",
+    "tag": "text",
+    "text": "Northeastern University, China"
+  },
+  {
+    "id": "index:section-0:014",
+    "tag": "text",
+    "text": "Institute of Psychology, Chinese Academy of Sciences, China"
+  }
+]

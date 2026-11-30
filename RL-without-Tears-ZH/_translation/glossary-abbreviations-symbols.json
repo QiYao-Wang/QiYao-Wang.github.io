@@ -1,0 +1,177 @@
+[
+  {
+    "id": "glossary:abbreviations-symbols:000",
+    "tag": "h2",
+    "text": "Abbreviations and Symbols"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:001",
+    "tag": "text",
+    "text": "RL"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:002",
+    "tag": "text",
+    "text": "Reinforcement learning."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:003",
+    "tag": "text",
+    "text": "LLM / VLM"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:004",
+    "tag": "text",
+    "text": "Large language model / vision-language model."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:005",
+    "tag": "text",
+    "text": "SFT"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:006",
+    "tag": "text",
+    "text": "Supervised Fine-Tuning."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:007",
+    "tag": "text",
+    "text": "RLHF / RLAIF"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:008",
+    "tag": "text",
+    "text": "Reinforcement Learning from Human Feedback / Reinforcement Learning from AI Feedback."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:009",
+    "tag": "text",
+    "text": "RM / PRM / ORM / VRM"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:010",
+    "tag": "text",
+    "text": "Reward Model / Process Reward Model / Outcome Reward Model / Visual Reward Model."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:011",
+    "tag": "text",
+    "text": "MDP"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:012",
+    "tag": "text",
+    "text": "Markov Decision Process."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:013",
+    "tag": "text",
+    "text": "PPO / GRPO / DPO"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:014",
+    "tag": "text",
+    "text": "Proximal Policy Optimization / Group Relative Policy Optimization / Direct Preference Optimization."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:015",
+    "tag": "text",
+    "text": "TD / GAE"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:016",
+    "tag": "text",
+    "text": "Temporal Difference / Generalized Advantage Estimation."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:017",
+    "tag": "text",
+    "text": "KL"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:018",
+    "tag": "text",
+    "text": "Kullback-Leibler divergence or the KL-based regularization term used to keep a policy close to a reference policy."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:019",
+    "tag": "text",
+    "text": "MCTS / UCT / OPD"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:020",
+    "tag": "text",
+    "text": "Monte Carlo Tree Search / Upper Confidence Bounds applied to Trees / On-Policy Distillation."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:021",
+    "tag": "text",
+    "text": "\\(\\mathbf{x}\\), \\(\\mathbf{y}\\), and \\(y_t\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:022",
+    "tag": "text",
+    "text": "\\(\\mathbf{x}\\) denotes an input or prompt sequence; \\(\\mathbf{y}\\) denotes a generated output sequence; \\(y_t\\) denotes the token generated at step \\(t\\)."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:023",
+    "tag": "text",
+    "text": "\\(\\mathcal{V}\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:024",
+    "tag": "text",
+    "text": "The vocabulary, or finite set of tokens the model can generate."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:025",
+    "tag": "text",
+    "text": "\\(\\mathbf{y}_w\\) and \\(\\mathbf{y}_l\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:026",
+    "tag": "text",
+    "text": "The preferred and rejected output sequences in pairwise preference data. The subscript \\(w\\) means winner, and \\(l\\) means loser."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:027",
+    "tag": "text",
+    "text": "\\(s_t\\), \\(a_t\\), and \\(\\tau\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:028",
+    "tag": "text",
+    "text": "\\(s_t\\) is the state at step \\(t\\), \\(a_t\\) is the action, and \\(\\tau\\) is the full trajectory."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:029",
+    "tag": "text",
+    "text": "\\(\\mathrm{Pr}_{\\theta}\\) and \\(\\pi_{\\theta}\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:030",
+    "tag": "text",
+    "text": "\\(\\mathrm{Pr}_{\\theta}\\) is used for LLM token or sequence probability. \\(\\pi_{\\theta}\\) is used when the same model is viewed as an RL policy."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:031",
+    "tag": "text",
+    "text": "\\(\\theta_{\\mathrm{old}}\\) and \\(\\theta_{\\mathrm{ref}}\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:032",
+    "tag": "text",
+    "text": "\\(\\theta_{\\mathrm{old}}\\) denotes the policy parameters that generated sampled data. \\(\\theta_{\\mathrm{ref}}\\) denotes the fixed reference model used for KL regularization."
+  },
+  {
+    "id": "glossary:abbreviations-symbols:033",
+    "tag": "text",
+    "text": "\\(r_t\\), \\(R\\), \\(V\\), \\(Q\\), and \\(A\\)"
+  },
+  {
+    "id": "glossary:abbreviations-symbols:034",
+    "tag": "text",
+    "text": "\\(r_t\\) is step reward, \\(R\\) is trajectory-level return or reward, \\(V\\) is state value, \\(Q\\) is action value, and \\(A\\) is advantage."
+  }
+]

@@ -1,0 +1,22 @@
+<section class="cheat-item" id="agent-rl">
+          <p class="chapter-number" data-translation-key="cheatsheet:agent-rl:000">Interactive agents</p>
+          <h2 data-translation-key="cheatsheet:agent-rl:001">Agent Trajectory Objective</h2>
+          <div class="equation">
+            \[
+              \tau=[p,u_1,o_1,\ldots,u_T,o_T],\qquad
+              \theta^*=\arg\max_{\theta}
+              \mathbb{E}_{\tau\sim\pi_{\theta}(\cdot\mid e,q)}
+              \left[R(\tau)\right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:agent-rl:002">
+            Here, \(e\) is environment information, \(q\) is the user task, \(p\) is the generated plan, and
+            \(u_t,o_t\) are the agent behavior and environment observation at step \(t\).
+          </p>
+          <p data-translation-key="cheatsheet:agent-rl:003">
+            Agentic RL optimizes plans and action-observation trajectories rather than only single completions. This
+            makes delayed rewards and credit assignment especially important.
+          </p>
+        </section>
+
+        

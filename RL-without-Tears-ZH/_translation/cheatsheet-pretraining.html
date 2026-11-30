@@ -1,0 +1,24 @@
+<section class="cheat-item" id="pretraining">
+          <p class="chapter-number" data-translation-key="cheatsheet:pretraining:000">LLM foundation</p>
+          <h2 data-translation-key="cheatsheet:pretraining:001">Pre-training Objective</h2>
+          <div class="equation">
+            \[
+              \hat{\theta}
+              =
+              \arg\max_{\theta}
+              \sum_{\mathbf{z}\in\mathcal{S}_{\mathrm{pre}}}
+              \sum_{i=1}^{N}
+              \log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:pretraining:002">
+            \(\mathcal{S}_{\mathrm{pre}}\) is the pre-training corpus and \(\hat{\theta}\) denotes the optimized
+            pretrained parameters.
+          </p>
+          <p data-translation-key="cheatsheet:pretraining:003">
+            Pre-training teaches general language modeling from unlabeled text. Later stages adapt this base model
+            toward instruction following and reward-seeking behavior.
+          </p>
+        </section>
+
+        

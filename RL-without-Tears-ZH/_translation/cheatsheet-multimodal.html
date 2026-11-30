@@ -1,0 +1,72 @@
+<section class="cheat-item" id="multimodal">
+          <p class="chapter-number" data-translation-key="cheatsheet:multimodal:000">Beyond text</p>
+          <h2 data-translation-key="cheatsheet:multimodal:001">Multimodal Generation RL Objectives</h2>
+          <div class="equation">
+            \[
+              \max_{\theta}
+              \mathbb{E}_{\mathbf{z}\sim p(\mathbf{z}),\,\mathbf{x}_0\sim p_{\theta}(\mathbf{x}_0\mid \mathbf{z})}
+              \left[
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:multimodal:002">
+            Here, \(\mathbf{z}\) denotes the text prompt, \(\mathbf{x}_0\) is the generated sample, and
+            \(R_{\mathrm{dm}}\) is the reward function used to evaluate that sample.
+          </p>
+          <p data-translation-key="cheatsheet:multimodal:003">
+            For image generation, the final sample can be scored by alignment, aesthetics, safety, or preference
+            rewards, while the denoising process supplies the trajectory to optimize.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{dmrl}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{dm}}\sim \mathrm{Pr}_{\theta}(\cdot)}
+              \left[
+                \sum_{t=0}^{T-1}
+                \log U_{\theta}(\mathbf{x}_{T-t-1}\mid\mathbf{x}_{T-t},\mathbf{z})
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:multimodal:004">
+            This follows the DPOK-style denoising-trajectory formulation used in the paper; later diffusion RL
+            variants may modify the regularization, reference model, or advantage estimator.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{fmgrpo}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{fm}}\sim \mathrm{Pr}(\cdot)}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \frac{1}{T}
+                \sum_t
+                \min
+                \left(
+                  \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                       {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)}
+                  \hat{A}_i,
+                  \mathrm{clip}
+                  \left(
+                    \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                         {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)},
+                    1-\epsilon,
+                    1+\epsilon
+                  \right)
+                  \hat{A}_i
+                \right)
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:multimodal:005">
+            This follows Flow-GRPO, where ODE-based flow matching is converted into a stochastic MDP for online RL;
+            later flow-matching RL variants may alter the stochastic conversion or the group-relative update.
+          </p>
+        </section>
+
+        

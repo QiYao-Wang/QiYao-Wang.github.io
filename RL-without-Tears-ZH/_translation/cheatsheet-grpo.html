@@ -1,0 +1,42 @@
+<section class="cheat-item" id="grpo">
+          <p class="chapter-number" data-translation-key="cheatsheet:grpo:000">Group-relative RL</p>
+          <h2 data-translation-key="cheatsheet:grpo:001">GRPO Advantage</h2>
+          <div class="equation">
+            \[
+              A^{\mathrm{GRPO}}_{i,t}
+              =
+              \frac{R(\mathbf{x},\mathbf{y}_i)-\mathrm{Mean}(\mathbf{R})}
+                   {\mathrm{Std}(\mathbf{R})}
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:grpo:002">
+            Here, \(\mathbf{y}_i\) is one response in a group sampled for the same input \(\mathbf{x}\), and
+            \(\mathbf{R}\) is the set of rewards for that group.
+          </p>
+          <p data-translation-key="cheatsheet:grpo:003">
+            GRPO estimates advantage by comparing responses sampled for the same prompt. This can remove the need
+            for a separate value model.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{g}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{x}\sim\mathcal{S}_{x}}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \sum_{t=1}^{T}
+                \mathrm{Clip}\left(
+                  \frac{\mathrm{Pr}_{\theta}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                       {\mathrm{Pr}_{\theta_{\mathrm{ref}}}(y_{i,t}\mid\mathbf{x},\mathbf{y}_{i,&lt;t})}
+                  A_{i,t}^{\mathrm{GRPO}}
+                \right)
+                -
+                \beta \mathrm{Penalty}
+              \right]
+            \]
+          </div>
+        </section>
+
+        

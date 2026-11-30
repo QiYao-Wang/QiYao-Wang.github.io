@@ -1,0 +1,240 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>基础：LLM 与 RL · RL without Tears 中文版</title><link rel="icon" href="assets/favicon/favicon-32.png"><link rel="stylesheet" href="styles.css?v=20260911"><link rel="stylesheet" href="zh.css?v=20261130-full"><link rel="stylesheet" href="vendor/katex/katex.min.css"><script defer src="vendor/katex/katex.min.js"></script><script defer src="vendor/katex/auto-render.min.js"></script><script defer src="math.js"></script></head><body><header class="topbar"><a class="brand" href="index.html">RL without Tears <small>中文</small></a><nav class="topnav" aria-label="主导航"><a href="reader.html">目录</a><a href="cheatsheet.html">公式速查</a><a href="glossary.html">术语表</a><a href="reader-en.html#preliminaries">English</a><a href="/blogs/?category=tutorial">返回 Blog</a></nav></header><main class="layout"><aside class="sidebar" aria-label="章节导航"><nav class="chapter-nav"><a class="" href="chapter-01.html" >1. 引言</a><a class="active" href="chapter-02.html" aria-current="page">2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><div class="local-toc"><p>本页目录</p><a class="toc-h2" href="#section-0">基础知识：LLM 与 RL</a><a class="toc-h3" href="#section-1">本章范围</a><a class="toc-h3" href="#llm-fundamentals">2.1 大语言模型基础（LLM Fundamentals）</a><a class="toc-h4" href="#section-3">预训练（Pre-training）</a><a class="toc-h4" href="#section-4">提示（Prompting）</a><a class="toc-h4" href="#section-5">监督微调（Supervised Fine-Tuning，SFT）</a><a class="toc-h4" href="#section-6">推理（Inference）</a><a class="toc-h3" href="#rl-fundamentals">2.2 强化学习基础（RL Fundamentals）</a></div></aside><article class="content reader-content"><details class="mobile-toc"><summary>章节与本页目录</summary><nav><a class="" href="chapter-01.html" >1. 引言</a><a class="active" href="chapter-02.html" aria-current="page">2. 基础：LLM 与 RL</a><a class="" href="chapter-03.html" >3. 理解 LLM 训练中的 RL</a><a class="" href="chapter-04.html" >4. 面向 LLM 的 RL 改进</a><a class="" href="chapter-05.html" >5. 用于推理的 RL</a><a class="" href="chapter-06.html" >6. 智能体 RL</a><a class="" href="chapter-07.html" >7. 多模态 RL</a><a class="" href="chapter-08.html" >8. 结论与未来方向</a><a class="" href="systems.html" >附录：系统与数据集</a><a class="" href="references.html" >参考文献</a></nav><a class="toc-h2" href="#section-0">基础知识：LLM 与 RL</a><a class="toc-h3" href="#section-1">本章范围</a><a class="toc-h3" href="#llm-fundamentals">2.1 大语言模型基础（LLM Fundamentals）</a><a class="toc-h4" href="#section-3">预训练（Pre-training）</a><a class="toc-h4" href="#section-4">提示（Prompting）</a><a class="toc-h4" href="#section-5">监督微调（Supervised Fine-Tuning，SFT）</a><a class="toc-h4" href="#section-6">推理（Inference）</a><a class="toc-h3" href="#rl-fundamentals">2.2 强化学习基础（RL Fundamentals）</a></details><section class="chapter" id="preliminaries">
+          <p class="chapter-number">第 2 章</p>
+          <h2 id="section-0">基础知识：LLM 与 RL</h2>
+          <p>在介绍策略梯度或 PPO 之前，本教程先让两种视角使用同一套语言。在 LLM 视角下，生成是以提示和已有前缀为条件、不断选择下一个 token 的过程；在 RL 视角下，学习是一连串由策略作出、由轨迹上的奖励评价的决策。本章连接这两种视角，让后续算法能够被理解为对熟悉的 LLM 对象进行操作。</p>
+          <p>这里有选择地回顾 LLM 基础，重点介绍随后将成为 RL 变量的概念：token 概率、提示、监督微调、解码和采样输出。本节不试图替代完整的 LLM 综述；需要更广背景的读者可以参阅《<a href="https://arxiv.org/pdf/2501.09223" target="_blank" rel="noopener">Foundations of Large Language Models</a>》。</p>
+          <aside class="lesson-card">
+            <h3 id="section-1">本章范围</h3>
+            <ul>
+              <li>LLM 生成提供决策过程：预测一个 token，将它追加到上下文，然后继续。</li>
+              <li>预训练、提示、监督微调和推理，解释初始策略从何而来。</li>
+              <li>MDP、状态、动作、策略、奖励、价值和轨迹，解释反馈如何改变策略。</li>
+              <li>关键是建立映射：提示加前缀是状态，下一个 token 是动作，完整输出是一条轨迹。</li>
+            </ul>
+          </aside>
+
+          <h3 id="llm-fundamentals">2.1 大语言模型基础（LLM Fundamentals）</h3>
+          <p>现代生成式 LLM 通常采用 decoder-only Transformer。分词器（tokenizer）先将原始文本转为词表 \(\mathcal{V}\) 中的 token，再通过从左到右的分解，为序列 \(\mathbf{z}=z_1,\ldots,z_N\) 赋予概率。这一分解对 RL 很重要：把回答写成下一 token 概率的乘积后，改变一条采样回答的概率，就能分解为改变组成它的各 token 的概率。</p>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \prod_{i=1}^{N}\mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i}),
+              \qquad
+              \log \mathrm{Pr}_{\theta}(\mathbf{z})
+              =
+              \sum_{i=1}^{N}\log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p class="notation-note">其中，\(\mathbf{z}_{&lt;i}=z_1,\ldots,z_{i-1}\) 表示 \(z_i\) 之前的 token。因果自注意力（causal self-attention）确保每个位置的预测只依赖之前的 token。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-language-modeling-and-generation.gif" alt="Diagram showing language model training and autoregressive generation">
+            <figcaption>语言模型训练与自回归生成（autoregressive generation）。</figcaption>
+          </figure>
+
+          <h4 id="section-3">预训练（Pre-training）</h4>
+          <p>预训练从大规模无标注文本中学习通用语言能力。语料中的每个 token 自然构成一个自监督目标：模型观察前文，学习预测下一个 token。若 \(\mathcal{S}_{\mathrm{pre}}\) 表示预训练语料，目标就是最大化所有 token 的总对数似然。</p>
+          <div class="equation">
+            \[
+              \hat{\theta}
+              =
+              \arg\max_{\theta}
+              \sum_{\mathbf{z}\in\mathcal{S}_{\mathrm{pre}}}
+              \sum_{i=1}^{N}
+              \log \mathrm{Pr}_{\theta}(z_i\mid\mathbf{z}_{&lt;i})
+            \]
+          </div>
+          <p>经过这一阶段，模型可以流畅续写，并从数据中吸收语言与事实规律。不过，其目标仍是建模文本，而非满足用户当前的意图。这一局限引出了后续适配机制：先通过提示改变输入上下文，再通过监督微调改变参数，之后通过基于奖励的学习改变行为。</p>
+
+          <h4 id="section-4">提示（Prompting）</h4>
+          <p>提示是一种无需更新参数、即可让 LLM 适应不同任务的轻量方法。Prompt 是引导模型执行目标任务或产生目标输出的输入文本，可以包含指令、用户内容、输出要求或示范。</p>
+          <aside class="callout">
+            <strong>提示示例。</strong><span>你是一位帮助学生提高解题能力的作业助手。请给我三条提高数学题正确率的建议。回答应清楚、实用、容易执行。</span></aside>
+          <p>这个例子中，提示同时指定了任务和期望的回答风格，LLM 则通过续写输入序列生成回答。提示也可以写成模板。在同样的作业助手场景里，我们可以保持指令不变，只替换与任务有关的占位符：</p>
+          <aside class="callout">
+            <strong>提示模板。</strong><span>你是一位帮助学生提高解题能力的作业助手。请给我三条提高以下科目解题正确率的建议：</span><em><span>{subject}</span></em><span>。回答应清楚、实用、容易执行。</span></aside>
+          <p>把 {subject} 替换成“数学”，就得到上面的提示；替换成“英语写作”，就能将相同指令模式复用于另一任务。因此，在更新参数之前，提示往往是首先尝试的适配方法。</p>
+          <p>另一个相关的重要概念是上下文学习（in-context learning，ICL）。向上下文中添加示范后，模型可以先从例子推断期望的输入—输出模式，再处理新的输入。</p>
+          <aside class="callout">
+            <strong>上下文学习示例。</strong><br>
+            <em><span>输入：</span></em><span>请给我两条提高英语写作水平的建议。</span><br>
+            <em><span>输出：</span></em><span>1. 定期阅读优秀文章。</span><br><span>2. 修改自己的句子，使表达更清楚。</span><br><br>
+            <em><span>输入：</span></em><span>请给我三条提高数学题正确率的建议。</span><br>
+            <em><span>输出：</span></em>
+          </aside>
+          <p>不提供示范时，通常称为 zero-shot prompting（零样本提示）；提供一个示范时称为 one-shot；提供多个示范时称为 few-shot。关键是模型利用当前上下文中的例子推断期望的输入—输出模式，而不改变参数。</p>
+          <p>上下文学习还可以与思维链（Chain of Thought，CoT）提示结合。CoT 提示鼓励模型在最终答案前生成中间推理步骤，可以直接要求逐步推理，也可以提供同时含推理过程和答案的示范。</p>
+          <aside class="callout">
+            <strong>CoT 示例。</strong><br>
+            <em><span>输入：</span></em><span>一位学生做了 8 道数学题，答对 6 道。正确率是多少？请逐步推理。</span><br>
+            <em><span>输出：</span></em><span>学生在 8 道题中答对了 6 道，因此正确率为 \(6/8=0.75\)，即 75%。</span><br><br>
+            <em><span>输入：</span></em><span>一位学生做了 20 道数学题，答对 17 道。正确率是多少？请逐步推理。</span><br>
+            <em><span>输出：</span></em>
+          </aside>
+          <p>提示通过改变生成所用的上下文来适配 LLM，因此提示质量会显著影响表现。即使任务相同，也有许多表达方式。例如，“给我两条提高英语写作水平的建议”也可写成“提高英语写作能力的两种简单方法是什么”。二者意图几乎相同，却可能产生明显不同的输出。提示因成本低而有用，但也有局限：若模型尚不能可靠掌握目标行为，只改变上下文可能不够。监督微调通过目标回答的示范来更新模型，进一步解决这一问题。</p>
+
+          <h4 id="section-5">监督微调（Supervised Fine-Tuning，SFT）</h4>
+          <p>监督微调利用带标注的输入—输出对进一步适配预训练模型。输入 \(\mathbf{x}\) 通常结合指令与用户内容，输出 \(\mathbf{y}\) 则是期望回答。SFT 既教模型表达什么知识，也教它如何以遵循指令的形式表达。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>任务</th>
+                <th>输入</th>
+                <th>输出</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>摘要</td>
+                <td>概括一篇关于太阳能快速发展的文章。</td>
+                <td>太阳能发展迅速，已成为一种主要的可再生能源。</td>
+              </tr>
+              <tr>
+                <td>问答</td>
+                <td>法国的首都是什么？</td>
+                <td>巴黎。</td>
+              </tr>
+              <tr>
+                <td>分类</td>
+                <td>判断一条中奖消息是否属于垃圾信息。</td>
+                <td>垃圾信息。</td>
+              </tr>
+              <tr>
+                <td>机器翻译</td>
+                <td>将“RL is widely used to train LLMs”翻译成中文。</td>
+                <td>强化学习被广泛用于训练大语言模型。</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="equation">
+            \[
+              \tilde{\theta}
+              =
+              \arg\max_{\hat{\theta}^{+}}
+              \sum_{(\mathbf{x},\mathbf{y})\in\mathcal{S}}
+              \log \mathrm{Pr}_{\hat{\theta}^{+}}(\mathbf{y}\mid\mathbf{x})
+            \]
+          </div>
+          <p>其中，\(\mathcal{S}\) 表示标注数据，\(\tilde{\theta}\) 表示经 SFT 优化后的参数，\(\hat{\theta}^{+}\) 表示对预训练参数 \(\hat{\theta}\) 的调整。微调从预训练参数开始，而不是从随机初始化开始。</p>
+          <div class="equation">
+            \[
+              \log \mathrm{Pr}_{\theta}(\mathbf{y}\mid\mathbf{x})
+              =
+              \sum_{t=1}^{T}
+              \log \mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p>该形式等价于最小化输出部分的交叉熵损失。实践中，输入 token 用作上下文，损失通常仅计算在输出 token 上。所得 SFT 模型常是后续 RL 的初始策略：它已能遵循任务格式，但仍可能需要反馈，才能在多个可接受回答之间形成更好的偏好。</p>
+
+          <h4 id="section-6">推理（Inference）</h4>
+          <p>推理是将训练好的 LLM 用于新输入。给定提示 \(\mathbf{x}\)，模型预测第一个输出 token 的分布，按解码策略选出 token，将它追加到上下文，然后重复这一自回归过程，直到满足停止条件。</p>
+          <table class="concept-table compact">
+            <thead>
+              <tr>
+                <th>解码策略</th>
+                <th>如何选择下一个 token</th>
+                <th>取舍</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>贪心解码（Greedy decoding）</td>
+                <td>每一步选择概率最高的 token。</td>
+                <td>速度快且具有确定性，但局部最优选择可能损害整条序列。</td>
+              </tr>
+              <tr>
+                <td>束搜索（Beam search）</td>
+                <td>保留得分最高的 \(B\) 个候选前缀，并逐步扩展。</td>
+                <td>探索更多候选，但需要更多计算和内存。</td>
+              </tr>
+              <tr>
+                <td>采样（Sampling）</td>
+                <td>从 \(\mathrm{Pr}_{\theta}(\cdot\mid\mathbf{x},\mathbf{y}_{&lt;t})\) 中采样，通常配合温度、top-\(k\) 或 top-\(p\) 筛选。</td>
+                <td>产生多样化输出，与 RL 中的随机策略采样十分接近。</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>逐 token 生成的视角，是连接 RL 的关键。在时刻 \(t\)，当前上下文 \((\mathbf{x},\mathbf{y}_{&lt;t})\) 可视作状态，选出的 token \(y_t\) 可视作动作，模型分布可视作策略。采样尤其重要，因为它产生随后接受奖励评价的候选轨迹。</p>
+
+          <h3 id="rl-fundamentals">2.2 强化学习基础（RL Fundamentals）</h3>
+          <p>理解 LLM 一侧后，RL 的概念就更容易理解。RL 提供从反馈中学习的框架：智能体观察状态，按策略选择动作，获得奖励，并转移到新状态。对 LLM 而言，当难以精确提供示范、但仍能由人类、奖励模型、规则、验证器或环境评价生成行为时，这种框架尤其有用。</p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-llm-and-rl-elements.gif" alt="Diagram mapping LLM generation to RL elements">
+            <figcaption>LLM 强化学习示意：将提示、生成前缀、token、奖励与价值估计映射到标准 RL 要素。</figcaption>
+          </figure>
+          <p>该交互过程通常建模为马尔可夫决策过程（Markov Decision Process，MDP）。轨迹是状态与动作的序列 \(\tau=(s_0,a_0,s_1,a_1,\ldots,s_{H-1},a_{H-1})\)，其质量由累计奖励评价。目标是学到最大化期望累计奖励的策略。</p>
+          <div class="equation">
+            \[
+              \pi^{*}
+              =
+              \arg\max_{\pi}
+              \mathbb{E}\left[
+                \sum_{t=0}^{H-1}r_t
+                \mid \pi
+              \right]
+            \]
+          </div>
+          <p>在 LLM 训练中，采样是从当前策略生成一条或多条轨迹。轨迹可以是一段完整回答、一段推理过程、一次工具交互，或一条多模态生成路径。轨迹收到反馈后，RL 算法更新策略，让更好的行为更容易出现。</p>
+          <table class="concept-table rl-mapping-table">
+            <colgroup>
+              <col class="rl-element-col">
+              <col class="rl-interpretation-col">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>要素</th>
+                <th>含义</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>智能体（Agent）</td>
+                <td>RL 中的学习者或决策者。在 LLM 场景中，智能体对应语言模型本身：它按顺序生成 token，并依据反馈信号改进行为。</td>
+              </tr>
+              <tr>
+                <td>环境（Environment）</td>
+                <td>智能体与之交互的所有外部事物。传统 RL 常使用物理或模拟环境；LLM RL 的环境通常更抽象，包括为生成输出提供反馈的训练框架，例如奖励模型、人工标注或评价指标。</td>
+              </tr>
+              <tr>
+                <td>状态（State，\((s)\)）</td>
+                <td>状态表示环境当前的情形。在语言建模中，时刻 \(t\) 的状态可以定义为此前观察到的 token 序列，即用于预测下一个 token 的上下文。形式上，\(s_t=(\mathbf{x},\mathbf{y}_{&lt;t})\)，其中 \(\mathbf{x}\) 为输入提示，\(\mathbf{y}_{&lt;t}\) 为已经生成的 token。</td>
+              </tr>
+              <tr>
+                <td>动作（Action，\((a)\)）</td>
+                <td>动作对应智能体作出的一个决定。对 LLM，自然的动作定义是从词表中选择下一个 token，即 \(a_t=y_t\)。</td>
+              </tr>
+              <tr>
+                <td>奖励（Reward，\((r)\)）</td>
+                <td>奖励是环境给出的反馈，用于评价动作质量。一般可以写成 \(r(s,a,s')\)，表示智能体采取动作 \(a\)，从状态 \(s\) 转移到 \(s'\) 时收到的反馈。在时刻 \(t\)，有 \(r_t=r(s_t,a_t,s_{t+1})\)。当下一状态由 \((s_t,a_t)\) 唯一决定时，可简写为 \(r(s_t,a_t)\)。</td>
+              </tr>
+              <tr>
+                <td>策略（Policy，\((\pi)\)）</td>
+                <td>策略定义智能体的行为，即给定状态时采取动作的概率。对 LLM，策略是给定上下文时下一个 token 的条件分布：\(\pi_{\theta}(a_t\mid s_t)=\mathrm{Pr}_{\theta}(y_t\mid\mathbf{x},\mathbf{y}_{&lt;t})\)，其中 \(a_t=y_t\)，\(s_t=(\mathbf{x},\mathbf{y}_{&lt;t})\)。在这一形式下，LLM 自然可解释为一个参数化策略。</td>
+              </tr>
+              <tr>
+                <td>价值函数（Value Function，\((V\) 与 \(Q)\)）</td>
+                <td>价值函数估计遵循某策略时的期望累计奖励。状态价值函数 \(V(s)\) 衡量从状态 \(s\) 出发的期望折扣回报；动作价值函数 \(Q(s,a)\) 进一步以起始动作 a 为条件。</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="equation">
+            \[
+              V(s)
+              =
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,\pi
+              \right],
+              \qquad
+              Q(s,a)
+              =
+              \mathbb{E}\left[
+                \sum_{t=0}^{\infty}\gamma^t r_t
+                \mid s_0=s,a_0=a,\pi
+              \right]
+            \]
+          </div>
+          <p class="notation-note">有了这些对应关系，后续教程就能用熟悉的语言模型对象——上下文、token、对数概率、奖励、价值与采样输出——描述 RL 算法。</p>
+        </section>
+
+        <nav class="chapter-pager" aria-label="章节翻页"><a href="chapter-01.html">← 上一章：引言</a><a href="chapter-03.html">下一章：理解 LLM 训练中的 RL →</a></nav><footer class="edition">原作：Chenglong Wang、Hang Zhou、Tongran Liu、Jingbo Zhu、Tong Xiao。<a href="https://niutrans.github.io/RL-without-Tears/">原版网站</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。本页为 Qiyao Wang 整理的非官方、AI 辅助中文翻译，沿用原版在线内容；图内英文与英文 PDF 保留。<a href="TRANSLATION.md">版本说明</a>。</footer></article></main></body></html>

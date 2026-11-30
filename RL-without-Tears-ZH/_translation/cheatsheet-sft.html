@@ -1,0 +1,30 @@
+<section class="cheat-item" id="sft">
+          <p class="chapter-number" data-translation-key="cheatsheet:sft:000">Baseline</p>
+          <h2 data-translation-key="cheatsheet:sft:001">Supervised Fine-Tuning</h2>
+          <div class="equation">
+            \[
+              \tilde{\theta}
+              =
+              \arg\max_{\hat{\theta}^{+}}
+              \sum_{(\mathbf{x},\mathbf{y})\in\mathcal{S}}
+              \log \mathrm{Pr}_{\hat{\theta}^{+}}(\mathbf{y}\mid\mathbf{x})
+            \]
+          </div>
+          <div class="equation">
+            \[
+              \log \mathrm{Pr}_{\theta}(\mathbf{y}\mid \mathbf{x})
+              =
+              \sum_{t=1}^{T}\log \mathrm{Pr}_{\theta}(y_t\mid \mathbf{x},\mathbf{y}_{&lt;t})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="cheatsheet:sft:002">
+            Here, \(\mathbf{x}\) is the input sequence, \(\mathbf{y}=y_1,\ldots,y_T\) is the target output sequence,
+            and \(y_t\) is predicted from the input and previous target tokens.
+          </p>
+          <p data-translation-key="cheatsheet:sft:003">
+            SFT maximizes the likelihood of demonstrated outputs. It provides the initial policy before preference
+            learning or RL optimization.
+          </p>
+        </section>
+
+        

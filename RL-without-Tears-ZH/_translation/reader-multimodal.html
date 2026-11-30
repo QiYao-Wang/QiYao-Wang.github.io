@@ -1,0 +1,290 @@
+<section class="chapter" id="multimodal">
+          <p class="chapter-number" data-translation-key="reader:multimodal:000">Section 7</p>
+          <h2 data-translation-key="reader:multimodal:001">Multimodal RL</h2>
+          <p data-translation-key="reader:multimodal:002">
+            Section 7 extends RL beyond text-only LLMs. The reason this chapter comes after reasoning and agents is
+            that the same abstraction must now survive a change in modality. Multimodal models process and generate
+            information across text, images, video, and audio. The chapter separates two cases: multimodal
+            understanding, where the model usually still generates text conditioned on non-textual inputs, and
+            multimodal generation, where the model synthesizes images or other media.
+          </p>
+          <p data-translation-key="reader:multimodal:003">
+            Although the architectures differ, the core RL pattern is similar: sample outputs or generation
+            trajectories, evaluate them with rewards, and update the model toward preferred behavior. What changes
+            is the object being scored and the meaning of a trajectory. For visual understanding, the trajectory can
+            still be a text answer. For image generation, the trajectory may be a denoising path or a discretized
+            flow.
+          </p>
+          <table class="concept-table">
+            <thead>
+              <tr>
+                <th data-translation-key="reader:multimodal:004">Setting</th>
+                <th data-translation-key="reader:multimodal:005">Policy View</th>
+                <th data-translation-key="reader:multimodal:006">Reward Focus</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-translation-key="reader:multimodal:007">Multimodal understanding</td><td data-translation-key="reader:multimodal:008">Generate answers grounded in visual or multimodal input.</td><td data-translation-key="reader:multimodal:009">Instruction following, visual faithfulness, factuality, helpfulness, and hallucination avoidance.</td></tr>
+              <tr><td data-translation-key="reader:multimodal:010">Diffusion generation</td><td data-translation-key="reader:multimodal:011">Treat the denoising process as a multi-step trajectory.</td><td data-translation-key="reader:multimodal:012">Text-image alignment, human preference, safety, or aesthetic quality.</td></tr>
+              <tr><td data-translation-key="reader:multimodal:013">Flow matching generation</td><td data-translation-key="reader:multimodal:014">Discretize a continuous generation path into decision steps.</td><td data-translation-key="reader:multimodal:015">Reward the final generated sample and optimize the generation process.</td></tr>
+            </tbody>
+          </table>
+
+          <h3 id="multimodal-understanding" data-translation-key="reader:multimodal:016">7.1 Multimodal Understanding Models</h3>
+          <p data-translation-key="reader:multimodal:017">
+            Multimodal understanding is the closer case to LLM RL. The model must answer questions or follow
+            instructions grounded in non-textual input, but the output is often still text. Rewards may evaluate
+            instruction following, visual faithfulness, factual correctness, helpfulness, and hallucination
+            avoidance. This requires reward models that understand both language and visual content
+            <a class="citation" href="#ref-21">[21]</a>.
+          </p>
+          <p data-translation-key="reader:multimodal:018">
+            From the RL perspective, visual language models are close to ordinary LLMs because the output is still
+            usually text. The state now includes both the textual instruction and visual representations from an
+            encoder, while the action remains the next generated token. This means PPO-style or GRPO-style training
+            can be reused with relatively small changes, as long as the reward model can evaluate whether the text
+            is grounded in the image.
+          </p>
+          <figure class="paper-figure">
+            <img src="assets/figures/fig-visual-rm.gif" alt="Diagram showing visual reward model training">
+            <figcaption data-translation-key="reader:multimodal:019">Visual reward models can be trained through stages that bridge text preference data and visual preference data.</figcaption>
+          </figure>
+          <p data-translation-key="reader:multimodal:020">
+            The paper presents visual reward modeling as a natural extension of RLHF. Preference learning remains
+            central, but the evaluated output must be judged against both the instruction and the image. This creates
+            new challenges in data collection, model grounding, and reward generalization.
+          </p>
+          <p data-translation-key="reader:multimodal:021">
+            Because visual preference data is expensive, the paper describes a multi-stage strategy. First, use
+            large-scale text preference data to pre-train general preference judgment. Second, fine-tune with
+            image-caption preference data to reduce the task gap between general text preference and visual
+            instruction following. Third, fine-tune with smaller visual preference data so the reward model learns
+            the actual modality grounding needed for image-based evaluation.
+          </p>
+          <p data-translation-key="reader:multimodal:022">
+            This also explains why Multimodal RL is not only an algorithm problem. The policy optimizer may be
+            familiar, but the bottleneck often lies in building a reward model that can judge visual facts,
+            modality-specific errors, and human preferences reliably.
+          </p>
+
+          <h3 id="multimodal-generation" data-translation-key="reader:multimodal:023">7.2 Multimodal Generation Models</h3>
+          <p data-translation-key="reader:multimodal:024">
+            Multimodal generation is the harder case because the output is no longer a token sequence. These models
+            synthesize non-textual content such as images and videos, often through diffusion or continuous
+            transformation processes. Maximum-likelihood or reconstruction-style training can learn high-quality
+            data distributions, but it may not directly optimize high-level user preferences, such as object counts,
+            colors, layouts, visual quality, or prompt satisfaction.
+          </p>
+          <p data-translation-key="reader:multimodal:025">
+            RL is useful here because the generated sample can be evaluated by flexible reward signals from humans,
+            learned reward models, vision-language evaluators, or automatic rules. The main technical question is
+            how to reinterpret the generation process as a trajectory so that policy-gradient-style optimization can
+            connect the final sample reward back to the model's intermediate generation decisions.
+          </p>
+          <p data-translation-key="reader:multimodal:026">
+            This is why the section separately discusses diffusion models and flow matching models. They both
+            generate non-text content, but their trajectories are different. Diffusion naturally provides a sequence
+            of denoising states, while flow matching is often deterministic and continuous, so it needs an additional
+            stochastic formulation before online RL can be applied.
+          </p>
+
+          <h3 id="diffusion-models" data-translation-key="reader:multimodal:027">7.2.1 Diffusion Models</h3>
+          <p data-translation-key="reader:multimodal:028">
+            Diffusion models generate samples through a gradual reverse denoising process. Starting from random
+            noise, the model repeatedly predicts a cleaner latent until it obtains the final image. Standard
+            diffusion training mainly teaches the model to recover the data distribution, but this does not
+            necessarily ensure that the final sample satisfies fine-grained human requirements.
+          </p>
+          <p data-translation-key="reader:multimodal:029">
+            For example, a model may generate a realistic image while missing a requested object count, color, or
+            layout. RL adds an evaluator on top of the final sample, such as a preference model or vision-language
+            checker, and then optimizes the generation process toward samples that receive higher reward.
+          </p>
+          <div class="equation">
+            \[
+              \max_{\theta}
+              \mathbb{E}_{\mathbf{z}\sim p(\mathbf{z}),\,\mathbf{x}_0\sim p_{\theta}(\mathbf{x}_0\mid \mathbf{z})}
+              \left[
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:030">
+            Here, \(\mathbf{z}\) denotes the text prompt, \(\mathbf{x}_0\) is the final generated image, and
+            \(R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})\) is the reward function that evaluates whether the image
+            satisfies the prompt or preference criteria.
+          </p>
+          <p data-translation-key="reader:multimodal:031">
+            The difficulty is that diffusion generation is not autoregressive token generation. Following the
+            formulation described in the paper, the reverse denoising process can instead be viewed as a multi-step
+            MDP. At each step, the current noisy latent and prompt form the state, and the next denoised latent is
+            the action:
+          </p>
+          <div class="equation">
+            \[
+              s_t=(\mathbf{z},\mathbf{x}_{T-t}),\qquad
+              a_t=\mathbf{x}_{T-t-1},\qquad
+              \mathrm{Pr}_{\theta}(a_t\mid s_t)
+              =
+              U_{\theta}(\mathbf{x}_{T-t-1}\mid \mathbf{x}_{T-t},\mathbf{z})
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:032">
+            Here, \(U_{\theta}\) denotes the learned reverse denoising transition. The denoising trajectory
+            \(\tau_{\mathrm{dm}}=\{\mathbf{x}_T,\mathbf{x}_{T-1},\ldots,\mathbf{x}_0\}\) is treated as the
+            trajectory optimized by RL.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{dmrl}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{dm}}\sim \mathrm{Pr}_{\theta}(\cdot)}
+              \left[
+                \sum_{t=0}^{T-1}
+                \log U_{\theta}(\mathbf{x}_{T-t-1}\mid\mathbf{x}_{T-t},\mathbf{z})
+                R_{\mathrm{dm}}(\mathbf{x}_0,\mathbf{z})
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:033">
+            This follows the DPOK-style formulation in the paper: the reverse denoising process is treated as a
+            trajectory, and the final-image reward is used to optimize the log probability of its denoising steps
+            <a class="citation" href="#ref-22">[22]</a>.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:multimodal:034">Foundation note.</strong><span data-translation-key="reader:multimodal:050">
+            The diffusion RL objective shown here is based on DPOK's denoising-trajectory view. Later diffusion RL
+            variants modify pieces such as KL regularization, reference model sampling, or group-relative updates.
+          </span></aside>
+          <p data-translation-key="reader:multimodal:035">
+            Under this view, the reward on the final image can be used in a policy-gradient loss over the denoising
+            trajectory <a class="citation" href="#ref-22">[22]</a>. This also allows techniques from LLM alignment
+            to transfer naturally: KL regularization can constrain the model, reference diffusion models can support
+            importance sampling, and group-relative methods can compare multiple generated samples for the same
+            prompt.
+          </p>
+
+          <h3 id="flow-matching" data-translation-key="reader:multimodal:036">7.2.2 Flow Matching Models</h3>
+          <p data-translation-key="reader:multimodal:037">
+            Flow matching models generate content by learning a continuous-time flow between a simple prior
+            distribution and the target data distribution. Instead of gradually adding and removing noise as in
+            diffusion models, flow matching learns a velocity field that transports samples along a continuous
+            trajectory.
+          </p>
+          <p data-translation-key="reader:multimodal:038">
+            This creates a different RL problem. Diffusion has stochastic denoising transitions that can be treated
+            like policy actions. Standard flow matching often follows a deterministic ODE path once the initial
+            noise is fixed, which limits exploration and makes transition probabilities harder to use in
+            policy-gradient updates.
+          </p>
+          <div class="equation">
+            \[
+              \mathbf{x}_t=(1-t)\mathbf{x}_0+t\mathbf{x}_1,\qquad
+              \frac{d\mathbf{x}_t}{dt}=\mathbf{v}_{\theta}(\mathbf{x}_t,t)
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:039">
+            Here, \(\mathbf{x}_0\) denotes a data sample, \(\mathbf{x}_1\) denotes a noise sample, \(t\in[0,1]\)
+            is the continuous time variable, and \(\mathbf{v}_{\theta}\) is the learned velocity field.
+          </p>
+          <p data-translation-key="reader:multimodal:040">
+            To apply RL, the continuous generation path can be discretized into decision steps. The state includes
+            the prompt, time, and current sample; the action is the next state predicted by the flow model:
+          </p>
+          <div class="equation">
+            \[
+              s_t=(\mathbf{z},t,\mathbf{x}_t),\qquad
+              a_t=\mathbf{x}_{t-\Delta t}
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:041">
+            Here, \(\mathbf{z}\) is the text condition, \(\Delta t\) is the discretization step, and \(a_t\) denotes
+            the next sample state produced by the generator.
+          </p>
+          <p data-translation-key="reader:multimodal:042">
+            A direct ODE formulation is deterministic, which creates a problem for online RL: policy-gradient
+            methods need stochastic sampling to explore different trajectories and compute transition
+            probabilities. Flow-GRPO addresses this by converting the deterministic flow into an equivalent
+            stochastic differential equation that preserves the marginal distribution while injecting sampling
+            diversity <a class="citation" href="#ref-23">[23]</a>.
+          </p>
+          <div class="equation">
+            \[
+              \mathrm{Pr}_{\theta}(a_t\mid s_t)
+              =
+              \mathcal{N}
+              \left(
+                a_t;\mu_{\theta}(\mathbf{x}_t,t,\mathbf{z}),\sigma_t^2\mathbf{I}
+              \right),
+              \qquad
+              \hat{A}_i=
+              \frac{R_{\mathrm{fm}}(\mathbf{x}_0^i,\mathbf{z})-\mathrm{mean}(\mathbf{R}_{\mathrm{fm}})}
+                   {\mathrm{std}(\mathbf{R}_{\mathrm{fm}})}
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:043">
+            Here, \(\mu_{\theta}\) is determined by the learned velocity field, \(\sigma_t\) controls sampling
+            stochasticity, \(R_{\mathrm{fm}}\) evaluates the final generated sample, and \(\hat{A}_i\) is computed
+            from the relative reward of one trajectory within a sampled group.
+          </p>
+          <div class="equation">
+            \[
+              \mathcal{L}_{\mathrm{fmgrpo}}(\theta)
+              =
+              -
+              \mathbb{E}_{\mathbf{z}\sim S_z,\,\tau_{\mathrm{fm}}\sim \mathrm{Pr}(\cdot)}
+              \frac{1}{G}
+              \sum_{i=1}^{G}
+              \left[
+                \frac{1}{T}
+                \sum_t
+                \min
+                \left(
+                  \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                       {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)}
+                  \hat{A}_i,
+                  \mathrm{clip}
+                  \left(
+                    \frac{\mathrm{Pr}_{\theta}(a_t^i\mid s_t^i)}
+                         {\mathrm{Pr}_{\theta_{\mathrm{old}}}(a_t^i\mid s_t^i)},
+                    1-\epsilon,
+                    1+\epsilon
+                  \right)
+                  \hat{A}_i
+                \right)
+              \right]
+            \]
+          </div>
+          <p class="notation-note" data-translation-key="reader:multimodal:044">
+            This objective is shown under the Flow-GRPO formulation: the deterministic flow is converted into a
+            stochastic MDP so that online RL can sample trajectories and compute transition probabilities
+            <a class="citation" href="#ref-23">[23]</a>.
+          </p>
+          <aside class="callout">
+            <strong data-translation-key="reader:multimodal:045">Foundation note.</strong><span data-translation-key="reader:multimodal:051">
+            The flow-matching RL objective shown here is based on Flow-GRPO. Later variants can change the
+            stochastic conversion, the reward normalization, or the PPO/GRPO-style update rule.
+          </span></aside>
+          <p data-translation-key="reader:multimodal:046">
+            This makes flow matching compatible with GRPO-style optimization. The model samples multiple generation
+            trajectories for the same condition, evaluates each final sample, normalizes rewards within the group,
+            and updates the generator according to the resulting relative advantages.
+          </p>
+          <p data-translation-key="reader:multimodal:047">
+            The broader message is that RL is becoming a shared optimization interface for foundation models. Once a
+            system can produce candidate outputs and obtain evaluative feedback, many of the same design questions
+            reappear: how to define reward, how to sample efficiently, how to assign credit, and how to avoid reward
+            exploitation.
+          </p>
+          <aside class="recap-card">
+            <h3 data-translation-key="reader:multimodal:048">Core Takeaway</h3>
+            <p data-translation-key="reader:multimodal:049">
+              Across text, reasoning, agents, and multimodal generation, the same abstraction keeps returning:
+              produce candidate behavior, evaluate it with feedback, and improve the policy while controlling cost,
+              instability, and reward exploitation.
+            </p>
+          </aside>
+        </section>
+
+        
