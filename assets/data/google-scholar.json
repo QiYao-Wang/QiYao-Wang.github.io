@@ -1,27 +1,27 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 503,
-  "updated": "2026-11-28T04:22:18.222891+00:00",
+  "citedby": 507,
+  "updated": "2026-12-04T12:48:53.510666+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 326,
+      "num_citations": 329,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
       "bib": {
         "title": "A Survey on Large Language Model Benchmarks"
       },
-      "num_citations": 91,
+      "num_citations": 92,
       "author_pub_id": "STze0QgAAAAJ:zYLM7Y9cAGgC"
     },
     "STze0QgAAAAJ:u-x6o8ySG0sC": {
       "bib": {
         "title": "AutoPatent: A Multi-Agent Framework for Automatic Patent Generation"
       },
-      "num_citations": 44,
+      "num_citations": 43,
       "author_pub_id": "STze0QgAAAAJ:u-x6o8ySG0sC"
     },
     "STze0QgAAAAJ:3fE2CSJIrl8C": {
@@ -45,19 +45,19 @@
       "num_citations": 7,
       "author_pub_id": "STze0QgAAAAJ:UebtZRa9Y70C"
     },
+    "STze0QgAAAAJ:8k81kl-MbHgC": {
+      "bib": {
+        "title": "InteractWeb-Bench: Can Multimodal Agent Escape Blind Execution in Interactive Website Generation?"
+      },
+      "num_citations": 4,
+      "author_pub_id": "STze0QgAAAAJ:8k81kl-MbHgC"
+    },
     "STze0QgAAAAJ:hqOjcs7Dif8C": {
       "bib": {
         "title": "Learning Ordinal Probabilistic Reward from Preferences"
       },
       "num_citations": 4,
       "author_pub_id": "STze0QgAAAAJ:hqOjcs7Dif8C"
-    },
-    "STze0QgAAAAJ:8k81kl-MbHgC": {
-      "bib": {
-        "title": "InteractWeb-Bench: Can Multimodal Agent Escape Blind Execution in Interactive Website Generation?"
-      },
-      "num_citations": 3,
-      "author_pub_id": "STze0QgAAAAJ:8k81kl-MbHgC"
     },
     "STze0QgAAAAJ:5nxA0vEk-isC": {
       "bib": {
