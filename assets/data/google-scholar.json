@@ -1,13 +1,13 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 507,
-  "updated": "2026-12-04T12:48:53.510666+00:00",
+  "citedby": 510,
+  "updated": "2026-12-07T04:16:41.838166+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 329,
+      "num_citations": 330,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
@@ -21,7 +21,7 @@
       "bib": {
         "title": "AutoPatent: A Multi-Agent Framework for Automatic Patent Generation"
       },
-      "num_citations": 43,
+      "num_citations": 44,
       "author_pub_id": "STze0QgAAAAJ:u-x6o8ySG0sC"
     },
     "STze0QgAAAAJ:3fE2CSJIrl8C": {
@@ -52,19 +52,19 @@
       "num_citations": 4,
       "author_pub_id": "STze0QgAAAAJ:8k81kl-MbHgC"
     },
+    "STze0QgAAAAJ:5nxA0vEk-isC": {
+      "bib": {
+        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
+      },
+      "num_citations": 4,
+      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
+    },
     "STze0QgAAAAJ:hqOjcs7Dif8C": {
       "bib": {
         "title": "Learning Ordinal Probabilistic Reward from Preferences"
       },
       "num_citations": 4,
       "author_pub_id": "STze0QgAAAAJ:hqOjcs7Dif8C"
-    },
-    "STze0QgAAAAJ:5nxA0vEk-isC": {
-      "bib": {
-        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
-      },
-      "num_citations": 3,
-      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
     },
     "STze0QgAAAAJ:_kc_bZDykSQC": {
       "bib": {
