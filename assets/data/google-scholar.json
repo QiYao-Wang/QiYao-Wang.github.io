@@ -1,20 +1,20 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 516,
-  "updated": "2026-12-14T05:28:50.751950+00:00",
+  "citedby": 518,
+  "updated": "2026-12-17T05:12:32.581739+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 335,
+      "num_citations": 336,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
       "bib": {
         "title": "A Survey on Large Language Model Benchmarks"
       },
-      "num_citations": 92,
+      "num_citations": 93,
       "author_pub_id": "STze0QgAAAAJ:zYLM7Y9cAGgC"
     },
     "STze0QgAAAAJ:u-x6o8ySG0sC": {
