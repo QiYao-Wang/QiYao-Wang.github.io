@@ -1,13 +1,13 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 518,
-  "updated": "2026-12-17T05:12:32.581739+00:00",
+  "citedby": 522,
+  "updated": "2026-12-19T05:38:48.269929+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 336,
+      "num_citations": 337,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
@@ -45,6 +45,20 @@
       "num_citations": 7,
       "author_pub_id": "STze0QgAAAAJ:UebtZRa9Y70C"
     },
+    "STze0QgAAAAJ:5nxA0vEk-isC": {
+      "bib": {
+        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
+      },
+      "num_citations": 5,
+      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
+    },
+    "STze0QgAAAAJ:_kc_bZDykSQC": {
+      "bib": {
+        "title": "APM-Bench: Benchmarking Cross-session Persistent Memory for Egocentric Streaming Video Assistants"
+      },
+      "num_citations": 4,
+      "author_pub_id": "STze0QgAAAAJ:_kc_bZDykSQC"
+    },
     "STze0QgAAAAJ:8k81kl-MbHgC": {
       "bib": {
         "title": "InteractWeb-Bench: Can Multimodal Agent Escape Blind Execution in Interactive Website Generation?"
@@ -52,26 +66,12 @@
       "num_citations": 4,
       "author_pub_id": "STze0QgAAAAJ:8k81kl-MbHgC"
     },
-    "STze0QgAAAAJ:5nxA0vEk-isC": {
-      "bib": {
-        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
-      },
-      "num_citations": 4,
-      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
-    },
     "STze0QgAAAAJ:hqOjcs7Dif8C": {
       "bib": {
         "title": "Learning Ordinal Probabilistic Reward from Preferences"
       },
       "num_citations": 4,
       "author_pub_id": "STze0QgAAAAJ:hqOjcs7Dif8C"
-    },
-    "STze0QgAAAAJ:_kc_bZDykSQC": {
-      "bib": {
-        "title": "APM-Bench: Benchmarking Cross-session Persistent Memory for Egocentric Streaming Video Assistants"
-      },
-      "num_citations": 3,
-      "author_pub_id": "STze0QgAAAAJ:_kc_bZDykSQC"
     },
     "STze0QgAAAAJ:MXK_kJrjxJIC": {
       "bib": {
@@ -94,6 +94,13 @@
       "num_citations": 1,
       "author_pub_id": "STze0QgAAAAJ:7PzlFSSx8tAC"
     },
+    "STze0QgAAAAJ:dhFuZR0502QC": {
+      "bib": {
+        "title": "Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination"
+      },
+      "num_citations": 1,
+      "author_pub_id": "STze0QgAAAAJ:dhFuZR0502QC"
+    },
     "STze0QgAAAAJ:ZeXyd9-uunAC": {
       "bib": {
         "title": "IQuest-Q1: Advancing Foundation Capabilities for Agentic CLI Systems"
@@ -107,13 +114,6 @@
       },
       "num_citations": 0,
       "author_pub_id": "STze0QgAAAAJ:QIV2ME_5wuYC"
-    },
-    "STze0QgAAAAJ:dhFuZR0502QC": {
-      "bib": {
-        "title": "Novel or Not? PatEx-Gym: Agentic Prior-Art Search for Novelty Assessment in Patent Examination"
-      },
-      "num_citations": 0,
-      "author_pub_id": "STze0QgAAAAJ:dhFuZR0502QC"
     },
     "STze0QgAAAAJ:W7OEmFMy1HYC": {
       "bib": {
