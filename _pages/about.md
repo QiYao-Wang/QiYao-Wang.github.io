@@ -733,7 +733,7 @@ Journal Reviewer: Expert Systems.
 
 <p><strong>Talks</strong></p>
 
-- ***2026.11.21***: <a href="https://panshi-forum.tashan.ac.cn/">中国科学院大学2026研究生论坛 · 磐石AI4S学科交叉分论坛</a>. **Towards IP Intelligence: 面向知识产权全生命周期的大模型与智能体研究**.
+- ***2026.11.21***: <a href="https://panshi-forum.tashan.ac.cn/">中国科学院大学2026研究生论坛 · 磐石AI4S学科交叉分论坛</a>. **Towards IP Intelligence: 面向知识产权全生命周期的大模型与智能体研究**. **(Outstanding Poster Award)**
 - ***2024.12.09***: 大连理工大学厚德书院科创座谈会. <a href="https://mp.weixin.qq.com/s/fuMAmP7zYZMMlxLAlxJx0w">Link</a>
 - ***2024.11.20***: 大连理工大学“挑战杯“经验分享会. <a href="https://mp.weixin.qq.com/s/r1-7V-a5C7FR-fPE6hJNQQ">Link</a>
 
