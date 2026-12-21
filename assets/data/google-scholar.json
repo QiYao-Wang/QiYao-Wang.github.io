@@ -1,13 +1,13 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 522,
-  "updated": "2026-12-19T05:38:48.269929+00:00",
+  "citedby": 529,
+  "updated": "2026-12-21T04:47:19.583044+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 337,
+      "num_citations": 344,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
