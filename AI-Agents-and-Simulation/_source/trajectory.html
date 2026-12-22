@@ -1,0 +1,12 @@
+<figure id="trajectory">
+<figcaption>交互推演 · 两条轨迹何时分离？</figcaption>
+<small>实线从 0.2000 出发，虚线从 0.2001 出发。横轴为更新次数，纵轴为状态值。</small>
+<svg viewBox="0 0 360 185" role="img" aria-label="两条轨迹在前几步接近，参数为4时约第十步出现明显差距">
+<path d="M25 12V152H345 M25 82H345 M25 12H345" stroke="#bbc9c3" fill="none"/>
+<g font-size="10" fill="currentColor"><text x="10" y="16">1</text><text x="2" y="86">0.5</text><text x="10" y="155">0</text><text x="22" y="170">0</text><text x="179" y="170">10</text><text x="336" y="170">20</text></g>
+<g fill="none" stroke-width="2"><polyline stroke="#12695f"/><polyline stroke="#a44a2e" stroke-dasharray="5 3"/></g>
+<line y1="12" y2="152" stroke="#334746" stroke-dasharray="2 3"/>
+</svg>
+<label>更新次数 <input type="range" min="0" max="20" value="10"> <output>10</output></label>
+<label>参数 r <select><option value="4">4</option><option value="2">2</option></select></label>
+<p aria-live="polite"></p></figure>

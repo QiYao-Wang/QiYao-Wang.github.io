@@ -69,3 +69,32 @@ if (cells) {
   reset.onclick = start;
   start();
 }
+
+const trajectory = document.getElementById('trajectory');
+if (trajectory) {
+  const slider = trajectory.querySelector('input');
+  const parameter = trajectory.querySelector('select');
+  function plot() {
+    const t = Number(slider.value);
+    const r = Number(parameter.value);
+    trajectory.querySelector('output').textContent = t;
+    const series = [0.2, 0.2001].map((initial, i) => {
+      const values = [initial];
+      for (let j = 0; j < 20; j++) {
+        const x = values[j];
+        values.push(r * x * (1 - x));
+      }
+      const points = values.map((x, j) => (25 + 16*j) + ',' + (152 - 140*x));
+      trajectory.querySelectorAll('polyline')[i].setAttribute('points', points.join(' '));
+      return values[t];
+    });
+    const marker = trajectory.querySelector('line');
+    for (const key of ['x1','x2']) marker.setAttribute(key, 25 + 16*t);
+    trajectory.querySelector('svg').setAttribute('aria-label', r === 4 ?
+      '两条轨迹在前几步接近，约第十步出现明显差距' : '两条轨迹都逐渐接近二分之一');
+    trajectory.querySelector('p').textContent = '实线 ' + series[0].toFixed(6) +
+      '　虚线 ' + series[1].toFixed(6) + '　差距 ' + Math.abs(series[0]-series[1]).toFixed(6);
+  }
+  slider.oninput = parameter.onchange = plot;
+  plot();
+}

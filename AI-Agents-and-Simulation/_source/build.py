@@ -38,6 +38,10 @@ def body(i):
     out = f'<div class="meta">{label}　/　CS 222　·　2024 {link}</div><h1>{title}</h1><div class="en">{en}</div><p class="lead">{lead}</p>'
     if i>14:
         out+='<small>官网未列出本讲课件。以下依据指定论文组织，示例和思考题由本站编写。</small>'
+    headings = [line.split(' ',1)[1] for line in lines if line.startswith('#')]
+    links = ''.join(anchor(f'#part-{j}', text) for j,text in enumerate(headings,1))
+    out+=f'<div class="outline"><b>本讲路线</b>{links}</div>'
+    section = 0
     table = False
     for line in lines:
         k,s=line[0],line[1:]
@@ -47,15 +51,19 @@ def body(i):
         if k=='#':
             page, heading = s.split(' ',1)
             ref = '' if page=='-' else anchor(pdf+'#page='+page.split('-')[0], 'pp. '+page.replace('-','–')+' ↗')
-            out+=f'<h2>{heading}{ref}</h2>'
+            section += 1
+            out+=f'<h2 id="part-{section}">{heading}{ref}</h2>'
+        elif line.startswith('<h3>'):
+            out+=line
         elif k=='=':
             out+='<div class="formula">'+'<br>'.join(s.split('|'))+'</div>'
         elif k=='|':
             tag='td' if table else 'th'
             if not table:
+                columns = len(s.split('/'))
                 out+='<div class="wrap"><table>'
                 table=True
-            out+='<tr>'+''.join(f'<{tag}>{cell}</{tag}>' for cell in s.split('/'))+'</tr>'
+            out+='<tr>'+''.join(f'<{tag}>{cell}</{tag}>' for cell in s.split('/',columns-1))+'</tr>'
         elif k=='>':
             caption, text=s.split('|',1)
             out+=f'<aside><b>{caption}</b>{text}</aside>'
@@ -79,7 +87,7 @@ intro=f'''<div class="meta">中文学习教程　 /　 STANFORD CS 222　 ·　 
 <h1>{name}</h1>
 <p class="lead">只给咖啡馆店主一个举办聚会的念头，消息如何传开？谁会赴约？当模拟给出一份名单，我们又凭什么相信它？</p>
 <div class="flow"><span>个体<small>经历与决策</small></span>→<span>互动<small>环境与关系</small></span>→<span>总体<small>模式与检验</small></span></div>
-<p>本教程按 Joon Sung Park 的 {anchor(course,'Stanford CS 222 课程表')} 与 14 份公开课件编写。每节标题旁的页码可直达原课件，讲末附指定阅读和自测。两场嘉宾讲座另作论文导读。</p>
+<p>本教程按 Joon Sung Park 的 {anchor(course,'Stanford CS 222 课程表')} 与 14 份公开课件编写。点击小节标题旁的页码可直达原课件。每讲附自测，有指定阅读的章节还提供原文或出版页链接。两场嘉宾讲座另作论文导读。</p>
 <small>本站独立整理。文中的简化推演、交互算例和自测用于解释机制，研究数据另标出处。阅读链接指向课程所列版本或出版页，部分全文可能需要机构权限。</small>
 <p><a class="start" href="{url(1)}">从第 1 讲开始　→</a></p>'''
 for i in range(len(lessons)+1):
