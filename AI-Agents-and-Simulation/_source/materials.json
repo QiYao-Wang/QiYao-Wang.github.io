@@ -1,0 +1,217 @@
+[
+  [
+    "A Tour of Simulations: Past, Present, and Future",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture1.pdf",
+    []
+  ],
+  [
+    "Wicked Problems",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture2.pdf",
+    [
+      [
+        "H. W. J. Rittel, M. M. Webber, Dilemmas in a General Theory of Planning (1973).",
+        "https://urbanpolicy.net/wp-content/uploads/2012/11/Rittel+Webber_1973_PolicySciences4-2.pdf"
+      ],
+      [
+        "T. C. Schelling, Micromotives and Macrobehavior, Ch. 1: Introduction (1978).",
+        "https://gpde.direito.ufmg.br/wp-content/uploads/2019/04/ACFrOgA-pnFwzuMC2ZLY9ug4fS9h9LcNjdMRvz2N5bpMQ1WD7sYyo6ZviBQj2yEkv0yOGqk9xpIbMyzCqALfx1TOJ-YaTGzdGUS45gD_85-Ut2lYtWYauqLAP8sSm5s.pdf"
+      ]
+    ]
+  ],
+  [
+    "Individuals, Groups, and Populations",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture3.pdf",
+    [
+      [
+        "J. S. Park, L. Popowski, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein, Social simulacra: Creating Populated Prototypes for Social Computing Systems, in Proceedings of the 35th Annual ACM Symposium on User Interface Software and Technology (ACM, 2022).",
+        "https://arxiv.org/abs/2208.04024"
+      ],
+      [
+        "L. P. Argyle, E. C. Busby, N. Fulda, J. R. Gubler, G. Rytting, D. Wingate, Out of one, many: Using language models to simulate human samples. Political Analysis (2023).",
+        "https://www.cambridge.org/core/journals/political-analysis/article/out-of-one-many-using-language-models-to-simulate-human-samples/035D7C8A55B237942FB6DBAD7CAA4E49"
+      ]
+    ]
+  ],
+  [
+    "Cognitive Architectures",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture4.pdf",
+    [
+      [
+        "A. Newell, Précis of Unified Theories of Cognition. Behav. Brain Sci. 15, 425-492 (1992).",
+        "https://www.cambridge.org/core/journals/behavioral-and-brain-sciences/article/abs/precis-of-unified-theories-of-cognition/0903DF1E0E9B600A16C6757561A928E6"
+      ],
+      [
+        "J. F. Lehman, et al., A Gentle Introduction to Soar, an Architecture for Human Cognition: 2006 Update.",
+        "https://web.eecs.umich.edu/~soar/sitemaker/docs/misc/GentleIntroduction-2006.pdf"
+      ]
+    ]
+  ],
+  [
+    "Architecting Generative Agents",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture5.pdf",
+    [
+      [
+        "J. S. Park, J. C. O'Brien, C. J. Cai, M. R. Morris, P. Liang, M. S. Bernstein, Generative agents: Interactive simulacra of human behavior, in Proceedings of the 36th Annual ACM Symposium on User Interface Software and Technology (ACM, 2023).",
+        "https://arxiv.org/abs/2304.03442"
+      ],
+      [
+        "T. R. Sumers, S. Yao, K. Narasimhan, T. L. Griffiths, Cognitive Architectures for Language Agents. Trans. Mach. Learn. Res. (2024).",
+        "https://arxiv.org/abs/2309.02427"
+      ]
+    ]
+  ],
+  [
+    "Interactive Worlds",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture6.pdf",
+    [
+      [
+        "S. Chang, A. Chaszczewicz, E. Wang, M. Josifovska, E. Pierson, J. Leskovec, LLMs generate structurally realistic social networks but overestimate political homophily. Preprint (2024).",
+        "https://arxiv.org/abs/2408.16629"
+      ],
+      [
+        "R. Louie, A. Nandi, W. Fang, C. Chang, E. Brunskill, D. Yang, Roleplay-doh: Enabling Domain-Experts to Create LLM-simulated Patients via Eliciting and Adhering to Principles. Preprint (2024).",
+        "https://arxiv.org/abs/2407.00870"
+      ]
+    ]
+  ],
+  [
+    "Believability vs. Accuracy",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture7.pdf",
+    [
+      [
+        "J. Bates, The Role of Emotion in Believable Agents. Commun. ACM 37, 122-125 (1994).",
+        "https://dl.acm.org/doi/10.1145/176789.176803"
+      ],
+      [
+        "L. Hewitt, A. Ashokkumar, I. Ghezae, R. Willer, Predicting Results of Social Science Experiments Using Large Language Models (2024).",
+        "https://samim.io/dl/Predicting%20results%20of%20social%20science%20experiments%20using%20large%20language%20models.pdf"
+      ]
+    ]
+  ],
+  [
+    "Models of Individuals",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture8.pdf",
+    [
+      [
+        "S. Ansolabehere, J. Rodden, J. M. Snyder Jr., The Strength of Issues: Using Multiple Measures to Gauge Preference Stability, Ideological Constraint, and Issue Voting. American Political Science Review (2008).",
+        "https://www.cambridge.org/core/journals/american-political-science-review/article/strength-of-issues-using-multiple-measures-to-gauge-preference-stability-ideological-constraint-and-issue-voting/16F6AF97F7B71AA0112EC9ADF78B553A"
+      ],
+      [
+        "选读 · P. Resnick, N. Iacovou, M. Suchak, P. Bergstrom, J. Riedl, GroupLens: an open architecture for collaborative filtering of netnews. In Proceedings of the 1994 ACM Conference on Computer Supported Cooperative Work (CSCW '94), ACM, New York, NY, USA, 175-186 (1994).",
+        "https://dl.acm.org/doi/10.1145/192844.192905"
+      ]
+    ]
+  ],
+  [
+    "AgentBank-CS222",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture9.pdf",
+    [
+      [
+        "E. Bruch, J. Atwell, Agent-Based Models in Empirical Social Research. Sociological Methods & Research (2015).",
+        "https://journals.sagepub.com/doi/full/10.1177/0049124113506405"
+      ],
+      [
+        "J. M. Epstein, R. L. Axtell, Growing Artificial Societies: Social Science from the Bottom Up (MIT Press, 1996): Chapter 1 and 2",
+        "https://mitpress.mit.edu/9780262050531/growing-artificial-societies/"
+      ]
+    ]
+  ],
+  [
+    "Generative Agent-Based Models",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture10.pdf",
+    [
+      [
+        "International Human Genome Sequencing Consortium. (2001). Initial sequencing and analysis of the human genome. Nature, 409(6822), 860-921. https://doi.org/10.1038/35057062",
+        "https://www.nature.com/articles/35057062"
+      ],
+      [
+        "Kinder, M. (2024). Hollywood writers went on strike to protect their livelihoods from generative AI. Their remarkable victory matters for all workers. Brookings. April 12.",
+        "https://www.brookings.edu/articles/hollywood-writers-went-on-strike-to-protect-their-livelihoods-from-generative-ai-their-remarkable-victory-matters-for-all-workers/"
+      ]
+    ]
+  ],
+  [
+    "Equilibria and Butterflies",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture11.pdf",
+    [
+      [
+        "E. N. Lorenz, The Essence of Chaos (University of Washington Press, 1993).",
+        "https://eclass.uoa.gr/modules/document/file.php/PHYS289/%CE%92%CE%B9%CE%B2%CE%BB%CE%AF%CE%B1/Edward%20N.%20Lorenz%20-%20The%20Essence%20of%20Chaos-CRC%20%282005%29.pdf"
+      ],
+      [
+        "C. A. Holt, A. E. Roth, The Nash equilibrium: A perspective. Proc. Natl. Acad. Sci. U.S.A. (2004).",
+        "https://www.pnas.org/doi/10.1073/pnas.0308738101"
+      ]
+    ]
+  ],
+  [
+    "Language and Schema of Simulations",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture12.pdf",
+    [
+      [
+        "Bostock, M., Ogievetsky, V., & Heer, J. (2011). D3: Data-Driven Documents. IEEE Transactions on Visualization and Computer Graphics, 17(12), 2301-2309.",
+        "https://doi.org/10.1109/TVCG.2011.185"
+      ],
+      [
+        "Wilensky, U. (2021, January 15). NetLogo User Manual. Center for Connected Learning and Computer-Based Modeling, Northwestern University.",
+        "https://ccl.northwestern.edu/netlogo/docs/"
+      ]
+    ]
+  ],
+  [
+    "Ethics and Limitations",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture13.pdf",
+    [
+      [
+        "A. Wang, J. Morgenstern, J. P. Dickerson, Large language models cannot replace human participants because they cannot portray identity groups (2024).",
+        "https://arxiv.org/abs/2402.01908"
+      ],
+      [
+        "S. Santurkar et al. Whose Opinions Do Language Models Reflect? ICML (2023).",
+        "https://arxiv.org/abs/2303.17548"
+      ]
+    ]
+  ],
+  [
+    "Simulating Ourselves and Our Societies With AI",
+    "https://joonspk-research.github.io/cs222-fall24/static_dir/pdf/StanfordCS222_Lecture14.pdf",
+    [
+      [
+        "演讲 · T. C. Schelling, An Astonishing Sixty Years: The Legacy of Hiroshima (Nobel Prize in Economic Sciences Lecture, 2005).",
+        "https://www.nobelprize.org/prizes/economic-sciences/2005/schelling/lecture"
+      ],
+      [
+        "M. Weiser, The Computer for the 21st Century. Sci. Am. (1991).",
+        "https://www.lri.fr/~mbl/Stanford/CS477/papers/Weiser-SciAm.pdf"
+      ]
+    ]
+  ],
+  [
+    "Guest Lecture 1 · Meredith Ringel Morris<br> Anticipating the Impacts of Agentic Interactions: From Assistants to Clones to Ghosts",
+    "https://cs.stanford.edu/~merrie/",
+    [
+      [
+        "M. R. Morris, J. R. Brubaker, Generative Ghosts: Anticipating Benefits and Risks of AI Afterlives. Preprint (2024).",
+        "https://arxiv.org/pdf/2402.01662"
+      ],
+      [
+        "A. Manzini, G. Keeling, L. Alberts, S. Vallor, M. R. Morris, I. Gabriel, The Code That Binds Us: Navigating the Appropriateness of Human-AI Assistant Relationships. Proceedings of the Seventh AAAI/ACM Conference on AI, Ethics, and Society (AIES-24) (2024).",
+        "https://ojs.aaai.org/index.php/AIES/article/view/31694/33861"
+      ]
+    ]
+  ],
+  [
+    "Guest Lecture 2 · Serina Chang<br> Simulating Human Networks: Network Formation, Dynamics, and Outcomes",
+    "https://serinachang5.github.io/",
+    [
+      [
+        "S. Chang, E. Pierson, P. W. Koh, J. Gerardin, B. Redbird, D. Grusky, J. Leskovec, Mobility network models of COVID-19 explain inequities and inform reopening. Nature 589, 82-87 (2021).",
+        "https://www.nature.com/articles/s41586-020-2923-3"
+      ],
+      [
+        "S. Chang, Z. Lin, B. Yan, S. Bembde, Q. Xiu, C. H. Wong, Y. Qin, F. Kloster, A. Luo, R. Palleti, J. Leskovec, Learning production functions for supply chains with graph neural networks. Preprint (2024).",
+        "https://arxiv.org/abs/2407.18772"
+      ]
+    ]
+  ]
+]
