@@ -1,0 +1,30 @@
+<figure id="town">
+<figcaption>实验 02　谁会搬到哪里？</figcaption>
+<small>每次只搬一户。改变阈值或顺序会从同一张初始地图重新计算。</small>
+<div class="settings">
+<label>同类阈值 <input type="range" min="0" max="100" step="5" value="50" id="tolerance"><output for="tolerance">50%</output></label>
+<label>空位 <select id="vacancies"><option>24</option><option selected>70</option><option>110</option></select></label>
+<label>顺序 <select id="schedule"><option value="row">逐行扫描</option><option value="center">中心向外</option></select></label>
+<label>种子 <select id="town-seed"></select></label>
+</div>
+<div class="scene">
+<div>
+<div class="board" role="img" aria-label="13 行 16 列的居民地图"></div>
+<div class="legend"><span>● A 类</span><span>■ B 类</span><span>□ 空位</span></div>
+</div>
+<div class="readings">
+<dl>
+<div><dt>同类边比例</dt><dd id="edge-share"></dd></div>
+<div><dt>逐人平均</dt><dd id="person-share"></dd></div>
+<div><dt>不满意</dt><dd id="dissatisfied"></dd></div>
+<div><dt>无邻居</dt><dd id="isolated"></dd></div>
+</dl>
+<small id="town-count"></small>
+<div id="town-state" role="status"></div>
+</div>
+</div>
+<label>迁移次数 <input type="range" min="0" value="0" id="town-time"><output for="town-time"></output></label>
+<div class="actions"><button type="button" id="advance-town">搬一户</button><button type="button" id="finish-town">看终局</button><button type="button" id="rewind-town">回到起点</button><button type="button" id="default-town">恢复默认</button></div>
+<small>拖动时间条回放。实线框标出将搬走的居民，虚线框标出目的地。坐标按（行，列）从左上角的（1，1）开始。</small>
+<noscript>启用 JavaScript 可以操作棋盘，也可以直接阅读下方的逐步演算。</noscript>
+</figure>

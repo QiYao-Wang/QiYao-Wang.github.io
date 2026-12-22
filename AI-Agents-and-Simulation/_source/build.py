@@ -58,7 +58,7 @@ def body(i):
             ref = '' if page=='-' else anchor(pdf+'#page='+page.split('-')[0], 'pp. '+page.replace('-','–')+' ↗')
             section += 1
             out+=f'<h2 id="part-{section}">{heading}{ref}</h2>'
-        elif line.startswith('<h3>'):
+        elif line.startswith(('<h3>', '<details ')):
             out+=line
         elif k=='=':
             out+='<div class="formula">'+'<br>'.join(s.split('|'))+'</div>'
@@ -99,11 +99,18 @@ for i in range(len(lessons)+1):
     title,desc = (lessons[i-1][:2] if i else ('智能体与模拟','从个体行为到社会模拟，按 Stanford CS 222 课件编排的中文教程。'))
     content = body(i) if i else intro+'<div class="catalog">'+catalog(i,True)+'</div>'
     nav = catalog(i)
+    extra = ''
+    if i == 2:
+        for file in ('schelling.css', 'schelling.js'):
+            version = sha256((root/file).read_bytes()).hexdigest()[:12]
+            asset = f'{file}?v={version}'
+            extra += (f'<link rel="stylesheet" href="{asset}">' if file.endswith('css')
+                      else f'<script defer src="{asset}"></script>')
     page=f'''<!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · {name}</title><meta name="description" content="{escape(desc)}">
-<link rel="stylesheet" href="style.css?v={style_version}"><script defer src="reader.js"></script></head>
+<link rel="stylesheet" href="style.css?v={style_version}"><script defer src="reader.js"></script>{extra}</head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header><a href="index.html">AI Agents <em>and Simulation</em></a>{anchor('/blogs/?category=tutorial','← 学习教程')}</header>
 <div class="layout"><nav aria-label="章节目录">{nav}</nav>
