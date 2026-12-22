@@ -1,10 +1,12 @@
 """Run with Python 3 to rebuild the static tutorial."""
 import json
+from hashlib import sha256
 from html import escape
 from pathlib import Path
 
 src = Path(__file__).resolve().parent
 root = src.parent
+style_version = sha256((root/'style.css').read_bytes()).hexdigest()[:12]
 materials = json.loads((src/'materials.json').read_text())
 course = 'https://joonspk-research.github.io/cs222-fall24/index.html'
 name = 'AI Agents and Simulation'
@@ -39,8 +41,11 @@ def body(i):
     if i>14:
         out+='<small>官网未列出本讲课件。以下依据指定论文组织，示例和思考题由本站编写。</small>'
     headings = [line.split(' ',1)[1] for line in lines if line.startswith('#')]
-    links = ''.join(anchor(f'#part-{j}', text) for j,text in enumerate(headings,1))
-    out+=f'<div class="outline"><b>本讲路线</b>{links}</div>'
+    links = '\n'.join(
+        f'<li><a href="#part-{j}">{escape(text)}</a></li>'
+        for j, text in enumerate(headings, 1)
+    )
+    out += f'<section class="outline" aria-labelledby="outline-title"><h2 id="outline-title">本讲路线</h2>\n<ol>\n{links}\n</ol></section>'
     section = 0
     table = False
     for line in lines:
@@ -98,7 +103,7 @@ for i in range(len(lessons)+1):
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title} · {name}</title><meta name="description" content="{escape(desc)}">
-<link rel="stylesheet" href="style.css"><script defer src="reader.js"></script></head>
+<link rel="stylesheet" href="style.css?v={style_version}"><script defer src="reader.js"></script></head>
 <body><a class="skip" href="#main">跳到正文</a>
 <header><a href="index.html">AI Agents <em>and Simulation</em></a>{anchor('/blogs/?category=tutorial','← 学习教程')}</header>
 <div class="layout"><nav aria-label="章节目录">{nav}</nav>

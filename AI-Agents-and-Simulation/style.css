@@ -102,10 +102,16 @@ h1,h3,summary{text-wrap:balance}
 .square i{background:#a44a2e;color:white}
 .lead,main>h2{text-wrap:pretty}
 .catalog b,nav b,.menu b{flex:none;white-space:nowrap;min-width:2em}
-.outline{border-left:2px solid var(--line);padding:0 0 0 18px;margin:24px 0 32px;counter-reset:part}
-.outline b{display:block;color:var(--rust);font-size:13px;letter-spacing:1px;margin-bottom:6px}
-.outline a{display:block;text-decoration:none;font-size:15px;line-height:1.55;padding:5px 0 5px 30px;text-indent:-30px}
-.outline a:before{counter-increment:part;content:counter(part,decimal-leading-zero);font:13px monospace;color:#627975;display:inline-block;width:30px;text-indent:0}
+.outline{margin:24px 0 32px;padding:16px 20px 8px;background:var(--tint);border-radius:10px}
+.outline h2{margin:0 0 6px;font-size:16px;letter-spacing:1px;color:var(--ink)}
+.outline ol{margin:0;padding-left:2em;list-style:decimal-leading-zero}
+.outline li{margin:0;font-size:16px;line-height:1.55}
+.outline li::marker{color:var(--rust);font:600 14px/1.5 ui-monospace,monospace}
+.outline li+li{border-top:1px solid #d2e1d9}
+.outline a{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 0 10px 6px;text-decoration:none}
+.outline a::after{content:"↓";color:var(--green);font-size:14px}
+.outline a:hover,.outline a:focus-visible{text-decoration:underline}
+@media(max-width:560px){.outline{padding:14px 14px 6px}.outline li{font-size:15px}}
 main>h2{scroll-margin-top:24px}
 h3{font-size:19px;line-height:1.55;margin:30px 0 10px}
 .formula sub,.formula sup{font-size:.72em}
