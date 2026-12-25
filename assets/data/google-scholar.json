@@ -1,20 +1,20 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 529,
-  "updated": "2026-12-21T04:47:19.583044+00:00",
+  "citedby": 537,
+  "updated": "2026-12-25T06:20:16.403735+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 344,
+      "num_citations": 349,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
       "bib": {
         "title": "A Survey on Large Language Model Benchmarks"
       },
-      "num_citations": 93,
+      "num_citations": 94,
       "author_pub_id": "STze0QgAAAAJ:zYLM7Y9cAGgC"
     },
     "STze0QgAAAAJ:u-x6o8ySG0sC": {
@@ -45,26 +45,26 @@
       "num_citations": 7,
       "author_pub_id": "STze0QgAAAAJ:UebtZRa9Y70C"
     },
-    "STze0QgAAAAJ:5nxA0vEk-isC": {
-      "bib": {
-        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
-      },
-      "num_citations": 5,
-      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
-    },
     "STze0QgAAAAJ:_kc_bZDykSQC": {
       "bib": {
         "title": "APM-Bench: Benchmarking Cross-session Persistent Memory for Egocentric Streaming Video Assistants"
       },
-      "num_citations": 4,
+      "num_citations": 5,
       "author_pub_id": "STze0QgAAAAJ:_kc_bZDykSQC"
     },
     "STze0QgAAAAJ:8k81kl-MbHgC": {
       "bib": {
         "title": "InteractWeb-Bench: Can Multimodal Agent Escape Blind Execution in Interactive Website Generation?"
       },
-      "num_citations": 4,
+      "num_citations": 5,
       "author_pub_id": "STze0QgAAAAJ:8k81kl-MbHgC"
+    },
+    "STze0QgAAAAJ:5nxA0vEk-isC": {
+      "bib": {
+        "title": "FlowPIE: Test-Time Scientific Idea Evolution with Flow-Guided Literature Exploration"
+      },
+      "num_citations": 5,
+      "author_pub_id": "STze0QgAAAAJ:5nxA0vEk-isC"
     },
     "STze0QgAAAAJ:hqOjcs7Dif8C": {
       "bib": {
