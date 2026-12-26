@@ -1,13 +1,13 @@
 {
   "scholar_id": "STze0QgAAAAJ",
-  "citedby": 537,
-  "updated": "2026-12-25T06:20:16.403735+00:00",
+  "citedby": 540,
+  "updated": "2026-12-26T04:48:16.336852+00:00",
   "publications": {
     "STze0QgAAAAJ:9yKSN-GCB0IC": {
       "bib": {
         "title": "SuperGPQA: Scaling LLM Evaluation Across 285 Graduate Disciplines"
       },
-      "num_citations": 349,
+      "num_citations": 351,
       "author_pub_id": "STze0QgAAAAJ:9yKSN-GCB0IC"
     },
     "STze0QgAAAAJ:zYLM7Y9cAGgC": {
@@ -31,19 +31,19 @@
       "num_citations": 9,
       "author_pub_id": "STze0QgAAAAJ:3fE2CSJIrl8C"
     },
+    "STze0QgAAAAJ:UebtZRa9Y70C": {
+      "bib": {
+        "title": "Beyond Quantity: Trajectory Diversity Scaling for Code Agents"
+      },
+      "num_citations": 8,
+      "author_pub_id": "STze0QgAAAAJ:UebtZRa9Y70C"
+    },
     "STze0QgAAAAJ:u5HHmVD_uO8C": {
       "bib": {
         "title": "IPEval: A Bilingual Intellectual Property Agency Consultation Evaluation Benchmark for Large Language Models"
       },
       "num_citations": 8,
       "author_pub_id": "STze0QgAAAAJ:u5HHmVD_uO8C"
-    },
-    "STze0QgAAAAJ:UebtZRa9Y70C": {
-      "bib": {
-        "title": "Beyond Quantity: Trajectory Diversity Scaling for Code Agents"
-      },
-      "num_citations": 7,
-      "author_pub_id": "STze0QgAAAAJ:UebtZRa9Y70C"
     },
     "STze0QgAAAAJ:_kc_bZDykSQC": {
       "bib": {
